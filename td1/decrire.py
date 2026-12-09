@@ -85,14 +85,19 @@ def main():
     date_fr = pd.Timestamp(jour).strftime("%d/%m/%Y")
     codes = ", ".join(trace["metiers"])
     metiers_txt = ", ".join(f"{c} {l}" for c, l in trace["metiers"].items())
-    source = (f"Données : France Travail, API Offres d'emploi v2, dépôt metier, "
-              f"code ROME {codes}, offres actives au {date_fr}.")
+    dates_src = " ; ".join(f"{x['nom']} au {pd.Timestamp(x['date']):%d/%m/%Y}" for x in trace["sources"])
+    source = f"Données : dépôt metier, code ROME {codes} — {dates_src}."
     plt.rcParams.update({"font.size": 10, "axes.titlesize": 12, "axes.titleweight": "bold"})
 
     tout = base
     offres = base[~base["doublon"]]
     sal = offres[offres["salarie"] & offres["salaire_min_annuel"].notna()]["salaire_min_annuel"]
     N_tout, N, N_sal = len(tout), len(offres), len(sal)
+    sal_src = offres[offres["salarie"] & offres["salaire_min_annuel"].notna()]["source"]
+    # Formation et expérience : seul France Travail les donne ; les compter sur toutes les sources
+    # ferait passer un champ absent de la source pour un champ que l'employeur n'a pas rempli.
+    ft = offres[offres["source"] == "France Travail"]
+    N_ft = len(ft)
     md = []  # le dossier, section par section
     figures = {}
 
@@ -117,24 +122,24 @@ def main():
         source)
 
     # 2. Formation demandée (qualitative ordinale, très souvent absente)
-    form = offres["formation"].fillna(FORM_MANQUANTE)
+    form = ft["formation"].fillna(FORM_MANQUANTE)
     eff_f = form.value_counts().reindex(FORMATIONS + [FORM_MANQUANTE], fill_value=0)
     valides_f = eff_f[FORMATIONS].sum()
     t_form = pd.DataFrame({
         "Formation": eff_f.index,
         "Effectif": [n(v) for v in eff_f.values],
-        "Pourcentage": [pct(v, N, 1) for v in eff_f.values],
+        "Pourcentage": [pct(v, N_ft, 1) for v in eff_f.values],
         "% valide": [pct(eff_f[c], valides_f, 1) if c in FORMATIONS and valides_f else "manquant"
                      for c in eff_f.index],
     })
-    t_form.loc[len(t_form)] = ["**Total**", n(N), "100 %", "100 %"]
+    t_form.loc[len(t_form)] = ["**Total**", n(N_ft), "100 %", "100 %"]
     fig, ax = plt.subplots(figsize=(9, 3.6))
     fig.subplots_adjust(left=0.22, bottom=0.22, top=0.9)
-    barres(ax, list(eff_f.index), list(eff_f.values), N,
+    barres(ax, list(eff_f.index), list(eff_f.values), N_ft,
            couleurs=[BLEU] * len(FORMATIONS) + [GRIS])
-    ax.set_title(f"Niveau de formation demandé, dans l'ordre, sur {n(N)} offres")
+    ax.set_title(f"Niveau de formation demandé, dans l'ordre, sur {n(N_ft)} offres France Travail")
     top_f = eff_f[FORMATIONS].idxmax()
-    lect_form = (f"{n(eff_f[FORM_MANQUANTE])} offres sur {n(N)} ({pct(eff_f[FORM_MANQUANTE], N)}) "
+    lect_form = (f"{n(eff_f[FORM_MANQUANTE])} offres sur {n(N_ft)} ({pct(eff_f[FORM_MANQUANTE], N_ft)}) "
                  f"ne disent rien du diplôme ; parmi les {n(valides_f)} qui le font, "
                  f"{n(eff_f[top_f])} demandent « {top_f} ».")
     figures["formation"] = sauver(fig, "02_formation.png", lect_form, source)
@@ -146,30 +151,32 @@ def main():
     barres(ax, par_contrat.index, par_contrat.values, N)
     ax.set_title(f"Type de contrat, sur {n(N)} offres")
     cdi = par_contrat.get("CDI", 0)
-    lect_contrat = f"{n(cdi)} offres sur {n(N)} sont en CDI ({pct(cdi, N)})."
+    connus = N - par_contrat.get("Non précisé", 0)
+    lect_contrat = (f"{n(cdi)} offres sur {n(N)} sont en CDI ({pct(cdi, N)}), soit {pct(cdi, connus)} "
+                    f"des {n(connus)} qui précisent le contrat.")
     figures["contrat"] = sauver(fig, "03_contrat.png", lect_contrat, source)
 
     # 4. Expérience (qualitative ordinale) : tableau de fréquences et barres dans l'ordre
-    exp = offres["experience"].fillna(EXP_MANQUANTE)
+    exp = ft["experience"].fillna(EXP_MANQUANTE)
     eff = exp.value_counts().reindex(EXPERIENCE + [EXP_MANQUANTE], fill_value=0)
     valides = eff[EXPERIENCE].sum()
     cumul = (eff[EXPERIENCE].cumsum() / valides * 100)
     t_exp = pd.DataFrame({
         "Expérience": eff.index,
         "Effectif": [n(v) for v in eff.values],
-        "Pourcentage": [pct(v, N, 1) for v in eff.values],
+        "Pourcentage": [pct(v, N_ft, 1) for v in eff.values],
         "% valide": [pct(eff[c], valides, 1) if c in EXPERIENCE else "manquant" for c in eff.index],
         "% cumulé": [f"{n(cumul[c], 1)} %" if c in EXPERIENCE else "" for c in eff.index],
     })
-    t_exp.loc[len(t_exp)] = ["**Total**", n(N), "100 %", "100 %", ""]
+    t_exp.loc[len(t_exp)] = ["**Total**", n(N_ft), "100 %", "100 %", ""]
     moins_2 = cumul["1 an"]
     rang_median = valides / 2
     classe_mediane = next(c for c in EXPERIENCE if eff[EXPERIENCE].cumsum()[c] >= rang_median)
     fig, ax = plt.subplots(figsize=(9, 4.2))
     fig.subplots_adjust(left=0.25, bottom=0.2, top=0.9)
-    barres(ax, list(eff.index), list(eff.values), N,
+    barres(ax, list(eff.index), list(eff.values), N_ft,
            couleurs=[BLEU] * len(EXPERIENCE) + [GRIS])
-    ax.set_title(f"Expérience demandée, dans l'ordre, sur {n(N)} offres")
+    ax.set_title(f"Expérience demandée, dans l'ordre, sur {n(N_ft)} offres France Travail")
     lect_exp = (f"{n(moins_2, 1)} % des {n(valides)} offres qui donnent une durée demandent moins "
                 f"de deux ans d'expérience ; {n(eff['Débutant accepté'])} acceptent un débutant.")
     figures["experience"] = sauver(fig, "04_experience.png", lect_exp, source)
@@ -295,7 +302,7 @@ def main():
     ax.set_ylabel("offres actives")
     ax.spines[["top", "right"]].set_visible(False)
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d/%m"))
-    ax.set_title(f"Offres actives {codes}, jour par jour (doublons compris)")
+    ax.set_title(f"Offres actives {codes}, jour par jour (France Travail, doublons compris)")
     ecart = serie.iloc[-1] - serie.iloc[0]
     d0, d1 = pd.Timestamp(serie.index[0]), pd.Timestamp(serie.index[-1])
     lect_serie = (f"{n(serie.iloc[0])} offres actives le {d0:%d/%m}, {n(serie.iloc[-1])} le "
@@ -322,6 +329,17 @@ def main():
                     f"salaire exploitable : une moyenne décrit les offres qui l'affichent, pas le marché.")
     figures["desordre"] = sauver(fig, "10_desordre.png", lect_manques, source)
     unites = tout["salaire_unite"].value_counts()
+    t_sources = pd.DataFrame({
+        "Source": [x["nom"] for x in trace["sources"]],
+        "Date": [f"{pd.Timestamp(x['date']):%d/%m/%Y}" for x in trace["sources"]],
+        "Offres": [n(x["offres"]) for x in trace["sources"]],
+        "Sans doublon": [n((offres["source"] == x["nom"]).sum()) for x in trace["sources"]],
+        "Avec salaire": [n((sal_src == x["nom"]).sum()) for x in trace["sources"]],
+    })
+    par_src = offres[offres["salarie"] & offres["salaire_min_annuel"].notna()].groupby("source")["salaire_min_annuel"]
+    t_sal_src = pd.DataFrame({"Source": par_src.median().index,
+                              "Offres": [n(v) for v in par_src.size()],
+                              "Médiane": [f"{n(v)} €" for v in par_src.median()]})
 
     # Le dossier du jour
     variables = pd.DataFrame([
@@ -351,12 +369,22 @@ def main():
     md += [
         f"# Décrire et montrer : le marché du métier {metiers_txt}",
         "",
-        f"**Données** : {trace['source']} ; {trace['requete']} ; offres actives au **{date_fr}**.  ",
+        f"**Données** : {dates_src}.  ",
         f"**Périmètre** : {metiers_txt}, France entière.  ",
         "**Refaire tous les chiffres** : `python td1/preparer.py` puis `python td1/decrire.py`.",
         "",
-        "> La base change chaque matin : chaque chiffre ci-dessous vaut pour le "
-        f"{date_fr}, et il est donné avec son effectif.",
+        "> La base change chaque matin : chaque chiffre ci-dessous vaut pour ces dates, "
+        "et il est donné avec son effectif.",
+        "",
+        "### Les sources",
+        "",
+        tableau_md(t_sources),
+        "",
+        "France Travail est relu chaque matin ; Adzuna et Welcome to the Jungle viennent d'un fichier "
+        "consolidé daté, plus ancien : leurs offres étaient actives à sa date, pas forcément aujourd'hui. "
+        "Expérience, formation et télétravail ne sont donnés que par France Travail : ils sont décrits "
+        "sur ses seules offres. Les salaires Adzuna sont ramenés à l'année selon le montant (période "
+        "déduite, pas lue) ; Welcome to the Jungle n'en donne aucun.",
         "",
         "## 1. Les variables et leur nature",
         "",
@@ -374,7 +402,9 @@ def main():
         "",
         f"Doublons : {trace['doublons']['groupes']} groupes d'annonces au même intitulé, même "
         f"entreprise, même lieu, soit {trace['doublons']['offres_dans_un_groupe']} offres "
-        f"(tailles de groupe : {', '.join(f'{k} exemplaires × {v}' for k, v in trace['doublons']['tailles'].items())}). "
+        f"(tailles de groupe : {', '.join(f'{k} exemplaires × {v}' for k, v in trace['doublons']['tailles'].items())}) ; "
+        f"et {trace['doublons']['entre_sources']} offres déjà publiées sur une autre source "
+        "(même intitulé, même entreprise). "
         "On compte des offres, pas des postes : dans chaque groupe, on garde la plus récente.",
         "",
         "Recodages :",
@@ -395,6 +425,8 @@ def main():
         "",
         "### Niveau de formation demandé (ordinale)",
         "",
+        f"Sur les {n(N_ft)} offres France Travail sans doublon : les autres sources ne donnent pas ce champ.",
+        "",
         tableau_md(t_form),
         "",
         fig_md("formation", "Formation demandée", lect_form),
@@ -411,7 +443,8 @@ def main():
         fig_md("contrat", "Type de contrat", lect_contrat),
         "### Expérience demandée (ordinale)",
         "",
-        "Le pourcentage se calcule sur toutes les offres ; le pourcentage valide, sur les seules "
+        f"Sur les {n(N_ft)} offres France Travail sans doublon. "
+        "Le pourcentage se calcule sur toutes ces offres ; le pourcentage valide, sur les seules "
         f"{n(valides)} offres qui donnent une durée ; le cumulé additionne les classes dans l'ordre.",
         "",
         tableau_md(t_exp),
@@ -426,6 +459,11 @@ def main():
         "des offres n'en affichent aucun.",
         "",
         tableau_md(t_sal),
+        "",
+        "Par source (les salaires ne se lisent pas de la même façon : libellé France Travail, "
+        "période déduite chez Adzuna) :",
+        "",
+        tableau_md(t_sal_src),
         "",
         fig_md("salaire", "Salaire affiché", lect_sal),
         f"Asymétrie {n(asym, 2)} : " + ("la distribution s'étire vers les hauts salaires"
