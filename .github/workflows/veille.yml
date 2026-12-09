@@ -6,7 +6,10 @@ name: veille
 
 on:
   schedule:
-    - cron: "0 5 * * *"       # 5 h UTC = 7 h à Paris en été (6 h en hiver) ; GitHub ne connaît que l'UTC
+    # 4 h 37 UTC = 5 h 37 à Paris en hiver (6 h 37 en été) ; GitHub ne connaît que l'UTC.
+    # Pas à l'heure pile : c'est là que GitHub retarde ou saute les tâches planifiées
+    # (fin octobre, la veille de 5 h partait à 11 h, puis plus du tout après le 30/10).
+    - cron: "37 4 * * *"
   workflow_dispatch:          # et le bouton « Run workflow » pour lancer à la main
 
 permissions:
@@ -50,4 +53,6 @@ jobs:
           git config user.email "actions@github.com"
           git add data
           git commit -m "veille : offres du $(date -u +%Y-%m-%d)" || echo "rien de nouveau"
+          # Si quelqu'un a poussé sur main pendant l'extraction, se remettre dessus plutôt que perdre la journée.
+          git pull --rebase
           git push

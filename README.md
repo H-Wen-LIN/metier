@@ -70,7 +70,7 @@ API France Travail  →  scripts/extraire.py  →  data/brut/<mois>/<ROME>.jsonl
                                             →  data/serie.csv                  par jour et par métier : total, nouvelles, modifiées
                        scripts/resumer.py   →  data/resume.json                ce que les pages affichent (+ data/geo/, cache des positions)
                        index.html + 4 pages →  https://h-wen-lin.github.io/metier/
-                       .github/workflows/veille.yml : GitHub relance tout ça chaque matin à 7 h
+                       .github/workflows/veille.yml : GitHub relance tout ça chaque matin vers 5 h 30
 API Adzuna (facultatif) → scripts/extraire_adzuna.py → data/adzuna/       le brut Adzuna (positions, descriptions)
 Fichier consolidé      →  data/sources/<nom>-<date>.csv                    Adzuna + Welcome to the Jungle, fusionnés dans resume.json
                           (lu par scripts/autres_sources.py, appelé par resumer.py)

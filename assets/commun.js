@@ -323,7 +323,7 @@ function poserNavEtFiltres() {
   if (p) p.innerHTML =
     `<p style="margin:0 0 8px"><a href="mouvement.html#limites">Limites de ces chiffres</a></p>
      Chaîne : API France Travail → <code>scripts/extraire.py</code> → <code>data/brut/</code> (chaque version d'annonce, une seule fois) + <code>data/actives/</code> (les offres du jour) ; Adzuna et Welcome to the Jungle → fichier consolidé <code>data/sources/</code> ; les deux → <code>scripts/resumer.py</code> → <code>data/resume.json</code> → ces pages (GitHub Pages).
-     Une Action GitHub relance la collecte France Travail chaque matin à 7 h ; le fichier des autres sources est celui de sa date.
+     Une Action GitHub relance la collecte France Travail chaque matin vers 5 h 30 ; le fichier des autres sources est celui de sa date.
      Offres Adzuna : <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Jobs by Adzuna</a>. Identifiants dans les secrets du dépôt, jamais dans le code.
      Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.`;
 }
