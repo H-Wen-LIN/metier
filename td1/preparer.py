@@ -22,7 +22,7 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = Path(__file__).resolve().parent
 
 # Le périmètre : le ou les codes ROME étudiés (la liste complète vit dans scripts/extraire.py).
-ROMES = ["D1415"]  # Chargé(e) de relation client (CRM)
+ROMES = ["M1705"]  # Responsable marketing
 
 # Contrats qui ne sont pas des emplois salariés (franchise, libéral, commercial, reprise).
 NON_SALARIES = {"FRA", "LIB", "CCE", "REP"}
@@ -64,7 +64,9 @@ def main():
     jour = resume["date"]
     metiers = {m["code"]: m["libelle"] for m in resume["metiers"] if m["code"] in ROMES}
     contrats = resume["contrats"]
-    offres = [o for o in resume["offres"] if o["rome"] in metiers]
+    # France Travail seul : Adzuna et WTTJ (ajoutés à resume.json le 04/11) n'ont ni expérience ni formation.
+    offres = [o for o in resume["offres"]
+              if o["rome"] in metiers and o.get("source", "France Travail") == "France Travail"]
 
     # Doublons : dans chaque groupe, on garde l'offre publiée le plus récemment.
     offres.sort(key=lambda o: o["date"] or "", reverse=True)

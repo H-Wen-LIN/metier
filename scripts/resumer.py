@@ -205,7 +205,12 @@ def salaire_min_max(lib):
     m = MOTIF_SALAIRE.match(lib.strip())
     if not m:
         return None, None
-    mult = MULTIPLICATEUR[m.group(1).lower()]
+    unite = m.group(1).lower()
+    mult = MULTIPLICATEUR[unite]
+    # Au-delà de 10 000 € « par mois », c'est un annuel saisi dans la case mensuelle
+    # (« Mensuel de 19000.0 Euros … par an ») : x12 le ferait passer sous le plafond.
+    if unite == "mensuel" and float(m.group(2).replace(",", ".")) > 10000:
+        return None, None
     vals = [float(x.replace(",", ".")) * mult for x in (m.group(2), m.group(3)) if x]
     vals = [v for v in vals if SALAIRE_MIN <= v <= SALAIRE_MAX]
     return (round(min(vals)), round(max(vals))) if vals else (None, None)

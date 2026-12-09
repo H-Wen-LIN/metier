@@ -1,50 +1,46 @@
 {
-  "date": "2026-09-29",
-  "source": "France Travail — API Offres d'emploi v2",
-  "requete": "une requête codeROME par métier, France entière",
+  "date": "2026-12-09",
+  "source": "France Travail + Adzuna + Welcome to the Jungle",
+  "requete": "une requête codeROME par métier, France entière (France Travail) ; fichier consolidé data/sources/ (autres sources)",
   "metiers": {
-    "D1415": "Chargé(e) de relation client (CRM)"
+    "M1705": "Responsable marketing"
   },
   "etapes": [
     {
       "etape": "Offres actives du périmètre",
-      "n": 350,
+      "n": 215,
       "retire": 0,
-      "pourquoi": "D1415, offres actives au 2026-09-29"
+      "pourquoi": "M1705, offres actives au 2026-12-09"
     },
     {
       "etape": "Sans les doublons",
-      "n": 333,
-      "retire": 17,
+      "n": 210,
+      "retire": 5,
       "pourquoi": "même intitulé, même entreprise, même lieu : on garde la plus récente"
     },
     {
       "etape": "Emplois salariés",
-      "n": 333,
-      "retire": 0,
+      "n": 207,
+      "retire": 3,
       "pourquoi": "franchises, professions libérales et commerciales retirées"
     },
     {
       "etape": "Avec un salaire exploitable",
-      "n": 147,
-      "retire": 186,
-      "pourquoi": "aucun salaire affiché, ou montant hors de 4 000 à 250 000 € bruts par an (25 saisies invraisemblables)"
+      "n": 100,
+      "retire": 107,
+      "pourquoi": "aucun salaire affiché, ou montant hors de 4 000 à 250 000 € bruts par an (2 saisies invraisemblables)"
     }
   ],
   "salaires_ecartes": {
-    "Annuel de 480.0 Euros à 1801.0 Euros": 8,
-    "Annuel de 486.0 Euros à 1801.0 Euros": 7,
-    "Annuel de 400.0 Euros": 2,
-    "Annuel de 487.0 Euros à 1807.0 Euros": 2,
-    "Mensuel de 25200.0 Euros à 27600.0 Euros": 1
+    "Mensuel de 40000.0 Euros à 50000.0 Euros": 1,
+    "Mensuel de 19000.0 Euros à 22000.0 Euros - De 19000.0 à 22000.0 EUR par an": 1
   },
   "doublons": {
-    "offres_dans_un_groupe": 30,
-    "groupes": 13,
+    "offres_dans_un_groupe": 9,
+    "groupes": 4,
     "tailles": {
-      "2": 10,
-      "3": 2,
-      "4": 1
+      "2": 3,
+      "3": 1
     }
   }
 }
