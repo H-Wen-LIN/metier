@@ -419,7 +419,18 @@ def main():
         "",
         fig_md("trace", "Trace du nettoyage",
                f"l'analyse de salaire porte sur {n(etapes[-1]['n'])} offres, pas sur {n(etapes[0]['n'])}."),
-        "## 3. Variables qualitatives : effectifs et fréquences",
+        "## 3. Le désordre de la base",
+        "",
+        f"Compté sur les {n(N_tout)} offres actives, doublons compris.",
+        "",
+        tableau_md(pd.DataFrame({"Problème": manques.index, "Offres": [n(v) for v in manques],
+                                 "Part": [pct(v, N_tout) for v in manques]})),
+        "",
+        fig_md("desordre", "Désordre de la base", lect_manques),
+        "Et la base ne voit que trois sources (France Travail, Adzuna, Welcome to the Jungle) : "
+        "les offres publiées seulement ailleurs (APEC, LinkedIn, sites des entreprises) n'y sont pas.",
+        "",
+        "## 4. Variables qualitatives : effectifs et fréquences",
         "",
         f"Périmètre : les {n(N)} offres actives sans les doublons.",
         "",
@@ -452,7 +463,7 @@ def main():
         f"Classe médiane : **{classe_mediane}** (l'offre du milieu, parmi celles qui donnent une durée).",
         "",
         fig_md("experience", "Expérience demandée", lect_exp),
-        "## 4. Variable quantitative : le salaire",
+        "## 5. Variable quantitative : le salaire",
         "",
         f"Périmètre : les {n(N_sal)} emplois salariés, sans doublon, avec un salaire exploitable. "
         f"Ce salaire décrit les offres qui l'affichent, pas le marché : {pct(sans_sal, N_tout)} "
@@ -481,21 +492,10 @@ def main():
         tableau_md(t_quart),
         "",
         fig_md("classes", "Salaire en classes", lect_classes),
-        "## 5. Les dates",
+        "## 6. Les dates",
         "",
         fig_md("publication", "Semaine de publication", lect_pub),
         fig_md("serie", "Offres actives jour par jour", lect_serie),
-        "## 6. Le désordre de la base",
-        "",
-        f"Compté sur les {n(N_tout)} offres actives, doublons compris.",
-        "",
-        tableau_md(pd.DataFrame({"Problème": manques.index, "Offres": [n(v) for v in manques],
-                                 "Part": [pct(v, N_tout) for v in manques]})),
-        "",
-        fig_md("desordre", "Désordre de la base", lect_manques),
-        "Et la base ne voit que France Travail : les offres publiées seulement ailleurs "
-        "(APEC, LinkedIn, sites des entreprises) n'y sont pas.",
-        "",
     ]
     (ICI / "TD1.md").write_text("\n".join(md), encoding="utf-8")
     print(f"Écrit : td1/TD1.md et {len(figures)} graphiques dans td1/graphiques/")

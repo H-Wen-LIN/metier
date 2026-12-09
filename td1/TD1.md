@@ -54,7 +54,27 @@ Recodages :
 
 *Lecture : l'analyse de salaire porte sur 215 offres, pas sur 585.*
 
-## 3. Variables qualitatives : effectifs et fréquences
+## 3. Le désordre de la base
+
+Compté sur les 585 offres actives, doublons compris.
+
+| Problème | Offres | Part |
+|---|---|---|
+| Aucun salaire exploitable | 356 | 61 % |
+| Doublon probable | 69 | 12 % |
+| Entreprise non nommée | 53 | 9 % |
+| Aucune position sur la carte | 39 | 7 % |
+| Expérience exigée, sans durée | 9 | 2 % |
+| Pas un emploi salarié | 5 | 1 % |
+| Publiée avant juillet | 0 | 0 % |
+
+![Désordre de la base](graphiques/10_desordre.png)
+
+*Lecture : 356 offres sur 585 (61 %) n'ont aucun salaire exploitable : une moyenne décrit les offres qui l'affichent, pas le marché.*
+
+Et la base ne voit que trois sources (France Travail, Adzuna, Welcome to the Jungle) : les offres publiées seulement ailleurs (APEC, LinkedIn, sites des entreprises) n'y sont pas.
+
+## 4. Variables qualitatives : effectifs et fréquences
 
 Périmètre : les 538 offres actives sans les doublons.
 
@@ -125,7 +145,7 @@ Classe médiane : **1 an** (l'offre du milieu, parmi celles qui donnent une dur�
 
 *Lecture : 50,2 % des 201 offres qui donnent une durée demandent moins de deux ans d'expérience ; 66 acceptent un débutant.*
 
-## 4. Variable quantitative : le salaire
+## 5. Variable quantitative : le salaire
 
 Périmètre : les 215 emplois salariés, sans doublon, avec un salaire exploitable. Ce salaire décrit les offres qui l'affichent, pas le marché : 61 % des offres n'en affichent aucun.
 
@@ -182,7 +202,7 @@ Aucun découpage n'est neutre : des tranches de même largeur ou des classes de 
 
 *Lecture : en tranches de même largeur, 27 % des offres tombent dans « 30 000 à 40 000 » ; en quartiles, les classes vont de 43 à 58 offres : les salaires égaux à une borne les déséquilibrent.*
 
-## 5. Les dates
+## 6. Les dates
 
 ![Semaine de publication](graphiques/08_publication.png)
 
@@ -191,23 +211,3 @@ Aucun découpage n'est neutre : des tranches de même largeur ou des classes de 
 ![Offres actives jour par jour](graphiques/09_serie.png)
 
 *Lecture : 226 offres actives le 22/09, 214 le 09/12, soit 12 de moins en 78 jours. L'axe ne part pas de zéro : permis sur une courbe.*
-
-## 6. Le désordre de la base
-
-Compté sur les 585 offres actives, doublons compris.
-
-| Problème | Offres | Part |
-|---|---|---|
-| Aucun salaire exploitable | 356 | 61 % |
-| Doublon probable | 69 | 12 % |
-| Entreprise non nommée | 53 | 9 % |
-| Aucune position sur la carte | 39 | 7 % |
-| Expérience exigée, sans durée | 9 | 2 % |
-| Pas un emploi salarié | 5 | 1 % |
-| Publiée avant juillet | 0 | 0 % |
-
-![Désordre de la base](graphiques/10_desordre.png)
-
-*Lecture : 356 offres sur 585 (61 %) n'ont aucun salaire exploitable : une moyenne décrit les offres qui l'affichent, pas le marché.*
-
-Et la base ne voit que France Travail : les offres publiées seulement ailleurs (APEC, LinkedIn, sites des entreprises) n'y sont pas.
