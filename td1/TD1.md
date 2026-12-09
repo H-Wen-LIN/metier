@@ -1,4 +1,4 @@
-# TD 1 — Décrire et montrer : le marché du métier M1705 Responsable marketing
+# Décrire et montrer : le marché du métier M1705 Responsable marketing
 
 **Données** : France Travail + Adzuna + Welcome to the Jungle ; une requête codeROME par métier, France entière (France Travail) ; fichier consolidé data/sources/ (autres sources) ; offres actives au **09/12/2026**.  
 **Périmètre** : M1705 Responsable marketing, France entière.  

@@ -349,7 +349,7 @@ def main():
         return f"![{titre}]({figures[cle]})\n\n*Lecture : {lecture}*\n"
 
     md += [
-        f"# TD 1 — Décrire et montrer : le marché du métier {metiers_txt}",
+        f"# Décrire et montrer : le marché du métier {metiers_txt}",
         "",
         f"**Données** : {trace['source']} ; {trace['requete']} ; offres actives au **{date_fr}**.  ",
         f"**Périmètre** : {metiers_txt}, France entière.  ",
