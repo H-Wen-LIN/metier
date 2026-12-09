@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notre analyse — les métiers du marketing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=9">
+<style>
+  #analyse table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
+  #analyse th, #analyse td { border: 1px solid #ddd; padding: 4px 10px; text-align: left; }
+  #analyse img { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <div class="carte" id="analyse"><p class="note">Chargement de l'analyse…</p></div>
+  <footer id="pied"></footer>
+</main>
+<script src="assets/commun.js?v=9"></script>
+<script>
+poserNavEtFiltres();
+// Le dossier vit dans td1/TD1.md (écrit par td1/decrire.py) : la page l'affiche tel quel.
+fetch("td1/TD1.md").then(r => r.ok ? r.text() : Promise.reject(r.status)).then(md => {
+  const el = document.getElementById("analyse");
+  el.innerHTML = marked.parse(md);
+  el.querySelectorAll("img").forEach(i => { i.src = "td1/" + i.getAttribute("src"); });
+}).catch(e => {
+  document.getElementById("analyse").innerHTML = `<p class="note">Analyse introuvable (${e}).</p>`;
+});
+</script>
+</body>
+</html>
