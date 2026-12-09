@@ -1,6 +1,26 @@
 {
   "date": "2026-12-09",
   "source": "France Travail + Adzuna + Welcome to the Jungle",
+  "sources": [
+    {
+      "nom": "France Travail",
+      "offres": 214,
+      "date": "2026-12-09",
+      "detail": "API Offres d'emploi v2, extraction du jour"
+    },
+    {
+      "nom": "Adzuna",
+      "offres": 321,
+      "date": "2026-11-04",
+      "detail": "fichier analyse_de_donnees-offre-2026-11-04.csv"
+    },
+    {
+      "nom": "Welcome to the Jungle",
+      "offres": 50,
+      "date": "2026-11-04",
+      "detail": "fichier analyse_de_donnees-offre-2026-11-04.csv"
+    }
+  ],
   "requete": "une requête codeROME par métier, France entière (France Travail) ; fichier consolidé data/sources/ (autres sources)",
   "metiers": {
     "M1705": "Responsable marketing"
@@ -8,26 +28,26 @@
   "etapes": [
     {
       "etape": "Offres actives du périmètre",
-      "n": 215,
+      "n": 585,
       "retire": 0,
-      "pourquoi": "M1705, offres actives au 2026-12-09"
+      "pourquoi": "M1705, France Travail au 2026-12-09 ; Adzuna au 2026-11-04 ; Welcome to the Jungle au 2026-11-04"
     },
     {
       "etape": "Sans les doublons",
-      "n": 210,
-      "retire": 5,
-      "pourquoi": "même intitulé, même entreprise, même lieu : on garde la plus récente"
+      "n": 538,
+      "retire": 47,
+      "pourquoi": "même intitulé, même entreprise, même lieu, ou même annonce sur deux sources : on garde la plus récente"
     },
     {
       "etape": "Emplois salariés",
-      "n": 207,
-      "retire": 3,
+      "n": 533,
+      "retire": 5,
       "pourquoi": "franchises, professions libérales et commerciales retirées"
     },
     {
       "etape": "Avec un salaire exploitable",
-      "n": 100,
-      "retire": 107,
+      "n": 215,
+      "retire": 318,
       "pourquoi": "aucun salaire affiché, ou montant hors de 4 000 à 250 000 € bruts par an (2 saisies invraisemblables)"
     }
   ],
@@ -36,11 +56,14 @@
     "Mensuel de 19000.0 Euros à 22000.0 Euros - De 19000.0 à 22000.0 EUR par an": 1
   },
   "doublons": {
-    "offres_dans_un_groupe": 9,
-    "groupes": 4,
+    "entre_sources": 10,
+    "offres_dans_un_groupe": 69,
+    "groupes": 30,
     "tailles": {
-      "2": 3,
-      "3": 1
+      "2": 24,
+      "3": 4,
+      "4": 1,
+      "5": 1
     }
   }
 }

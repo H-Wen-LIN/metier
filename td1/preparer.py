@@ -54,9 +54,9 @@ def unite_salaire(libelle):
 
 def cle_doublon(o):
     """Même intitulé, même entreprise, même lieu : la définition du doublon probable du TD 1."""
-    return (" ".join((o["intitule"] or "").lower().split()),
-            (o["entreprise"] or "").strip().lower(),
-            o["lieu"] or "")
+    return (" ".join((o.get("intitule") or "").lower().split()),
+            (o.get("entreprise") or "").strip().lower(),
+            o.get("lieu") or "")
 
 
 def main():
@@ -64,9 +64,11 @@ def main():
     jour = resume["date"]
     metiers = {m["code"]: m["libelle"] for m in resume["metiers"] if m["code"] in ROMES}
     contrats = resume["contrats"]
-    # France Travail seul : Adzuna et WTTJ (ajoutés à resume.json le 04/11) n'ont ni expérience ni formation.
-    offres = [o for o in resume["offres"]
-              if o["rome"] in metiers and o.get("source", "France Travail") == "France Travail"]
+    # Toutes les sources de resume.json : France Travail (extraction du jour), Adzuna et Welcome to
+    # the Jungle (fichier consolidé daté). Les champs qu'une source ne donne pas restent vides.
+    offres = [o for o in resume["offres"] if o["rome"] in metiers]
+    for o in offres:
+        o.setdefault("source", "France Travail")
 
     # Doublons : dans chaque groupe, on garde l'offre publiée le plus récemment.
     offres.sort(key=lambda o: o["date"] or "", reverse=True)
@@ -74,29 +76,31 @@ def main():
     lignes = []
     for o in offres:
         cle = cle_doublon(o)
-        doublon = cle in vues
+        # Doublon dans la source (même intitulé, entreprise, lieu) ou entre sources (repéré par resumer.py).
+        doublon = cle in vues or bool(o.get("doublon"))
         vues.add(cle)
-        unite = unite_salaire(o["salaire"])
+        unite = unite_salaire(o.get("salaire"))
         lignes.append({
             "id": o["id"],
             "rome": o["rome"],
+            "source": o["source"],
             "metier": metiers[o["rome"]],
             "intitule": o["intitule"],
-            "entreprise": o["entreprise"] or "",
-            "departement": o["dep"] or "",
-            "lieu": o["lieu"] or "",
-            "position": o["prec"] or "aucune",
-            "contrat": contrats.get(o["contrat"], o["contrat"] or ""),
-            "contrat_code": o["contrat"] or "",
-            "salarie": o["contrat"] not in NON_SALARIES,
-            "experience_brute": o["experience"] or "",
-            "experience": classe_experience(o["exp_ans"], o["experience"]) or "",
-            "formation": o["formation"] or "",
-            "teletravail": o["teletravail"],
-            "salaire_brut_texte": o["salaire"] or "",
+            "entreprise": o.get("entreprise") or "",
+            "departement": o.get("dep") or "",
+            "lieu": o.get("lieu") or "",
+            "position": o.get("prec") or "aucune",
+            "contrat": contrats.get(o.get("contrat"), o.get("contrat")) or "Non précisé",
+            "contrat_code": o.get("contrat") or "",
+            "salarie": o.get("contrat") not in NON_SALARIES,
+            "experience_brute": o.get("experience") or "",
+            "experience": classe_experience(o.get("exp_ans"), o.get("experience")) or "",
+            "formation": o.get("formation") or "",
+            "teletravail": o.get("teletravail"),
+            "salaire_brut_texte": o.get("salaire") or "",
             "salaire_unite": unite or "",
-            "salaire_min_annuel": o["smin"] if o["smin"] is not None else "",
-            "salaire_max_annuel": o["smax"] if o["smax"] is not None else "",
+            "salaire_min_annuel": o["smin"] if o.get("smin") is not None else "",
+            "salaire_max_annuel": o["smax"] if o.get("smax") is not None else "",
             "date_publication": o["date"],
             "doublon": doublon,
             "url": o["url"] or "",
@@ -122,14 +126,19 @@ def main():
     trace = {
         "date": jour,
         "source": resume["source"],
+        # Par source : sa date (celle de l'extraction ou du fichier) et ses offres dans le périmètre.
+        "sources": [{**s, "offres": sum(1 for l in lignes if l["source"] == s["nom"])}
+                    for s in resume["sources"]],
         "requete": resume["requete"],
         "metiers": metiers,
         "etapes": [
             {"etape": "Offres actives du périmètre", "n": depart, "retire": 0,
-             "pourquoi": f"{', '.join(metiers)}, offres actives au {jour}"},
+             "pourquoi": f"{', '.join(metiers)}, " + " ; ".join(
+                 f"{s['nom']} au {s['date']}" for s in resume["sources"])},
             {"etape": "Sans les doublons", "n": len(sans_doublon),
              "retire": depart - len(sans_doublon),
-             "pourquoi": "même intitulé, même entreprise, même lieu : on garde la plus récente"},
+             "pourquoi": "même intitulé, même entreprise, même lieu, ou même annonce sur deux "
+                         "sources : on garde la plus récente"},
             {"etape": "Emplois salariés", "n": len(salaries),
              "retire": len(sans_doublon) - len(salaries),
              "pourquoi": "franchises, professions libérales et commerciales retirées"},
@@ -140,6 +149,7 @@ def main():
         ],
         "salaires_ecartes": dict(ecartes.most_common(5)),
         "doublons": {
+            "entre_sources": sum(1 for o in offres if o.get("doublon")),
             "offres_dans_un_groupe": sum(n for n in groupes.values() if n > 1),
             "groupes": sum(1 for n in groupes.values() if n > 1),
             "tailles": dict(sorted(Counter(n for n in groupes.values() if n > 1).items())),
