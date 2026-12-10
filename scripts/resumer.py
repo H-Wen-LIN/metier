@@ -353,8 +353,9 @@ def main():
     for nom in ("Adzuna", "Welcome to the Jungle"):
         k = sum(1 for o in autres if o["source"] == nom)
         if k:
-            sources.append({"nom": nom, "offres": k, "date": fichier_sources.stem[-10:],
-                            "detail": f"fichier {fichier_sources.name}"})
+            dates = [o["date"] for o in autres if o["source"] == nom and o["date"]]
+            sources.append({"nom": nom, "offres": k, "date": max(dates) if dates else fichier_sources.stem[-10:],
+                            "detail": f"fichier {fichier_sources.name}" + (" + collecte quotidienne data/adzuna/" if nom == "Adzuna" else "")})
 
     # Série : par jour et par métier
     serie = defaultdict(dict)

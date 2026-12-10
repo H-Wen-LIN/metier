@@ -256,6 +256,28 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
         lignes = [r for r in csv.DictReader(f, delimiter=";") if nom_source(r["source"]) != "France Travail"]
 
     brut = lire_adzuna_brut()
+    # Les offres Adzuna collectées chaque jour (data/adzuna/) absentes du fichier consolidé
+    # s'y ajoutent, mises au format de ses lignes : le site suit Adzuna sans refaire le fichier.
+    # shortcut: une offre vue une fois reste jusqu'à ce qu'on rejette data/adzuna ; filtrer par date si ça gonfle trop.
+    deja = {r["id"] for r in lignes if nom_source(r["source"]) == "Adzuna"}
+    for f in sorted((RACINE / "data" / "adzuna").glob("*/*.jsonl")):
+        with f.open(encoding="utf-8") as fh:
+            for ligne in fh:
+                if not ligne.strip():
+                    continue
+                v = json.loads(ligne)
+                a = v["offre"]
+                if str(a.get("id")) in deja:
+                    continue
+                deja.add(str(a.get("id")))
+                area = (a.get("location") or {}).get("area") or []
+                smin, smax = a.get("salary_min"), a.get("salary_max")
+                sal = f"{smin}-{smax if smax is not None else smin}" if smin is not None and a.get("salary_is_predicted") != "1" else ""
+                lignes.append({"source": "Adzuna", "id": str(a.get("id")), "rome": v["rome"],
+                               "titre": a.get("title") or "", "entreprise": (a.get("company") or {}).get("display_name") or "",
+                               "ville": area[-1] if len(area) >= 4 else "", "departement": area[2] if len(area) >= 3 else "",
+                               "contrat": a.get("contract_type") or "", "date": a.get("created") or v.get("vu_le") or "",
+                               "salaire": sal, "url": a.get("redirect_url") or ""})
     connues = [(o["lieu"], o["lat"], o["lon"], o["dep"]) for o in offres_ft if o["prec"] in ("offre", "commune")]
     for a in brut.values():
         area = (a.get("location") or {}).get("area") or []

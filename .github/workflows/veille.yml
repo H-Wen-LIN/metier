@@ -27,13 +27,11 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Extraire les offres et refaire le résumé
+      - name: Extraire les offres France Travail
         env:
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
-        run: |
-          python scripts/extraire.py
-          python scripts/resumer.py
+        run: python scripts/extraire.py
 
       # Adzuna : seconde source, gardée à part dans data/adzuna/ (voir guide-adzuna.md).
       # Sans les secrets ADZUNA_APP_ID / ADZUNA_APP_KEY, le script ne fait rien ;
@@ -46,6 +44,10 @@ jobs:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: python scripts/extraire_adzuna.py
+
+      # Le résumé vient après Adzuna : les offres Adzuna du jour entrent dans les chiffres du site.
+      - name: Refaire le résumé
+        run: python scripts/resumer.py
 
       - name: Enregistrer la donnée du jour (commit + push)
         run: |
