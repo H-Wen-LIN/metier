@@ -1,4 +1,4 @@
-# Le marché du responsable marketing (M1705), lu dans les offres d'emploi
+# Le marché du responsable marketing (M1705)
 
 *Dossier de groupe — Analyse de données, M1 Marketing, IAE Clermont Auvergne. Données figées au 09/12/2026.*
 
@@ -25,5 +25,9 @@ Les trois sources ne donnent pas les mêmes champs. **L'expérience, la formatio
 2. **Salaires** : ramenés en brut annuel (mensuel × 12, horaire × 1 607 h) ; on garde le bas de la fourchette ; hors de 4 000 à 250 000 € par an, la saisie est écartée ; un montant « mensuel » de plus de 10 000 € est un salaire annuel saisi dans la mauvaise case, et il est écarté. Chez Adzuna, la période n'est pas donnée : elle est déduite du montant.
 3. **Expérience** : « 1 An(s) », « 24 Mois »… recodés en années, variable ordinale.
 4. **Mots cités** (IA, anglais, international) : repérés dans l'intitulé et la description, sur France Travail seul pour les comparer à texte complet.
+
+![Du fichier brut aux salaires analysés](../td1/graphiques/01_trace.png)
+
+*Lecture : 585 offres au départ, 538 sans les doublons, 533 emplois salariés, 215 avec un salaire exploitable : chaque test sur le salaire porte sur 215 offres au plus, pas sur 585.*
 
 Aucune ligne n'est effacée : `td1/base.csv` garde tout et marque les lignes écartées. La trace complète (585 → 538 → 533 emplois salariés → 215 salaires exploitables), le désordre de la base et la description de chaque variable sont en **annexe**, en bas de cette page. Tout se refait avec `python td1/preparer.py`, `python td1/decrire.py` et `python rendu/tester.py`.
