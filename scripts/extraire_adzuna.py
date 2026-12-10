@@ -92,10 +92,10 @@ REQUETES = {
 }
 
 
-# Pays étrangers : un pays par jour, à tour de rôle, offres des 5 derniers jours (le tour en fait 4).
+# Pays étrangers : un pays par jour, à tour de rôle, offres des 6 derniers jours (le tour en fait 5).
 # Avec la France (~40 appels/jour), on reste vers 2 200 appels par mois, sous le quota gratuit de 2 500.
 # shortcut: 1 page de 50 par recherche et par passage ; relever `pages` si un métier sature (USA surtout).
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie"}
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde"}
 REQUETES_EN = {
     "M1718": R("digital marketing", exclure=("director", "head", "manager")),
     "M1716": R("digital marketing manager", "head of digital"),
@@ -184,7 +184,7 @@ def main():
         for titre in req["titres"]:
             for page in range(1, req["pages"] + 1):
                 params = dict(c, title_only=titre, results_per_page=PAR_PAGE,
-                              sort_by="date", max_days_old=2 if pays == "fr" else 5)
+                              sort_by="date", max_days_old=2 if pays == "fr" else 6)
                 try:
                     reponse = appeler(f"jobs/{pays}/search/{page}", params)
                 except RuntimeError as e:             # quota atteint, panne : on garde ce qu'on a
