@@ -8,8 +8,9 @@ Base figée : France Travail au 09/12/2026 ; Adzuna au 04/11/2026 ; Welcome to t
 | H2 | χ² | p = 0,030 | V = 0,19 | rejetée |
 | H3 | régression | p < 0,001 | r = 0,49 | rejetée |
 | H4 | χ² et Fisher | p = 0,002 ; Fisher p = 0,006 | V = 0,21 | rejetée |
-| H5 | χ² | p = 0,099 | V = 0,12 | non rejetée |
+| H5 | Welch | p = 0,197 | d = 0,29 | non rejetée |
 | H6 | χ² | p < 0,001 | V = 0,36 | rejetée |
+| H7 | Welch | p = 0,793 | d = 0,08 | non rejetée |
 
 ### H1 — Les salaires affichés sont-ils plus élevés sur Adzuna que sur France Travail ?
 
@@ -88,26 +89,23 @@ Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA
 **Interprétation.** Les offres qui permettent le télétravail citent l'IA trois fois plus souvent (33 % contre 11 %), et le lien tient au test exact de Fisher (p = 0,006), qui ne souffre pas des petits effectifs. Une lecture possible : les postes ouverts au télétravail sont plus souvent dans des entreprises numériques, qui attendent aussi des outils d'IA. Mais le résultat repose sur **8 offres seulement**, et il s'agit d'offres, pas d'entreprises : c'est une piste solide à confirmer sur plus de données, pas une loi du marché.
 
 
-### H5 — Les postes à dimension internationale sont-ils plus élevés ?
+### H5 — Les offres à dimension internationale affichent-elles un salaire plus élevé ?
 
-H0 : citer « international » ne dépend pas du niveau du poste. H1 : il en dépend.
+H0 : le salaire moyen affiché est le même, que l'offre cite « international » ou non. H1 : il diffère.
 
-| Niveau | Sans « international » | Cite « international » |
-|---|---|---|
-| Chargé(e) ou assistant(e) | 109 | 16 |
-| Responsable ou directeur | 62 | 17 |
+Périmètre : emplois salariés, sans doublon, avec un salaire exploitable — France Travail et Adzuna (Welcome to the Jungle n'affiche pas de salaire).
 
-![H5](graphiques/h5_international_niveau.png)
+![H5](graphiques/h5_international_salaire.png)
 
-*Lecture : Chargé(e) ou assistant(e) : 13 % ; Responsable ou directeur : 22 % (France Travail, 204 offres).*
+*Lecture : médiane 42 055 € pour les 17 offres qui citent « international », 40 000 € pour les 198 autres.*
 
-χ² = 2,71, 1 ddl, p = 0,099, N = 204 ; V de Cramér = 0,12 (effet petit) ; plus petit effectif théorique : 12,8 (≥ 5 : condition remplie). **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 38 %.
+Welch : t = 1,33, p = 0,197 ; d de Cohen = 0,29 (effet petit) ; Mann-Whitney, en contrôle : p = 0,091. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 20 % ; il faudrait environ 194 offres par groupe pour la porter à 80 %.
 
-Mots repérés : « international(e)(s) », « internationaux », « export », « EMEA », « worldwide ».
+**Contrôle, France Travail seul** (description complète) : 7 offres contre 93, médianes 40 000 € et 35 000 €. Welch : t = 0,37, p = 0,719 ; d de Cohen = 0,14 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,750. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 845 offres par groupe pour la porter à 80 %.
 
-Salaire, **exploratoire** (France Travail) : 7 offres citant « international » affichent un salaire (médiane 40 000 €), contre 93 sans (médiane 35 000 €). Welch : t = 0,37, p = 0,719 ; d de Cohen = 0,14 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,750. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 845 offres par groupe pour la porter à 80 %.
+Mots repérés : « international(e)(s) », « internationaux », « export », « EMEA », « worldwide ». Chez Adzuna, ils ne sont cherchés que dans l'intitulé et un extrait de la description : une offre internationale peut y passer inaperçue.
 
-**Interprétation.** Même schéma que H4 : un peu plus de postes de responsable citent l'international (22 % contre 13 %), mais sans significativité (puissance 38 %). Le salaire ne se teste pas sérieusement ici : seules 7 offres internationales de France Travail affichent un salaire. Le résultat utile est descriptif : **environ une offre sur six a une dimension internationale.**
+**Interprétation.** Les offres internationales affichent un peu plus (médiane 42 055 € contre 40 000 €), mais l'écart est petit (d = 0,29) et non significatif ; sur France Travail seul, il ne reste que 7 offres internationales avec un salaire. La puissance n'est que de 20 % : avec 17 offres, un écart de cette taille avait peu de chances d'apparaître, et il en faudrait environ 194 par groupe. **On ne peut donc pas dire que l'international paie mieux — ni qu'il ne paie pas mieux.** Seul fait solide : environ une offre sur six a une dimension internationale.
 
 
 ### H6 — L'anglais demandé, signe d'une entreprise tournée vers l'étranger ?
@@ -125,7 +123,20 @@ Aucune source ne dit si l'entreprise est étrangère : l'anglais demandé sert i
 
 χ² = 27,49, 1 ddl, p < 0,001, N = 209 ; V de Cramér = 0,36 (effet moyen) ; plus petit effectif théorique : 6,2 (≥ 5 : condition remplie). **p < 0,05 : on rejette H0.**
 
-Salaire, **exploratoire** (France Travail) : 11 offres citant « anglais » affichent un salaire (médiane 40 000 €), contre 89 sans (médiane 35 000 €). Welch : t = 0,27, p = 0,793 ; d de Cohen = 0,08 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,711. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 2 615 offres par groupe pour la porter à 80 %.
+**Interprétation.** Le lien est fort et net (V = 0,36, effet moyen) : **la moitié des postes internationaux demandent l'anglais, contre un sur dix des autres.** C'est cohérent, et cela valide l'anglais comme indice d'un poste tourné vers l'étranger — mais pas comme preuve d'une entreprise étrangère. Pour un M1, l'anglais n'est pas demandé partout, mais il devient presque une condition d'entrée sur les postes internationaux.
 
-**Interprétation.** Le lien est fort et net (V = 0,36, effet moyen) : **la moitié des postes internationaux demandent l'anglais, contre un sur dix des autres.** C'est cohérent, et cela valide l'anglais comme indice d'un poste tourné vers l'étranger — mais pas comme preuve d'une entreprise étrangère. Côté salaire, rien ne ressort (11 offres seulement avec un salaire). Pour un M1, l'anglais n'est pas demandé partout, mais il devient presque une condition d'entrée sur les postes internationaux.
+
+### H7 — L'anglais demandé va-t-il avec un salaire plus élevé ?
+
+H0 : le salaire moyen affiché est le même, que l'offre cite « anglais » ou non. H1 : il diffère.
+
+Périmètre : emplois salariés, sans doublon, avec un salaire exploitable — France Travail seul (l'extrait de description d'Adzuna ne laisse jamais voir l'anglais).
+
+![H7](graphiques/h7_anglais_salaire.png)
+
+*Lecture : médiane 40 000 € pour les 11 offres qui citent « anglais », 35 000 € pour les 89 autres.*
+
+Welch : t = 0,27, p = 0,793 ; d de Cohen = 0,08 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,711. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 2 615 offres par groupe pour la porter à 80 %.
+
+**Interprétation.** Les 11 offres qui demandent l'anglais et affichent un salaire ont une médiane de 40 000 €, contre 35 000 € pour les autres ; mais les moyennes sont presque égales (d = 0,08) et le test est très loin du seuil (p = 0,79). Avec une puissance de 6 %, ce test ne pouvait presque rien montrer. **L'anglais ouvre des postes internationaux (H6), mais rien ne dit, dans ces données, qu'il soit mieux payé.**
 

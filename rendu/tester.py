@@ -1,4 +1,4 @@
-r"""Le dossier — partie 4 : mettre les hypothèses H1 à H6 à l'épreuve des données.
+r"""Le dossier — partie 4 : mettre les hypothèses H1 à H7 à l'épreuve des données.
 
 Lit td1/base.csv et td1/trace.json (écrits par td1/preparer.py : la base figée du dossier) et produit :
 
@@ -134,6 +134,19 @@ def barres_pct(ax, tab, titre):
     ax.set_title(titre)
 
 
+def boites(groupes, titre, fichier, lect, source):
+    """Boîtes à moustaches horizontales du salaire, une par groupe (de bas en haut), effectif dans l'étiquette."""
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    fig.subplots_adjust(left=0.25, bottom=0.27, top=0.88)
+    ax.boxplot(list(groupes.values()), orientation="horizontal", widths=0.5, patch_artist=True,
+               boxprops={"facecolor": BLEU_CLAIR}, medianprops={"color": BLEU, "linewidth": 2})
+    ax.set_yticks(range(1, len(groupes) + 1), [f"{k} (n = {len(v)})" for k, v in groupes.items()])
+    ax.set_xlabel("salaire minimum affiché, brut annuel (€)")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_title(titre)
+    return sauver(fig, fichier, lect, source)
+
+
 def interpretation(k):
     f = ICI / "interpretations" / f"H{k}.md"
     return ["", f.read_text(encoding="utf-8").strip(), ""] if f.exists() else []
@@ -151,10 +164,7 @@ def main():
     offres = base[~base["doublon"]].copy()
     offres["outils"] = offres["outils"].fillna("")
     sal = offres[offres["salarie"] & offres["salaire_min_annuel"].notna()]
-    ft = offres[offres["source"] == "France Travail"].copy()
-    # Deux niveaux : le niveau est déduit de l'intitulé ; « autre » est écarté.
-    ft["niveau2"] = ft["niveau"].map({"responsable": "Responsable ou directeur", "directeur": "Responsable ou directeur",
-                                      "charge": "Chargé(e) ou assistant(e)", "assistant": "Chargé(e) ou assistant(e)"})
+    ft = offres[offres["source"] == "France Travail"]
     cite = lambda df, mot: df["outils"].str.split("|").apply(lambda l: mot in l)  # noqa: E731
     md, synthese = [], []
 
@@ -162,17 +172,10 @@ def main():
     a = sal.loc[sal["source"] == "Adzuna", "salaire_min_annuel"]
     f = sal.loc[sal["source"] == "France Travail", "salaire_min_annuel"]
     r = welch(a, f)
-    fig, ax = plt.subplots(figsize=(9, 3.6))
-    fig.subplots_adjust(left=0.22, bottom=0.27, top=0.88)
-    ax.boxplot([f, a], orientation="horizontal", widths=0.5, patch_artist=True,
-               boxprops={"facecolor": BLEU_CLAIR}, medianprops={"color": BLEU, "linewidth": 2})
-    ax.set_yticks([1, 2], [f"France Travail (n = {len(f)})", f"Adzuna (n = {len(a)})"])
-    ax.set_xlabel("salaire minimum affiché, brut annuel (€)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.set_title("H1 — Salaire affiché selon la source")
     lect = (f"médiane {n(f.median())} € sur France Travail, {n(a.median())} € sur Adzuna ; "
             f"moyennes {n(f.mean())} € et {n(a.mean())} €.")
-    g = sauver(fig, "h1_salaire_source.png", lect, source)
+    g = boites({"France Travail": f, "Adzuna": a}, "H1 — Salaire affiché selon la source",
+               "h1_salaire_source.png", lect, source)
     synthese.append(["H1", "Welch", p_txt(r["p"]), f"d = {n(r['d'], 2)}", "rejetée" if r["p"] < SEUIL else "non rejetée"])
     md += ["### H1 — Les salaires affichés sont-ils plus élevés sur Adzuna que sur France Travail ?", "",
            "H0 : le salaire moyen affiché est le même sur les deux sources. H1 : il diffère.", "",
@@ -239,35 +242,29 @@ def main():
            + " Une corrélation n'est pas une causalité : le niveau du poste joue sur les deux."]
     md += interpretation(3)
 
-    # H4 à H6 : mots cités dans l'annonce, France Travail seul (Adzuna ne donne qu'un extrait de description)
-    t = ft[ft["niveau2"].notna()]
-    ordre = ["Chargé(e) ou assistant(e)", "Responsable ou directeur"]
+    # H4 à H7 : mots cités dans l'annonce. France Travail donne la description entière ; Adzuna, un extrait.
 
-    def h_mot(k, mot, nom, question, fichier):
-        tab = pd.crosstab(t["niveau2"], cite(t, mot)).reindex(index=ordre, columns=[False, True], fill_value=0)
-        tab.columns = [f"Sans « {nom} »", f"Cite « {nom} »"]
-        r = khi2(tab)
-        fig, ax = plt.subplots(figsize=(9, 3))
-        fig.subplots_adjust(left=0.3, bottom=0.3, top=0.86)
-        barres_pct(ax, tab, f"H{k} — Part des offres qui citent « {nom} », par niveau")
-        part = tab.iloc[:, 1] / tab.sum(axis=1) * 100
-        lect = " ; ".join(f"{i} : {n(v)} %" for i, v in part.items()) + f" (France Travail, {n(tab.values.sum())} offres)."
-        g = sauver(fig, fichier, lect, source)
-        synthese.append([f"H{k}", "χ²", p_txt(r["p"]), f"V = {n(r['v'], 2)}", "rejetée" if r["p"] < SEUIL else "non rejetée"])
-        return ["", f"### H{k} — {question}", "",
-                f"H0 : citer « {nom} » ne dépend pas du niveau du poste. H1 : il en dépend.", "",
-                tableau_md(tab.reset_index().rename(columns={"niveau2": "Niveau"})), "",
-                f"![H{k}]({g})", "", f"*Lecture : {lect}*", "", ligne_khi2(r)]
-
-    def salaire_exploratoire(mot, nom):
-        """Salaire des offres qui citent le mot, France Travail seul : exploratoire (peu d'offres)."""
-        s = sal[sal["source"] == "France Travail"]
-        oui = s.loc[cite(s, mot), "salaire_min_annuel"]
-        non = s.loc[~cite(s, mot), "salaire_min_annuel"]
+    def h_salaire(k, mot, nom, question, offres_sal, perimetre, fichier, controle=None):
+        """Welch : salaire des offres qui citent le mot contre les autres, avec un contrôle facultatif."""
+        oui = offres_sal.loc[cite(offres_sal, mot), "salaire_min_annuel"]
+        non = offres_sal.loc[~cite(offres_sal, mot), "salaire_min_annuel"]
         r = welch(oui, non)
-        return ["", f"Salaire, **exploratoire** (France Travail) : {n(len(oui))} offres citant « {nom} » affichent un salaire "
-                f"(médiane {n(oui.median())} €), contre {n(len(non))} sans (médiane {n(non.median())} €). "
-                + ligne_welch(r, nom, "autres")]
+        lect = (f"médiane {n(oui.median())} € pour les {n(len(oui))} offres qui citent « {nom} », "
+                f"{n(non.median())} € pour les {n(len(non))} autres.")
+        g = boites({f"Sans « {nom} »": non, f"Cite « {nom} »": oui}, f"H{k} — Salaire affiché selon « {nom} »",
+                   fichier, lect, source)
+        synthese.append([f"H{k}", "Welch", p_txt(r["p"]), f"d = {n(r['d'], 2)}", "rejetée" if r["p"] < SEUIL else "non rejetée"])
+        bloc = ["", f"### H{k} — {question}", "",
+                f"H0 : le salaire moyen affiché est le même, que l'offre cite « {nom} » ou non. H1 : il diffère.", "",
+                f"Périmètre : emplois salariés, sans doublon, avec un salaire exploitable — {perimetre}.", "",
+                f"![H{k}]({g})", "", f"*Lecture : {lect}*", "", ligne_welch(r, nom, "autres")]
+        if controle is not None:
+            c_oui = controle.loc[cite(controle, mot), "salaire_min_annuel"]
+            c_non = controle.loc[~cite(controle, mot), "salaire_min_annuel"]
+            bloc += ["", f"**Contrôle, France Travail seul** (description complète) : {n(len(c_oui))} offres contre "
+                     f"{n(len(c_non))}, médianes {n(c_oui.median())} € et {n(c_non.median())} €. "
+                     + ligne_welch(welch(c_oui, c_non), nom, "autres")]
+        return bloc
 
     # H4 — télétravail et IA citée (France Travail : seule source qui dit si le télétravail est possible)
     tele = ft["teletravail"].fillna(False).astype(bool).map({False: "Sans télétravail", True: "Télétravail possible"})
@@ -297,9 +294,13 @@ def main():
            "Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». "
            "Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur."]
     md += interpretation(4)
-    md += h_mot(5, "International", "international", "Les postes à dimension internationale sont-ils plus élevés ?", "h5_international_niveau.png")
-    md += ["", "Mots repérés : « international(e)(s) », « internationaux », « export », « EMEA », « worldwide »."]
-    md += salaire_exploratoire("International", "international")
+    md += h_salaire(5, "International", "international",
+                    "Les offres à dimension internationale affichent-elles un salaire plus élevé ?",
+                    sal, "France Travail et Adzuna (Welcome to the Jungle n'affiche pas de salaire)",
+                    "h5_international_salaire.png", controle=sal[sal["source"] == "France Travail"])
+    md += ["", "Mots repérés : « international(e)(s) », « internationaux », « export », « EMEA », « worldwide ». "
+           "Chez Adzuna, ils ne sont cherchés que dans l'intitulé et un extrait de la description : "
+           "une offre internationale peut y passer inaperçue."]
     md += interpretation(5)
 
     # H6 — anglais demandé (proxy d'une entreprise étrangère) et international
@@ -319,8 +320,12 @@ def main():
            "H0 : demander l'anglais ne dépend pas de la dimension internationale du poste. H1 : il en dépend.", "",
            tableau_md(tab.reset_index().rename(columns={tab.index.name or "index": "Poste"})), "",
            f"![H6]({g})", "", f"*Lecture : {lect}*", "", ligne_khi2(r)]
-    md += salaire_exploratoire("Anglais", "anglais")
     md += interpretation(6)
+    md += h_salaire(7, "Anglais", "anglais", "L'anglais demandé va-t-il avec un salaire plus élevé ?",
+                    sal[sal["source"] == "France Travail"],
+                    "France Travail seul (l'extrait de description d'Adzuna ne laisse jamais voir l'anglais)",
+                    "h7_anglais_salaire.png")
+    md += interpretation(7)
 
     tete = ["## 4. Les hypothèses à l'épreuve des données", "",
             f"Base figée : {dates}. Seuil : 5 %. Tailles d'effet lues avec les seuils de Cohen (1988) du CM 2 "
