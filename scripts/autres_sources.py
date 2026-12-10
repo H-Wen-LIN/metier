@@ -114,7 +114,7 @@ def contrat_et_alternance(source, contrat, titre):
     """-> (code de contrat au format France Travail, alternance ?)."""
     t = norm(titre)
     alternance = bool(re.search(r"\b(alternan\w*|apprenti\w*|apprentissage|professionnalisation)\b", t))
-    if re.search(r"\b(stage|stagiaire|internship|intern)\b", t) and not alternance:
+    if re.search(r"\b(stage|stagiaire|internship|intern|estagio|estagiario)\b", t) and not alternance:
         return "STG", False
     if re.search(r"\bfreelance\b", t):
         return "LIB", False
