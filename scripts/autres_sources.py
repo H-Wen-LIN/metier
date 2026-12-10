@@ -38,8 +38,8 @@ GEO = "https://geo.api.gouv.fr"
 
 # Ordre de préférence quand une même offre est publiée sur plusieurs sources.
 ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
-                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde"]
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde"}
+                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne"]
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne"}
 
 DEPARTEMENTS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",
