@@ -11,6 +11,11 @@ on:
     # (fin octobre, la veille de 5 h partait à 11 h, puis plus du tout après le 30/10).
     - cron: "37 4 * * *"
   workflow_dispatch:          # et le bouton « Run workflow » pour lancer à la main
+    inputs:
+      pays:
+        description: "Adzuna : vide = France + pays du jour ; « tous » = tous les pays d'un coup"
+        required: false
+        default: ""
 
 permissions:
   contents: write             # le workflow doit pouvoir pousser son commit
@@ -43,7 +48,8 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
-        run: python scripts/extraire_adzuna.py
+          PAYS: ${{ inputs.pays }}
+        run: python scripts/extraire_adzuna.py --pays "$PAYS"
 
       # Le résumé vient après Adzuna : les offres Adzuna du jour entrent dans les chiffres du site.
       - name: Refaire le résumé

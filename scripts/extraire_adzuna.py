@@ -168,7 +168,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verifier", action="store_true", help="teste seulement les clés")
     ap.add_argument("--rome", default="", help="un seul code ROME de REQUETES, pour essayer")
-    ap.add_argument("--pays", default="", help="fr, ou un pays de PAYS ; par défaut : la France puis le pays du jour")
+    ap.add_argument("--pays", default="", help="fr, un pays de PAYS, ou « tous » ; par défaut : la France puis le pays du jour")
     args = ap.parse_args()
 
     c = cles()
@@ -193,7 +193,7 @@ def main():
     lignes_serie = []
     arret = None
     pays_du_jour = list(PAYS)[date.today().toordinal() % len(PAYS)]
-    tours = [args.pays] if args.pays else ["fr", pays_du_jour]
+    tours = ["fr", *PAYS] if args.pays == "tous" else [args.pays] if args.pays else ["fr", pays_du_jour]
     for code, pays in [(c_, p_) for p_ in tours for c_ in codes]:
         req = REQUETES[code] if pays == "fr" else REQUETES_PAYS.get(pays, REQUETES_EN).get(code)
         if req is None:
