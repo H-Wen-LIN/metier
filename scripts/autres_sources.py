@@ -257,6 +257,10 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
     with fichier.open(encoding="utf-8-sig", newline="") as f:
         lignes = [r for r in csv.DictReader(f, delimiter=";") if nom_source(r["source"]) != "France Travail"]
 
+    sitemaps = RACINE / "data" / "sitemaps" / "offres.csv"   # scripts/extraire_sitemaps.py : sites étrangers
+    if sitemaps.exists():
+        with sitemaps.open(encoding="utf-8", newline="") as f:
+            lignes += list(csv.DictReader(f, delimiter=";"))
     brut = lire_adzuna_brut()
     # Les offres Adzuna collectées chaque jour (data/adzuna/) absentes du fichier consolidé
     # s'y ajoutent, mises au format de ses lignes : le site suit Adzuna sans refaire le fichier.
@@ -308,7 +312,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
         lat = lon = prec = None
         if a and a.get("latitude") is not None:
             lat, lon, prec = a["latitude"], a["longitude"], "offre"
-        if lat is None and ville and not src.startswith("Adzuna ") and norm(ville) != norm(r["departement"]):
+        if lat is None and ville and src in ORDRE_SOURCES[:3] and norm(ville) != norm(r["departement"]):
             v = villes.ville(ville)
             if v:
                 lat, lon, prec = v[0], v[1], "commune"
@@ -354,7 +358,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
 
     # Doublons entre sources : même intitulé et même entreprise (nommée), publiés ailleurs.
     vus = {}
-    toutes = sorted(list(offres_ft) + offres, key=lambda o: ORDRE_SOURCES.index(o.get("source", "France Travail")))
+    toutes = sorted(list(offres_ft) + offres, key=lambda o: ORDRE_SOURCES.index(o["source"]) if o.get("source", "France Travail") in ORDRE_SOURCES else 99)
     for o in toutes:
         if not o.get("entreprise"):
             continue

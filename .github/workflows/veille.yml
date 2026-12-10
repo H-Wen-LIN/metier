@@ -51,6 +51,12 @@ jobs:
           PAYS: ${{ inputs.pays }}
         run: python scripts/extraire_adzuna.py --pays "$PAYS"
 
+      # Sites étrangers lus par leurs sitemaps (scripts/extraire_sitemaps.py) ; un échec n'arrête pas la veille.
+      - name: Extraire les offres des sites étrangers (sitemaps)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/extraire_sitemaps.py
+
       # Le résumé vient après Adzuna : les offres Adzuna du jour entrent dans les chiffres du site.
       - name: Refaire le résumé
         run: python scripts/resumer.py
