@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=10">
+<link rel="stylesheet" href="assets/commun.css?v=14">
 </head>
 <body>
 <main>
@@ -42,6 +42,7 @@
   <h2>Où sont les offres</h2>
   <div class="carte large"><h3>Chaque point est une offre — survolez pour la lire, cliquez pour l'ouvrir</h3>
     <div class="carte-outils">
+      <button data-vue="monde">Monde</button>
       <button data-vue="france">France</button>
       <button data-vue="clermont">Clermont</button>
       <button data-vue="aura">Auvergne-Rhône-Alpes</button>
@@ -56,14 +57,14 @@
     <div class="carte"><h3>Par département <small>— les 15 premiers</small></h3><div class="zone"><canvas id="g-departements"></canvas></div></div>
     <div class="carte"><h3>Par type de contrat</h3><div class="zone"><canvas id="g-contrats"></canvas></div>
       <p class="note">« Franchise », « Profession libérale » et « Profession commerciale » ne sont pas des emplois salariés : il s'agit de travailler à son compte. Le filtre « Indépendant », en haut, les regroupe. Adzuna et Welcome to the Jungle ne donnent pas toujours le contrat : il est alors lu dans l'intitulé (« CDI », « stage », « alternance »…), sinon « Non précisé ».</p></div>
-    <div class="carte large"><h3>Par source <small>— les offres de chaque site, découpées par niveau de poste</small></h3><div class="zone" style="height:220px"><canvas id="g-sources"></canvas></div>
+    <div class="carte large"><h3>Par source <small>— les offres de chaque site, découpées par niveau de poste</small></h3><div class="zone" style="height:320px"><canvas id="g-sources"></canvas></div>
       <p class="note" id="note-sources"></p></div>
   </div>
 
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/commun.js?v=10"></script>
+<script src="assets/commun.js?v=14"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -131,7 +132,7 @@ function rendre(offres, D) {
 }
 
 /* ---- La carte, créée une fois : elle n'attend pas les données ---- */
-const VUES = { france: [[46.4, 2.4], 6], clermont: [[45.78, 3.09], 11], aura: [[45.5, 4.6], 8], paris: [[48.8, 2.4], 10] };
+const VUES = { monde: [[30, -40], 2], france: [[46.4, 2.4], 6], clermont: [[45.78, 3.09], 11], aura: [[45.5, 4.6], 8], paris: [[48.8, 2.4], 10] };
 const FONDS = {
   gris: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }),
   osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }),

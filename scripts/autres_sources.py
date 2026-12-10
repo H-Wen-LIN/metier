@@ -37,7 +37,9 @@ DOSSIER = RACINE / "data" / "sources"
 GEO = "https://geo.api.gouv.fr"
 
 # Ordre de préférence quand une même offre est publiée sur plusieurs sources.
-ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle"]
+ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
+                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse"]
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
 
 DEPARTEMENTS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",
@@ -112,7 +114,7 @@ def contrat_et_alternance(source, contrat, titre):
     """-> (code de contrat au format France Travail, alternance ?)."""
     t = norm(titre)
     alternance = bool(re.search(r"\b(alternan\w*|apprenti\w*|apprentissage|professionnalisation)\b", t))
-    if re.search(r"\b(stage|stagiaire|internship|intern)\b", t) and not alternance:
+    if re.search(r"\b(stage|stagiaire|internship|intern|estagio|estagiario|practicas|becario|praktikum|werkstudent)\b", t) and not alternance:
         return "STG", False
     if re.search(r"\bfreelance\b", t):
         return "LIB", False
@@ -255,7 +257,37 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
     with fichier.open(encoding="utf-8-sig", newline="") as f:
         lignes = [r for r in csv.DictReader(f, delimiter=";") if nom_source(r["source"]) != "France Travail"]
 
+    sitemaps = RACINE / "data" / "sitemaps" / "offres.csv"   # scripts/extraire_sitemaps.py : sites étrangers
+    if sitemaps.exists():
+        with sitemaps.open(encoding="utf-8", newline="") as f:
+            lignes += list(csv.DictReader(f, delimiter=";"))
     brut = lire_adzuna_brut()
+    # Les offres Adzuna collectées chaque jour (data/adzuna/) absentes du fichier consolidé
+    # s'y ajoutent, mises au format de ses lignes : le site suit Adzuna sans refaire le fichier.
+    # shortcut: une offre vue une fois reste jusqu'à ce qu'on rejette data/adzuna ; filtrer par date si ça gonfle trop.
+    deja = {r["id"] for r in lignes if nom_source(r["source"]) == "Adzuna"}
+    for f in sorted((RACINE / "data" / "adzuna").glob("*/*.jsonl")):
+        with f.open(encoding="utf-8") as fh:
+            for ligne in fh:
+                if not ligne.strip():
+                    continue
+                v = json.loads(ligne)
+                a = v["offre"]
+                if str(a.get("id")) in deja:
+                    continue
+                deja.add(str(a.get("id")))
+                area = (a.get("location") or {}).get("area") or []
+                smin, smax = a.get("salary_min"), a.get("salary_max")
+                sal = f"{smin}-{smax if smax is not None else smin}" if smin is not None and a.get("salary_is_predicted") != "1" else ""
+                etranger = v.get("pays", "fr") != "fr"
+                if etranger:   # salaire en devise locale : gardé en libellé, jamais dans les médianes en euros
+                    sal = f"{smin:.0f}-{(smax or smin):.0f} {v['pays'].upper()} (devise locale)" if smin is not None else ""
+                lignes.append({"source": "Adzuna " + PAYS[v["pays"]] if etranger else "Adzuna", "id": str(a.get("id")), "rome": v["rome"],
+                               "titre": a.get("title") or "", "entreprise": (a.get("company") or {}).get("display_name") or "",
+                               "ville": (area[-1] if len(area) >= 4 else "") if not etranger else ", ".join(area[-1:] + area[:1]),
+                               "departement": (area[2] if len(area) >= 3 else "") if not etranger else "",
+                               "contrat": a.get("contract_type") or "", "date": a.get("created") or v.get("vu_le") or "",
+                               "salaire": sal, "url": a.get("redirect_url") or ""})
     connues = [(o["lieu"], o["lat"], o["lon"], o["dep"]) for o in offres_ft if o["prec"] in ("offre", "commune")]
     for a in brut.values():
         area = (a.get("location") or {}).get("area") or []
@@ -266,7 +298,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
     offres = []
     for r in lignes:
         src = nom_source(r["source"])
-        a = brut.get(r["id"]) if src == "Adzuna" else None
+        a = brut.get(r["id"]) if src.startswith("Adzuna") else None
         titre = r["titre"].strip()
         if src == "Welcome to the Jungle":
             titre = titre[:1].upper() + titre[1:]
@@ -280,7 +312,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
         lat = lon = prec = None
         if a and a.get("latitude") is not None:
             lat, lon, prec = a["latitude"], a["longitude"], "offre"
-        if lat is None and ville and norm(ville) != norm(r["departement"]):
+        if lat is None and ville and src in ORDRE_SOURCES[:3] and norm(ville) != norm(r["departement"]):
             v = villes.ville(ville)
             if v:
                 lat, lon, prec = v[0], v[1], "commune"
@@ -326,7 +358,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
 
     # Doublons entre sources : même intitulé et même entreprise (nommée), publiés ailleurs.
     vus = {}
-    toutes = sorted(list(offres_ft) + offres, key=lambda o: ORDRE_SOURCES.index(o.get("source", "France Travail")))
+    toutes = sorted(list(offres_ft) + offres, key=lambda o: ORDRE_SOURCES.index(o["source"]) if o.get("source", "France Travail") in ORDRE_SOURCES else 99)
     for o in toutes:
         if not o.get("entreprise"):
             continue
