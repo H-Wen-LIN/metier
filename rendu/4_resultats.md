@@ -62,7 +62,7 @@ France Travail, emplois salariés avec un salaire et une durée d'expérience : 
 
 Salaire ≈ 29 631 + 2 198 × années ; pente p < 0,001 ; r de Pearson = 0,49 (effet moyen) ; Spearman, en contrôle : ρ = 0,50. **p < 0,05 : on rejette H0.** Une corrélation n'est pas une causalité : le niveau du poste joue sur les deux.
 
-**Interprétation.** C'est le résultat le plus net : environ **2 200 € de plus par année d'expérience demandée**, avec un point de départ autour de 29 600 € pour un débutant, et une corrélation moyenne (r = 0,49). L'expérience n'explique pourtant qu'un quart des écarts de salaire (R² = 0,24) : le reste tient à l'entreprise, au lieu, au niveau du poste. Le test ne porte que sur France Travail (98 offres), la seule source qui donne l'expérience.
+**Interprétation.** C'est le résultat le plus net : environ **2 200 € de plus par année d'expérience demandée**, avec un point de départ autour de 29 600 € pour un débutant, et une corrélation moyenne (r = 0,49). L'expérience n'explique pourtant qu'un quart des écarts de salaire (R² = 0,24) : le reste tient à l'entreprise, au lieu, au niveau du poste. Le test ne porte que sur France Travail (98 offres), la seule source qui donne l'[expérience demandée](#fiche-experience).
 
 
 ### H4 — Les offres qui permettent le télétravail citent-elles plus souvent l'IA ?
@@ -87,6 +87,27 @@ Test exact de Fisher, qui ne demande pas 5 effectifs théoriques par case : p = 
 Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur.
 
 **Interprétation.** Les offres qui permettent le télétravail citent l'IA trois fois plus souvent (33 % contre 11 %), et le lien tient au test exact de Fisher (p = 0,006), qui ne souffre pas des petits effectifs. Une lecture possible : les postes ouverts au télétravail sont plus souvent dans des entreprises numériques, qui attendent aussi des outils d'IA. Mais le résultat repose sur **8 offres seulement**, et il s'agit d'offres, pas d'entreprises : c'est une piste solide à confirmer sur plus de données, pas une loi du marché.
+
+
+#### Et avec toutes les données ?
+
+Le télétravail n'est renseigné que par France Travail : Adzuna ne le note que quand l'annonce en parle (jamais « non »), Welcome to the Jungle jamais. Plus de données, ici, ce sont donc **les offres France Travail des 23 métiers suivis** (2 720 offres sans doublon au 09/12/2026), au lieu des 209 offres M1705. Même test, mêmes mots.
+
+| Périmètre | Offres | En télétravail | IA citée (sans télétravail) | IA citée (télétravail) | χ² | V | Plus petit effectif théorique |
+|---|---|---|---|---|---|---|---|
+| M1705 seul | 209 | 24 | 11 % | 33 % | p = 0,002 | 0,21 | 3,2 |
+| Cœur marketing (8 métiers) | 1 313 | 118 | 9 % | 23 % | p < 0,001 | 0,13 | 12,4 |
+| Digital (9 métiers) | 554 | 87 | 12 % | 25 % | p = 0,002 | 0,13 | 12,6 |
+| Frontière (6 métiers) | 853 | 87 | 4 % | 3 % | p = 0,922 | 0,00 | 3,2 |
+| Les 23 métiers | 2 720 | 292 | 8 % | 18 % | p < 0,001 | 0,10 | 26,7 |
+
+![H4, toutes les offres](graphiques/h4_toutes_offres.png)
+
+*Lecture : sur les 2 720 offres France Travail des 23 métiers, 18 % des offres en télétravail citent l'IA, contre 8 % des autres.*
+
+χ² = 29,46, 1 ddl, p < 0,001, N = 2 720 ; V de Cramér = 0,10 (effet petit) ; plus petit effectif théorique : 26,7 (≥ 5 : condition remplie). **p < 0,05 : on rejette H0.**
+
+**Ce que change le volume.** Avec 2 720 offres au lieu de 209, la condition du χ² est largement remplie (plus petit effectif théorique : 26,7) et le lien reste net (p < 0,001) : **les offres en télétravail citent environ deux fois plus l'IA (18 % contre 8 %).** Mais l'effet est deux fois plus faible qu'avec M1705 seul (V = 0,10 contre 0,21) : sur 24 offres, l'écart était grossi par le hasard. Le lien tient dans le cœur du marketing et dans le digital (environ 23–25 % contre 9–12 %), et disparaît à la frontière (communication, commerce), où l'IA n'est presque jamais citée. H4 sort donc **confirmée, avec un effet petit** : c'est un trait des métiers du marketing et du digital, pas du seul M1705.
 
 
 ### H5 — Les offres à dimension internationale affichent-elles un salaire plus élevé ?

@@ -30,6 +30,7 @@ RACINE = ICI.parent
 sys.path.insert(0, str(RACINE / "td1"))
 import decrire  # noqa: E402
 from decrire import BLEU, BLEU_CLAIR, GRIS, ORANGE, n, sauver, tableau_md  # noqa: E402
+from preparer import cle_doublon as decrire_cle  # noqa: E402  (même règle de doublon que la base)
 
 decrire.GRAPHIQUES = ICI / "graphiques"  # sauver() écrit dans le dossier du rendu
 SEUIL = 0.05
@@ -150,6 +151,66 @@ def boites(groupes, titre, fichier, lect, source):
 def interpretation(k):
     f = ICI / "interpretations" / f"H{k}.md"
     return ["", f.read_text(encoding="utf-8").strip(), ""] if f.exists() else []
+
+
+def h4_toutes(source):
+    """H4 refait sur toutes les offres France Travail des 23 métiers : plus de données, même test.
+
+    Adzuna et Welcome to the Jungle ne peuvent pas entrer : le télétravail n'y est jamais dit « non »
+    (Adzuna ne le note que quand l'annonce le mentionne, Welcome to the Jungle jamais).
+    shortcut: lit data/resume.json, qui suit la collecte ; figé tant que l'extraction quotidienne ne tourne pas.
+    """
+    resume = json.loads((RACINE / "data" / "resume.json").read_text(encoding="utf-8"))
+    groupe = {m["code"]: m["groupe"] for m in resume["metiers"]}
+    vues, lignes = set(), []
+    for o in sorted((o for o in resume["offres"] if o.get("source", "France Travail") == "France Travail"),
+                    key=lambda o: o.get("date") or "", reverse=True):
+        cle = decrire_cle(o)
+        if cle in vues:
+            continue
+        vues.add(cle)
+        lignes.append({"groupe": groupe[o["rome"]], "m1705": o["rome"] == "M1705",
+                       "tele": bool(o.get("teletravail")), "ia": "IA générative" in (o.get("outils") or [])})
+    t = pd.DataFrame(lignes)
+    perimetres = [("M1705 seul", t[t["m1705"]]), ("Cœur marketing (8 métiers)", t[t["groupe"] == "Marketing"]),
+                  ("Digital (9 métiers)", t[t["groupe"] == "Digital"]), ("Frontière (6 métiers)", t[t["groupe"] == "Frontière"]),
+                  ("Les 23 métiers", t)]
+    lignes_tab, res = [], {}
+    for nom, d in perimetres:
+        tab = pd.crosstab(d["tele"], d["ia"]).reindex(index=[False, True], columns=[False, True], fill_value=0)
+        r = khi2(tab)
+        res[nom] = (tab, r)
+        lignes_tab.append([nom, n(len(d)), n(tab.loc[True].sum()),
+                           f"{n(tab.loc[False, True] / tab.loc[False].sum() * 100)} %",
+                           f"{n(tab.loc[True, True] / tab.loc[True].sum() * 100)} %",
+                           p_txt(r["p"]), n(r["v"], 2), n(r["min_attendu"], 1)])
+    fig, ax = plt.subplots(figsize=(9, 4))
+    fig.subplots_adjust(left=0.3, bottom=0.25, top=0.88)
+    y = np.arange(len(perimetres))[::-1]
+    for dec, tele, coul, lib in [(0.2, False, BLEU_CLAIR, "sans télétravail"), (-0.2, True, BLEU, "télétravail possible")]:
+        v = [res[nom][0].loc[tele, True] / res[nom][0].loc[tele].sum() * 100 for nom, _ in perimetres]
+        ax.barh(y + dec, v, height=0.38, color=coul, label=lib)
+        for yi, vi in zip(y + dec, v):
+            ax.text(vi + 0.3, yi, f"{n(vi)} %", va="center", fontsize=8.5)
+    ax.set_yticks(y, [nom for nom, _ in perimetres])
+    ax.set_xlabel("part des offres qui citent « IA » (%)")
+    ax.legend(frameon=False, loc="lower right")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_title("H4 sur plus de données : « IA » citée selon le télétravail")
+    tab_all, r_all = res["Les 23 métiers"]
+    lect = (f"sur les {n(tab_all.values.sum())} offres France Travail des 23 métiers, "
+            f"{n(tab_all.loc[True, True] / tab_all.loc[True].sum() * 100)} % des offres en télétravail citent l'IA, "
+            f"contre {n(tab_all.loc[False, True] / tab_all.loc[False].sum() * 100)} % des autres.")
+    g = sauver(fig, "h4_toutes_offres.png", lect,
+               f"Données : dépôt metier, France Travail, offres actives au {pd.Timestamp(resume['date']):%d/%m/%Y}, sans doublon.")
+    return ["", "#### Et avec toutes les données ?", "",
+            "Le télétravail n'est renseigné que par France Travail : Adzuna ne le note que quand l'annonce en parle "
+            "(jamais « non »), Welcome to the Jungle jamais. Plus de données, ici, ce sont donc **les offres France "
+            f"Travail des 23 métiers suivis** ({n(len(t))} offres sans doublon au {pd.Timestamp(resume['date']):%d/%m/%Y}), "
+            "au lieu des 209 offres M1705. Même test, mêmes mots.", "",
+            tableau_md(pd.DataFrame(lignes_tab, columns=["Périmètre", "Offres", "En télétravail", "IA citée (sans télétravail)",
+                                                         "IA citée (télétravail)", "χ²", "V", "Plus petit effectif théorique"])), "",
+            f"![H4, toutes les offres]({g})", "", f"*Lecture : {lect}*", "", ligne_khi2(r_all)]
 
 
 # ---------------------------------------------------------------- les hypothèses
@@ -294,6 +355,8 @@ def main():
            "Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». "
            "Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur."]
     md += interpretation(4)
+    md += h4_toutes(source)
+    md += interpretation("4b")
     md += h_salaire(5, "International", "international",
                     "Les offres à dimension internationale affichent-elles un salaire plus élevé ?",
                     sal, "France Travail et Adzuna (Welcome to the Jungle n'affiche pas de salaire)",
