@@ -15,6 +15,11 @@
   #fiche { position: absolute; z-index: 1000; width: min(640px, calc(100vw - 24px)); max-height: 70vh;
            overflow: auto; margin: 0; padding: 14px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
   #fiche h2, #fiche h3 { margin-top: 0; font-size: 1.05em; }
+  /* Chaque hypothèse de la partie 4 dans sa carte (div.hyp, posée par le script). */
+  #analyse .hyp { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px;
+                  box-shadow: var(--ombre); padding: 6px 24px 18px; margin: 28px 0; }
+  #analyse .hyp h3 { margin-top: 14px; }
+  #analyse h3[id^="hyp-"] { scroll-margin-top: 90px; }
   #fiche .fermer { position: sticky; top: 0; float: right; border: 0; background: none; font-size: 1.3em; cursor: pointer; }
 </style>
 </head>
@@ -55,6 +60,18 @@ Promise.all([...PARTIES.map(lire), lire("td1/TD1.md")]).then(textes => {
     s.append(avecImages(marked.parse(md), PARTIES[i].slice(0, PARTIES[i].lastIndexOf("/") + 1)).content);
     return i ? [document.createElement("hr"), s] : [s];
   }));
+
+  // Partie 4 : chaque hypothèse (titre « Hn — … » et ce qui suit jusqu'au titre suivant) reçoit
+  // l'ancre #hyp-n, cible des liens du tableau de la partie 3, et est rangée dans sa carte.
+  el.querySelectorAll("h3").forEach(h => {
+    const m = h.textContent.match(/^H(\d+)\b/);
+    if (!m) return;
+    h.id = `hyp-${m[1]}`;
+    const carte = document.createElement("div");
+    carte.className = "hyp";
+    h.before(carte);
+    for (let n = h; n && !(n !== h && /^H[1-3]$/.test(n.tagName)); ) { const suivant = n.nextElementSibling; carte.append(n); n = suivant; }
+  });
 
   // Les sections de TD1.md, chacune jusqu'au titre suivant.
   const sections = td1.split(/^(?=#{2,3} )/m).map(b => ({ titre: (b.match(/^#+ (.*)/) || [, ""])[1].replace(/^\d+\.\s*/, ""), md: b }));
