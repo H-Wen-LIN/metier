@@ -73,7 +73,7 @@ const CONTRATS = [["cdi", "CDI"], ["cdd", "CDD"], ["alt", "Alternance"], ["mis",
 const AURA = new Set(["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"]);
 const IDF = new Set(["75", "77", "78", "91", "92", "93", "94", "95"]);
 // Les sources d'offres, fusionnées dans data/resume.json par scripts/resumer.py.
-const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne"];
+const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil"];
 const srcOffre = o => o.source || "France Travail";
 const EXPS = ["Débutant accepté", "Moins d'un an", "1 à 2 ans", "3 à 4 ans", "5 ans et plus", "Non précisé"];
 

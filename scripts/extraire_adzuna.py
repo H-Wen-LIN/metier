@@ -92,10 +92,10 @@ REQUETES = {
 }
 
 
-# Pays étrangers : un pays par jour, à tour de rôle, offres des 7 derniers jours (le tour en fait 6).
+# Pays étrangers : un pays par jour, à tour de rôle, offres des 8 derniers jours (le tour en fait 7).
 # Avec la France (~40 appels/jour), on reste vers 2 200 appels par mois, sous le quota gratuit de 2 500.
 # shortcut: 1 page de 50 par recherche et par passage ; relever `pages` si un métier sature (USA surtout).
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne"}
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil"}
 REQUETES_EN = {
     "M1718": R("digital marketing", exclure=("director", "head", "manager")),
     "M1716": R("digital marketing manager", "head of digital"),
@@ -122,6 +122,22 @@ REQUETES_EN = {
     "D1415": R("CRM"),
 }
 
+# Brésil : les intitulés sont en portugais ; un métier absent ici n'est pas cherché au Brésil.
+REQUETES_PAYS = {"br": {
+    "M1718": R("marketing digital", exclure=("gerente", "coordenador", "diretor")),
+    "M1705": R("gerente de marketing", "coordenador de marketing"),
+    "M1620": R("assistente de marketing", "analista de marketing", "estágio marketing"),
+    "M1711": R("diretor de marketing"),
+    "M1706": R("trade marketing"),
+    "M1430": R("pesquisa de mercado"),
+    "E1113": R("e-commerce"),
+    "E1124": R("social media"),
+    "E1405": R("SEO"),
+    "E1112": R("comunicação", exclure=("vendas",)),
+    "E1107": R("eventos"),
+    "E1404": R("publicidade"),
+    "D1415": R("CRM"),
+}}
 
 def cles():
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
@@ -179,12 +195,14 @@ def main():
     pays_du_jour = list(PAYS)[date.today().toordinal() % len(PAYS)]
     tours = [args.pays] if args.pays else ["fr", pays_du_jour]
     for code, pays in [(c_, p_) for p_ in tours for c_ in codes]:
-        req = (REQUETES if pays == "fr" else REQUETES_EN)[code]
+        req = REQUETES[code] if pays == "fr" else REQUETES_PAYS.get(pays, REQUETES_EN).get(code)
+        if req is None:
+            continue
         total, offres = 0, {}
         for titre in req["titres"]:
             for page in range(1, req["pages"] + 1):
                 params = dict(c, title_only=titre, results_per_page=PAR_PAGE,
-                              sort_by="date", max_days_old=2 if pays == "fr" else 7)
+                              sort_by="date", max_days_old=2 if pays == "fr" else 8)
                 try:
                     reponse = appeler(f"jobs/{pays}/search/{page}", params)
                 except RuntimeError as e:             # quota atteint, panne : on garde ce qu'on a
