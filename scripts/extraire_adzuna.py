@@ -92,6 +92,37 @@ REQUETES = {
 }
 
 
+# Pays étrangers : un pays par jour, à tour de rôle, offres des 5 derniers jours (le tour en fait 4).
+# Avec la France (~40 appels/jour), on reste vers 2 200 appels par mois, sous le quota gratuit de 2 500.
+# shortcut: 1 page de 50 par recherche et par passage ; relever `pages` si un métier sature (USA surtout).
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie"}
+REQUETES_EN = {
+    "M1718": R("digital marketing", exclure=("director", "head", "manager")),
+    "M1716": R("digital marketing manager", "head of digital"),
+    "M1705": R("marketing manager", exclure=("digital", "product")),
+    "M1703": R("brand manager"),
+    "M1620": R("marketing assistant", "marketing intern"),
+    "M1706": R("trade marketing"),
+    "M1430": R("market research"),
+    "M1711": R("marketing director", "head of marketing", exclure=("digital",)),
+    "E1113": R("ecommerce", exclure=("assistant",)),
+    "D1438": R("ecommerce assistant"),
+    "E1101": R("community manager"),
+    "E1124": R("social media"),
+    "E1405": R("SEO"),
+    "M1886": R("web project manager"),
+    "M1426": R("chief digital officer"),
+    "M1719": R("influencer marketing"),
+    "E1406": R("content creator", "UGC"),
+    "E1112": R("communications officer", "communications coordinator"),
+    "E1103": R("public relations"),
+    "E1107": R("event coordinator", "events manager"),
+    "E1404": R("advertising"),
+    "D1506": R("merchandiser"),
+    "D1415": R("CRM"),
+}
+
+
 def cles():
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
     if not app_id or not app_key or app_key.startswith("xxxx"):
@@ -121,6 +152,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--verifier", action="store_true", help="teste seulement les clés")
     ap.add_argument("--rome", default="", help="un seul code ROME de REQUETES, pour essayer")
+    ap.add_argument("--pays", default="", help="fr, ou un pays de PAYS ; par défaut : la France puis le pays du jour")
     args = ap.parse_args()
 
     c = cles()
@@ -144,15 +176,17 @@ def main():
 
     lignes_serie = []
     arret = None
-    for code in codes:
-        req = REQUETES[code]
+    pays_du_jour = list(PAYS)[date.today().toordinal() % len(PAYS)]
+    tours = [args.pays] if args.pays else ["fr", pays_du_jour]
+    for code, pays in [(c_, p_) for p_ in tours for c_ in codes]:
+        req = (REQUETES if pays == "fr" else REQUETES_EN)[code]
         total, offres = 0, {}
         for titre in req["titres"]:
             for page in range(1, req["pages"] + 1):
                 params = dict(c, title_only=titre, results_per_page=PAR_PAGE,
-                              sort_by="date", max_days_old=2)
+                              sort_by="date", max_days_old=2 if pays == "fr" else 5)
                 try:
-                    reponse = appeler(f"jobs/fr/search/{page}", params)
+                    reponse = appeler(f"jobs/{pays}/search/{page}", params)
                 except RuntimeError as e:             # quota atteint, panne : on garde ce qu'on a
                     arret = f"{code}  arrêt : {e}"
                     break
@@ -171,16 +205,17 @@ def main():
             print(arret)
             break
         nouvelles = 0
-        with (DOSSIER / aujourdhui[:7] / f"{code}.jsonl").open("a", encoding="utf-8") as brut:
+        nom = f"{code}.jsonl" if pays == "fr" else f"{pays}-{code}.jsonl"
+        with (DOSSIER / aujourdhui[:7] / nom).open("a", encoding="utf-8") as brut:
             for o in offres.values():
                 if o["id"] not in vus:
                     vus.add(o["id"])
                     nouvelles += 1
-                    brut.write(json.dumps({"id": o["id"], "vu_le": aujourdhui, "rome": code,
+                    brut.write(json.dumps({"id": o["id"], "vu_le": aujourdhui, "rome": code, "pays": pays,
                                            "requete": req, "offre": o},
                                           ensure_ascii=False) + "\n")
-        lignes_serie.append([aujourdhui, code, total, len(offres), nouvelles])
-        print(f"{code}  {METIERS[code][0]:<48} {total:4d} annoncées, {len(offres):3d} gardées, "
+        lignes_serie.append([aujourdhui, code if pays == "fr" else f"{pays}-{code}", total, len(offres), nouvelles])
+        print(f"{pays} {code}  {METIERS[code][0]:<48} {total:4d} annoncées, {len(offres):3d} gardées, "
               f"{nouvelles:3d} nouvelles")
 
     serie = DOSSIER / "serie.csv"

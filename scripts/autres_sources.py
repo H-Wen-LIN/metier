@@ -37,7 +37,9 @@ DOSSIER = RACINE / "data" / "sources"
 GEO = "https://geo.api.gouv.fr"
 
 # Ordre de préférence quand une même offre est publiée sur plusieurs sources.
-ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle"]
+ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
+                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie"]
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie"}
 
 DEPARTEMENTS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",
@@ -273,9 +275,13 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
                 area = (a.get("location") or {}).get("area") or []
                 smin, smax = a.get("salary_min"), a.get("salary_max")
                 sal = f"{smin}-{smax if smax is not None else smin}" if smin is not None and a.get("salary_is_predicted") != "1" else ""
-                lignes.append({"source": "Adzuna", "id": str(a.get("id")), "rome": v["rome"],
+                etranger = v.get("pays", "fr") != "fr"
+                if etranger:   # salaire en devise locale : gardé en libellé, jamais dans les médianes en euros
+                    sal = f"{smin:.0f}-{(smax or smin):.0f} {v['pays'].upper()} (devise locale)" if smin is not None else ""
+                lignes.append({"source": "Adzuna " + PAYS[v["pays"]] if etranger else "Adzuna", "id": str(a.get("id")), "rome": v["rome"],
                                "titre": a.get("title") or "", "entreprise": (a.get("company") or {}).get("display_name") or "",
-                               "ville": area[-1] if len(area) >= 4 else "", "departement": area[2] if len(area) >= 3 else "",
+                               "ville": (area[-1] if len(area) >= 4 else "") if not etranger else ", ".join(area[-1:] + area[:1]),
+                               "departement": (area[2] if len(area) >= 3 else "") if not etranger else "",
                                "contrat": a.get("contract_type") or "", "date": a.get("created") or v.get("vu_le") or "",
                                "salaire": sal, "url": a.get("redirect_url") or ""})
     connues = [(o["lieu"], o["lat"], o["lon"], o["dep"]) for o in offres_ft if o["prec"] in ("offre", "commune")]
@@ -288,7 +294,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
     offres = []
     for r in lignes:
         src = nom_source(r["source"])
-        a = brut.get(r["id"]) if src == "Adzuna" else None
+        a = brut.get(r["id"]) if src.startswith("Adzuna") else None
         titre = r["titre"].strip()
         if src == "Welcome to the Jungle":
             titre = titre[:1].upper() + titre[1:]
@@ -302,7 +308,7 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
         lat = lon = prec = None
         if a and a.get("latitude") is not None:
             lat, lon, prec = a["latitude"], a["longitude"], "offre"
-        if lat is None and ville and norm(ville) != norm(r["departement"]):
+        if lat is None and ville and not src.startswith("Adzuna ") and norm(ville) != norm(r["departement"]):
             v = villes.ville(ville)
             if v:
                 lat, lon, prec = v[0], v[1], "commune"

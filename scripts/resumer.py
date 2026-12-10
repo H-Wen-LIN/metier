@@ -350,12 +350,12 @@ def main():
     offres += autres
     geo.sauver()
     sources = [{"nom": "France Travail", "offres": nb_ft, "date": jour, "detail": "API Offres d'emploi v2, extraction du jour"}]
-    for nom in ("Adzuna", "Welcome to the Jungle"):
+    for nom in dict.fromkeys(o["source"] for o in autres):
         k = sum(1 for o in autres if o["source"] == nom)
         if k:
             dates = [o["date"] for o in autres if o["source"] == nom and o["date"]]
             sources.append({"nom": nom, "offres": k, "date": max(dates) if dates else fichier_sources.stem[-10:],
-                            "detail": f"fichier {fichier_sources.name}" + (" + collecte quotidienne data/adzuna/" if nom == "Adzuna" else "")})
+                            "detail": f"fichier {fichier_sources.name}" + (" + collecte quotidienne data/adzuna/" if nom.startswith("Adzuna") else "")})
 
     # Série : par jour et par métier
     serie = defaultdict(dict)
