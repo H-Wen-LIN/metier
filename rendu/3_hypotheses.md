@@ -7,7 +7,7 @@
 | H1 | Les salaires affichés sont plus élevés sur Adzuna que sur France Travail | salaire × source | t de Welch, d de Cohen |
 | H2 | Les postes moins élevés acceptent plus souvent un débutant | débutant accepté × niveau | χ², V de Cramér |
 | H3 | Plus l'expérience demandée est longue, plus le salaire est élevé | salaire × années d'expérience | régression simple, r |
-| H4 | L'IA est plus souvent citée dans les postes de responsable | IA citée × niveau | χ², V de Cramér |
+| H4 | Les offres qui permettent le télétravail citent plus souvent l'IA | IA citée × télétravail | χ², V de Cramér ; test exact de Fisher |
 | H5 | Les postes à dimension internationale sont plus souvent des postes de responsable, et mieux payés | international × niveau ; salaire × international | χ² ; Welch (exploratoire) |
 | H6 | L'anglais demandé va avec la dimension internationale du poste | anglais × international ; salaire × anglais | χ² ; Welch (exploratoire) |
 
