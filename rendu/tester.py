@@ -269,8 +269,32 @@ def main():
                 f"(médiane {n(oui.median())} €), contre {n(len(non))} sans (médiane {n(non.median())} €). "
                 + ligne_welch(r, nom, "autres")]
 
-    md += h_mot(4, "IA générative", "IA", "L'IA est-elle plus demandée aux postes de responsable ?", "h4_ia_niveau.png")
-    md += ["", "Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». "
+    # H4 — télétravail et IA citée (France Travail : seule source qui dit si le télétravail est possible)
+    tele = ft["teletravail"].fillna(False).astype(bool).map({False: "Sans télétravail", True: "Télétravail possible"})
+    tab = pd.crosstab(tele, cite(ft, "IA générative")).reindex(
+        index=["Sans télétravail", "Télétravail possible"], columns=[False, True], fill_value=0)
+    tab.columns = ["Sans « IA »", "Cite « IA »"]
+    r = khi2(tab)
+    # Un effectif théorique < 5 : le CM 2 dit le χ² fragile ; le test exact de Fisher ne suppose rien.
+    fisher_or, fisher_p = stats.fisher_exact(tab.values)
+    fig, ax = plt.subplots(figsize=(9, 3))
+    fig.subplots_adjust(left=0.3, bottom=0.3, top=0.86)
+    barres_pct(ax, tab, "H4 — Part des offres qui citent « IA », selon le télétravail")
+    part = tab.iloc[:, 1] / tab.sum(axis=1) * 100
+    lect = " ; ".join(f"{i} : {n(v)} %" for i, v in part.items()) + f" (France Travail, {n(tab.values.sum())} offres)."
+    g = sauver(fig, "h4_ia_teletravail.png", lect, source)
+    synthese.append(["H4", "χ² et Fisher", f"{p_txt(r['p'])} ; Fisher {p_txt(fisher_p)}", f"V = {n(r['v'], 2)}",
+                     "rejetée" if max(r["p"], fisher_p) < SEUIL else "non rejetée"])
+    md += ["", "### H4 — Les offres qui permettent le télétravail citent-elles plus souvent l'IA ?", "",
+           "H0 : citer « IA » ne dépend pas de la possibilité de télétravail. H1 : il en dépend.", "",
+           "France Travail seul : c'est la seule source qui dit si le télétravail est possible, et la seule "
+           "dont la description est complète. On parle d'offres, pas d'entreprises.", "",
+           tableau_md(tab.reset_index().rename(columns={tab.index.name or "index": "Offre"})), "",
+           f"![H4]({g})", "", f"*Lecture : {lect}*", "", ligne_khi2(r), "",
+           f"Test exact de Fisher, qui ne demande pas 5 effectifs théoriques par case : {p_txt(fisher_p)} "
+           f"(rapport des cotes = {n(fisher_or, 2)}). " + verdict(fisher_p)
+           + f" Le résultat repose sur {n(tab.iloc[1, 1])} offres seulement.", "",
+           "Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». "
            "Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur."]
     md += interpretation(4)
     md += h_mot(5, "International", "international", "Les postes à dimension internationale sont-ils plus élevés ?", "h5_international_niveau.png")

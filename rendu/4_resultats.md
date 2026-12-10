@@ -7,7 +7,7 @@ Base figée : France Travail au 09/12/2026 ; Adzuna au 04/11/2026 ; Welcome to t
 | H1 | Welch | p < 0,001 | d = 0,55 | rejetée |
 | H2 | χ² | p = 0,030 | V = 0,19 | rejetée |
 | H3 | régression | p < 0,001 | r = 0,49 | rejetée |
-| H4 | χ² | p = 0,133 | V = 0,11 | non rejetée |
+| H4 | χ² et Fisher | p = 0,002 ; Fisher p = 0,006 | V = 0,21 | rejetée |
 | H5 | χ² | p = 0,099 | V = 0,12 | non rejetée |
 | H6 | χ² | p < 0,001 | V = 0,36 | rejetée |
 
@@ -64,24 +64,28 @@ Salaire ≈ 29 631 + 2 198 × années ; pente p < 0,001 ; r de Pearson = 0,4
 **Interprétation.** C'est le résultat le plus net : environ **2 200 € de plus par année d'expérience demandée**, avec un point de départ autour de 29 600 € pour un débutant, et une corrélation moyenne (r = 0,49). L'expérience n'explique pourtant qu'un quart des écarts de salaire (R² = 0,24) : le reste tient à l'entreprise, au lieu, au niveau du poste. Le test ne porte que sur France Travail (98 offres), la seule source qui donne l'expérience.
 
 
-### H4 — L'IA est-elle plus demandée aux postes de responsable ?
+### H4 — Les offres qui permettent le télétravail citent-elles plus souvent l'IA ?
 
-H0 : citer « IA » ne dépend pas du niveau du poste. H1 : il en dépend.
+H0 : citer « IA » ne dépend pas de la possibilité de télétravail. H1 : il en dépend.
 
-| Niveau | Sans « IA » | Cite « IA » |
+France Travail seul : c'est la seule source qui dit si le télétravail est possible, et la seule dont la description est complète. On parle d'offres, pas d'entreprises.
+
+| Offre | Sans « IA » | Cite « IA » |
 |---|---|---|
-| Chargé(e) ou assistant(e) | 112 | 13 |
-| Responsable ou directeur | 65 | 14 |
+| Sans télétravail | 165 | 20 |
+| Télétravail possible | 16 | 8 |
 
-![H4](graphiques/h4_ia_niveau.png)
+![H4](graphiques/h4_ia_teletravail.png)
 
-*Lecture : Chargé(e) ou assistant(e) : 10 % ; Responsable ou directeur : 18 % (France Travail, 204 offres).*
+*Lecture : Sans télétravail : 11 % ; Télétravail possible : 33 % (France Travail, 209 offres).*
 
-χ² = 2,26, 1 ddl, p = 0,133, N = 204 ; V de Cramér = 0,11 (effet petit) ; plus petit effectif théorique : 10,5 (≥ 5 : condition remplie). **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 32 %.
+χ² = 9,29, 1 ddl, p = 0,002, N = 209 ; V de Cramér = 0,21 (effet petit) ; plus petit effectif théorique : 3,2 (< 5 : condition non remplie, résultat fragile). **p < 0,05 : on rejette H0.**
+
+Test exact de Fisher, qui ne demande pas 5 effectifs théoriques par case : p = 0,006 (rapport des cotes = 4,12). **p < 0,05 : on rejette H0.** Le résultat repose sur 8 offres seulement.
 
 Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur.
 
-**Interprétation.** Les postes de responsable citent un peu plus l'IA (18 % contre 10 %), mais l'écart n'est pas significatif et la puissance n'est que de 32 % : avec 204 offres, un effet de cette taille avait peu de chances d'être détecté. On ne peut donc conclure ni à une différence ni à une égalité. Ce qui est sûr : **l'IA est citée dans environ une offre sur huit**, quel que soit le niveau. C'est une compétence qui apparaît, pas encore une exigence générale.
+**Interprétation.** Les offres qui permettent le télétravail citent l'IA trois fois plus souvent (33 % contre 11 %), et le lien tient au test exact de Fisher (p = 0,006), qui ne souffre pas des petits effectifs. Une lecture possible : les postes ouverts au télétravail sont plus souvent dans des entreprises numériques, qui attendent aussi des outils d'IA. Mais le résultat repose sur **8 offres seulement**, et il s'agit d'offres, pas d'entreprises : c'est une piste solide à confirmer sur plus de données, pas une loi du marché.
 
 
 ### H5 — Les postes à dimension internationale sont-ils plus élevés ?

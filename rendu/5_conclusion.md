@@ -5,7 +5,8 @@
 - **L'expérience paie** (H3) : environ 2 200 € brut par an de plus par année d'expérience demandée. C'est le seul effet fort et propre sur le salaire.
 - **Les écarts entre plateformes sont des écarts de contenu** (H1) : Adzuna paraît mieux payer parce qu'il publie presque uniquement des postes de responsable ; à niveau égal, les salaires se rejoignent.
 - **L'entrée dans le métier passe surtout par les postes d'assistant** (H2), qui acceptent un débutant une fois sur deux ; mais plus d'un quart des postes de chargé ou de responsable l'acceptent aussi.
-- **L'IA et l'international restent minoritaires** (H4, H5) — une offre sur huit et une sur six — sans différence démontrée selon le niveau.
+- **L'IA va avec le télétravail** (H4) : un tiers des offres en télétravail la citent, contre une sur dix des autres — sur 24 offres en télétravail seulement, donc à confirmer.
+- **L'international reste minoritaire** (H5) : une offre sur six, sans différence démontrée selon le niveau.
 - **L'anglais va avec l'international** (H6) : demandé dans la moitié des postes internationaux.
 
 ### Ce que nous recommandons à un étudiant de M1
@@ -23,5 +24,5 @@
 - **Mots-clés** : un mot n'est pas un sens ; « IA » ou « international » peuvent désigner un secteur plutôt qu'une compétence. Les descriptions Adzuna, tronquées, sont exclues de ces tests.
 - **Niveau du poste** : déduit de l'intitulé, pas donné par les sources.
 - **Ce que nous n'avons pas pu mesurer** : la nationalité de l'entreprise (l'anglais n'en est qu'un indice) et le marché visé, pays par pays (au plus 5 offres par pays).
-- **Puissance** : H4, H5 et les salaires exploratoires de H5–H6 ont une puissance faible ; ne pas rejeter H0 n'y prouve pas l'absence d'effet.
+- **Puissance et petits effectifs** : H5 et les salaires exploratoires de H5–H6 ont une puissance faible ; ne pas rejeter H0 n'y prouve pas l'absence d'effet. H4 repose sur 8 offres en télétravail citant l'IA : la condition du χ² n'est pas remplie, d'où le test de Fisher.
 - **Hors champ** : les offres publiées seulement sur LinkedIn, l'APEC ou les sites des entreprises.
