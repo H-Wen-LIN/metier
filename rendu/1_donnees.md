@@ -1,0 +1,29 @@
+# Le marché du responsable marketing (M1705), lu dans les offres d'emploi
+
+*Dossier de groupe — Analyse de données, M1 Marketing, IAE Clermont Auvergne. Données figées au 09/12/2026.*
+
+## 1. Les données et la méthode
+
+### D'où viennent les offres
+
+| Source | Comment | Date | Offres M1705 | Sans doublon |
+|---|---|---|---|---|
+| France Travail | API Offres d'emploi v2, une requête par code ROME, relue chaque matin | 09/12/2026 | 214 | 209 |
+| Adzuna | API Adzuna, recherche par intitulé, fichier consolidé | 04/11/2026 | 321 | 285 |
+| Welcome to the Jungle | sitemaps publics, fichier consolidé | 04/11/2026 | 50 | 44 |
+| **Total** | | | **585** | **538** |
+
+La collecte suit 23 métiers du marketing et du digital. Une Action GitHub interroge France Travail chaque matin depuis le 22/09/2026, garde chaque version de chaque annonce (`data/brut/`), puis refait le résumé (`data/resume.json`) que lisent toutes les pages du site. Ce dossier ne travaille que sur le code **M1705 Responsable marketing**.
+
+### Ce que chaque source permet de mesurer
+
+Les trois sources ne donnent pas les mêmes champs. **L'expérience, la formation et le télétravail ne viennent que de France Travail** ; Welcome to the Jungle n'affiche aucun salaire ; Adzuna ne donne qu'un extrait de description (environ 500 caractères) quand France Travail donne l'annonce entière. Chaque analyse dit donc sur quelle source elle porte : un champ absent d'une source n'est pas un champ que l'employeur a laissé vide.
+
+### Le nettoyage, en quatre règles
+
+1. **Doublons** : même intitulé, même entreprise, même lieu dans une source, ou même intitulé et même entreprise sur deux sources ; on garde l'annonce la plus récente (585 → 538). On compte des offres, pas des postes.
+2. **Salaires** : ramenés en brut annuel (mensuel × 12, horaire × 1 607 h) ; on garde le bas de la fourchette ; hors de 4 000 à 250 000 € par an, la saisie est écartée ; un montant « mensuel » de plus de 10 000 € est un salaire annuel saisi dans la mauvaise case, et il est écarté. Chez Adzuna, la période n'est pas donnée : elle est déduite du montant.
+3. **Expérience** : « 1 An(s) », « 24 Mois »… recodés en années, variable ordinale.
+4. **Mots cités** (IA, anglais, international) : repérés dans l'intitulé et la description, sur France Travail seul pour les comparer à texte complet.
+
+Aucune ligne n'est effacée : `td1/base.csv` garde tout et marque les lignes écartées. La trace complète (585 → 538 → 533 emplois salariés → 215 salaires exploitables), le désordre de la base et la description de chaque variable sont en **annexe**, en bas de cette page. Tout se refait avec `python td1/preparer.py`, `python td1/decrire.py` et `python rendu/tester.py`.

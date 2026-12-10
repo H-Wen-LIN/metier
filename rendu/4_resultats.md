@@ -1,0 +1,127 @@
+## 4. Les hypothèses à l'épreuve des données
+
+Base figée : France Travail au 09/12/2026 ; Adzuna au 04/11/2026 ; Welcome to the Jungle au 04/11/2026. Seuil : 5 %. Tailles d'effet lues avec les seuils de Cohen (1988) du CM 2 (d : 0,2 / 0,5 / 0,8 ; V et r : 0,1 / 0,3 / 0,5).
+
+| Hypothèse | Test | p | Effet | H0 |
+|---|---|---|---|---|
+| H1 | Welch | p < 0,001 | d = 0,55 | rejetée |
+| H2 | χ² | p = 0,030 | V = 0,19 | rejetée |
+| H3 | régression | p < 0,001 | r = 0,49 | rejetée |
+| H4 | χ² | p = 0,133 | V = 0,11 | non rejetée |
+| H5 | χ² | p = 0,099 | V = 0,12 | non rejetée |
+| H6 | χ² | p < 0,001 | V = 0,36 | rejetée |
+
+### H1 — Les salaires affichés sont-ils plus élevés sur Adzuna que sur France Travail ?
+
+H0 : le salaire moyen affiché est le même sur les deux sources. H1 : il diffère.
+
+Emplois salariés, sans doublon, avec un salaire exploitable : 100 offres France Travail, 115 Adzuna. Welcome to the Jungle n'affiche aucun salaire.
+
+![H1](graphiques/h1_salaire_source.png)
+
+*Lecture : médiane 35 000 € sur France Travail, 45 000 € sur Adzuna ; moyennes 36 438 € et 48 224 €.*
+
+Welch : t = 4,25, p < 0,001 ; d de Cohen = 0,55 (effet moyen) ; Mann-Whitney, en contrôle : p < 0,001. **p < 0,05 : on rejette H0.**
+
+**Contrôle à niveau égal.** Les postes de responsable font 99 % des salaires Adzuna, 34 % de ceux de France Travail. Entre responsables seulement (114 Adzuna, 34 France Travail) : médianes 43 528 € et 42 000 €. Welch : t = 1,69, p = 0,093 ; d de Cohen = 0,22 (effet petit) ; Mann-Whitney, en contrôle : p = 0,727. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 20 % ; il faudrait environ 339 offres par groupe pour la porter à 80 %.
+
+**Interprétation.** L'écart est réel dans les données (environ 10 000 € de médiane, effet moyen), mais il ne vient pas de la plateforme : il vient de **ce que chaque plateforme publie**. Presque tous les salaires Adzuna (99 %) sont des postes de responsable, contre un tiers à France Travail, qui publie aussi des postes de chargé, moins payés. À niveau égal, l'écart tombe à 1 500 € et n'est plus significatif. Conclusion : **on ne compare pas des sources sans comparer leurs contenus** ; pour un étudiant, Adzuna montre surtout le haut du métier, France Travail son entrée.
+
+
+### H2 — Les postes moins élevés acceptent-ils plus souvent un débutant ?
+
+H0 : accepter un débutant ne dépend pas du niveau du poste. H1 : il en dépend.
+
+France Travail seul (la seule source qui donne l'expérience demandée) ; niveau déduit de l'intitulé.
+
+| Niveau | Expérience demandée | Débutant accepté |
+|---|---|---|
+| Assistant(e) | 14 | 15 |
+| Chargé(e) | 71 | 25 |
+| Responsable | 53 | 22 |
+
+![H2](graphiques/h2_debutant_niveau.png)
+
+*Lecture : Assistant(e) : 52 % ; Chargé(e) : 26 % ; Responsable : 29 % (France Travail, 200 offres).*
+
+χ² = 7,02, 2 ddl, p = 0,030, N = 200 ; V de Cramér = 0,19 (effet petit) ; plus petit effectif théorique : 9,0 (≥ 5 : condition remplie). **p < 0,05 : on rejette H0.**
+
+**Interprétation.** Le lien existe mais il est petit (V = 0,19), et il ne suit pas tout à fait notre hypothèse : ce sont les **assistants** qui acceptent le plus un débutant (environ une offre sur deux) ; chargés et responsables sont au même niveau (un peu plus d'une sur quatre). Que plus d'un quart des postes de « responsable » acceptent un débutant surprend : l'intitulé gonfle parfois le poste. Pour un M1, le message est double : viser d'abord les postes d'assistant, mais ne pas s'interdire de répondre à un poste de « responsable ».
+
+
+### H3 — Plus d'expérience demandée, plus de salaire ?
+
+H0 : la pente est nulle (l'expérience ne dit rien du salaire). H1 : elle ne l'est pas.
+
+France Travail, emplois salariés avec un salaire et une durée d'expérience : 98 offres.
+
+![H3](graphiques/h3_experience_salaire.png)
+
+*Lecture : chaque année d'expérience demandée va avec 2 198 € de plus par an (IC 95 % : 1 407 à 2 989 €) ; R² = 0,24.*
+
+Salaire ≈ 29 631 + 2 198 × années ; pente p < 0,001 ; r de Pearson = 0,49 (effet moyen) ; Spearman, en contrôle : ρ = 0,50. **p < 0,05 : on rejette H0.** Une corrélation n'est pas une causalité : le niveau du poste joue sur les deux.
+
+**Interprétation.** C'est le résultat le plus net : environ **2 200 € de plus par année d'expérience demandée**, avec un point de départ autour de 29 600 € pour un débutant, et une corrélation moyenne (r = 0,49). L'expérience n'explique pourtant qu'un quart des écarts de salaire (R² = 0,24) : le reste tient à l'entreprise, au lieu, au niveau du poste. Le test ne porte que sur France Travail (98 offres), la seule source qui donne l'expérience.
+
+
+### H4 — L'IA est-elle plus demandée aux postes de responsable ?
+
+H0 : citer « IA » ne dépend pas du niveau du poste. H1 : il en dépend.
+
+| Niveau | Sans « IA » | Cite « IA » |
+|---|---|---|
+| Chargé(e) ou assistant(e) | 112 | 13 |
+| Responsable ou directeur | 65 | 14 |
+
+![H4](graphiques/h4_ia_niveau.png)
+
+*Lecture : Chargé(e) ou assistant(e) : 10 % ; Responsable ou directeur : 18 % (France Travail, 204 offres).*
+
+χ² = 2,26, 1 ddl, p = 0,133, N = 204 ; V de Cramér = 0,11 (effet petit) ; plus petit effectif théorique : 10,5 (≥ 5 : condition remplie). **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 32 %.
+
+Mots repérés : « IA », « intelligence artificielle », « ChatGPT », « IA générative », « GenAI », « LLM ». Un mot n'est pas un sens : « IA » peut désigner un outil à maîtriser ou un secteur.
+
+**Interprétation.** Les postes de responsable citent un peu plus l'IA (18 % contre 10 %), mais l'écart n'est pas significatif et la puissance n'est que de 32 % : avec 204 offres, un effet de cette taille avait peu de chances d'être détecté. On ne peut donc conclure ni à une différence ni à une égalité. Ce qui est sûr : **l'IA est citée dans environ une offre sur huit**, quel que soit le niveau. C'est une compétence qui apparaît, pas encore une exigence générale.
+
+
+### H5 — Les postes à dimension internationale sont-ils plus élevés ?
+
+H0 : citer « international » ne dépend pas du niveau du poste. H1 : il en dépend.
+
+| Niveau | Sans « international » | Cite « international » |
+|---|---|---|
+| Chargé(e) ou assistant(e) | 109 | 16 |
+| Responsable ou directeur | 62 | 17 |
+
+![H5](graphiques/h5_international_niveau.png)
+
+*Lecture : Chargé(e) ou assistant(e) : 13 % ; Responsable ou directeur : 22 % (France Travail, 204 offres).*
+
+χ² = 2,71, 1 ddl, p = 0,099, N = 204 ; V de Cramér = 0,12 (effet petit) ; plus petit effectif théorique : 12,8 (≥ 5 : condition remplie). **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 38 %.
+
+Mots repérés : « international(e)(s) », « internationaux », « export », « EMEA », « worldwide ».
+
+Salaire, **exploratoire** (France Travail) : 7 offres citant « international » affichent un salaire (médiane 40 000 €), contre 93 sans (médiane 35 000 €). Welch : t = 0,37, p = 0,719 ; d de Cohen = 0,14 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,750. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 845 offres par groupe pour la porter à 80 %.
+
+**Interprétation.** Même schéma que H4 : un peu plus de postes de responsable citent l'international (22 % contre 13 %), mais sans significativité (puissance 38 %). Le salaire ne se teste pas sérieusement ici : seules 7 offres internationales de France Travail affichent un salaire. Le résultat utile est descriptif : **environ une offre sur six a une dimension internationale.**
+
+
+### H6 — L'anglais demandé, signe d'une entreprise tournée vers l'étranger ?
+
+Aucune source ne dit si l'entreprise est étrangère : l'anglais demandé sert ici d'indice, pas de preuve. H0 : demander l'anglais ne dépend pas de la dimension internationale du poste. H1 : il en dépend.
+
+| Poste | Sans anglais | Anglais demandé |
+|---|---|---|
+| Pas international | 154 | 20 |
+| International | 18 | 17 |
+
+![H6](graphiques/h6_anglais_international.png)
+
+*Lecture : Pas international : 11 % ; International : 49 % (France Travail, 209 offres).*
+
+χ² = 27,49, 1 ddl, p < 0,001, N = 209 ; V de Cramér = 0,36 (effet moyen) ; plus petit effectif théorique : 6,2 (≥ 5 : condition remplie). **p < 0,05 : on rejette H0.**
+
+Salaire, **exploratoire** (France Travail) : 11 offres citant « anglais » affichent un salaire (médiane 40 000 €), contre 89 sans (médiane 35 000 €). Welch : t = 0,27, p = 0,793 ; d de Cohen = 0,08 (effet négligeable) ; Mann-Whitney, en contrôle : p = 0,711. **p ≥ 0,05 : on ne rejette pas H0** (ce qui ne prouve pas l'égalité). Puissance pour l'effet observé : 6 % ; il faudrait environ 2 615 offres par groupe pour la porter à 80 %.
+
+**Interprétation.** Le lien est fort et net (V = 0,36, effet moyen) : **la moitié des postes internationaux demandent l'anglais, contre un sur dix des autres.** C'est cohérent, et cela valide l'anglais comme indice d'un poste tourné vers l'étranger — mais pas comme preuve d'une entreprise étrangère. Côté salaire, rien ne ressort (11 offres seulement avec un salaire). Pour un M1, l'anglais n'est pas demandé partout, mais il devient presque une condition d'entrée sur les postes internationaux.
+

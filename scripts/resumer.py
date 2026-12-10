@@ -54,6 +54,8 @@ OUTILS = {
     "Marketing automation": ["automation", "automatisation", "zapier", "make", "n8n"],
     "IA générative": ["ia", "intelligence artificielle", "chatgpt", "ia générative", "genai", "llm"],
     "Anglais": ["anglais", "english"],
+    "International": ["international", "internationale", "internationaux", "internationales",
+                      "export", "emea", "worldwide"],
 }
 REGEX_OUTILS = {nom: re.compile(r"(?<![\w-])(" + "|".join(re.escape(v) for v in variantes) + r")(?![\w-])")
                 for nom, variantes in OUTILS.items()}
