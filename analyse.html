@@ -8,9 +8,14 @@
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <link rel="stylesheet" href="assets/commun.css?v=10">
 <style>
-  #analyse table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
-  #analyse th, #analyse td { border: 1px solid #ddd; padding: 4px 10px; text-align: left; }
-  #analyse img { max-width: 100%; height: auto; }
+  #analyse table, #fiche table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
+  #analyse th, #analyse td, #fiche th, #fiche td { border: 1px solid #ddd; padding: 4px 10px; text-align: left; }
+  #analyse img, #fiche img { max-width: 100%; height: auto; }
+  a.lien-fiche { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+  #fiche { position: absolute; z-index: 1000; width: min(640px, calc(100vw - 24px)); max-height: 70vh;
+           overflow: auto; margin: 0; padding: 14px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  #fiche h2, #fiche h3 { margin-top: 0; font-size: 1.05em; }
+  #fiche .fermer { position: sticky; top: 0; float: right; border: 0; background: none; font-size: 1.3em; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -19,26 +24,83 @@
   <div class="carte" id="analyse"><p class="note">Chargement du dossier…</p></div>
   <footer id="pied"></footer>
 </main>
+<div class="carte" id="fiche" role="dialog" aria-modal="false" hidden></div>
 <script src="assets/commun.js?v=10"></script>
 <script>
 poserNavEtFiltres();
-// Le dossier, dans l'ordre : textes rédigés (rendu/*.md), résultats des tests (rendu/4_resultats.md,
-// écrit par rendu/tester.py), puis la description complète (td1/TD1.md, écrite par td1/decrire.py) en annexe.
+// Le dossier, dans l'ordre : textes rédigés (rendu/*.md) et résultats des tests (rendu/4_resultats.md,
+// écrit par rendu/tester.py). La description complète (td1/TD1.md, écrite par td1/decrire.py) n'est pas
+// affichée en bloc : chacune de ses sections s'ouvre en fiche, depuis un lien [texte](#fiche-<clé>).
 const PARTIES = ["rendu/1_donnees.md", "rendu/2_metier.md", "rendu/3_hypotheses.md",
-                 "rendu/4_resultats.md", "rendu/5_conclusion.md", "td1/TD1.md"];
+                 "rendu/4_resultats.md", "rendu/5_conclusion.md"];
+// Clé du lien -> début du titre de la section de TD1.md (sans son numéro).
+const FICHES = { variables: "Les variables", trace: "La trace", desordre: "Le désordre",
+                 formation: "Niveau de formation", departement: "Département", contrat: "Type de contrat",
+                 experience: "Expérience demandée", salaire: "Variable quantitative", classes: "Mettre le salaire",
+                 dates: "Les dates" };
 const lire = f => fetch(f).then(r => r.ok ? r.text() : Promise.reject(`${f} : ${r.status}`));
-Promise.all(PARTIES.map(lire)).then(textes => {
-  const el = document.getElementById("analyse");
-  el.innerHTML = textes.map((md, i) => {
-    // L'annexe descend d'un niveau de titre pour ne pas se confondre avec les parties 1 à 5.
-    if (PARTIES[i] === "td1/TD1.md") md = md.replace(/^(#+) /gm, "#$1 ").replace(/^## /, "## Annexe — ");
-    const dossier = PARTIES[i].slice(0, PARTIES[i].lastIndexOf("/") + 1);
-    return `<section data-dossier="${dossier}">${marked.parse(md)}</section>`;
-  }).join("<hr>");
+const avecImages = (html, dossier) => {
+  const t = document.createElement("template");
+  t.innerHTML = html;
   // Les images sont écrites relativement au fichier Markdown qui les cite.
-  el.querySelectorAll("section").forEach(s => s.querySelectorAll("img").forEach(i => {
-    i.src = s.dataset.dossier + i.getAttribute("src");
+  t.content.querySelectorAll("img").forEach(i => { i.src = dossier + i.getAttribute("src"); });
+  return t;
+};
+
+Promise.all([...PARTIES.map(lire), lire("td1/TD1.md")]).then(textes => {
+  const td1 = textes.pop();
+  const el = document.getElementById("analyse");
+  el.replaceChildren(...textes.flatMap((md, i) => {
+    const s = document.createElement("section");
+    s.append(avecImages(marked.parse(md), PARTIES[i].slice(0, PARTIES[i].lastIndexOf("/") + 1)).content);
+    return i ? [document.createElement("hr"), s] : [s];
   }));
+
+  // Les sections de TD1.md, chacune jusqu'au titre suivant.
+  const sections = td1.split(/^(?=#{2,3} )/m).map(b => ({ titre: (b.match(/^#+ (.*)/) || [, ""])[1].replace(/^\d+\.\s*/, ""), md: b }));
+  const fiche = document.getElementById("fiche");
+  let ouverte = null, epinglee = false, minuterie;
+
+  function montrer(a, epingler) {
+    const sec = sections.find(s => s.titre.startsWith(FICHES[a.dataset.fiche]));
+    fiche.replaceChildren(avecImages(`<button class="fermer" aria-label="Fermer">×</button>` + marked.parse(sec.md.replace(/^(#+ )\d+\.\s*/, "$1")), "td1/").content);
+    fiche.querySelector(".fermer").onclick = cacher;
+    fiche.hidden = false;
+    const r = a.getBoundingClientRect(), l = fiche.offsetWidth;
+    fiche.style.left = `${Math.max(12, Math.min(r.left + scrollX, scrollX + innerWidth - l - 12))}px`;
+    fiche.style.top = `${r.bottom + scrollY + 8}px`;
+    ouverte = a; epinglee = epingler;
+    a.setAttribute("aria-expanded", "true");
+  }
+  function cacher() {
+    fiche.hidden = true;
+    if (ouverte) ouverte.setAttribute("aria-expanded", "false");
+    ouverte = null; epinglee = false;
+  }
+
+  el.querySelectorAll('a[href^="#fiche-"]').forEach(a => {
+    const cle = a.getAttribute("href").slice(7);
+    if (!FICHES[cle] || !sections.some(s => s.titre.startsWith(FICHES[cle]))) {
+      console.error(`Fiche introuvable : ${cle}`);
+      return;
+    }
+    a.dataset.fiche = cle;
+    a.classList.add("lien-fiche");
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-haspopup", "dialog");
+    a.setAttribute("aria-expanded", "false");
+    // Survol : la fiche s'ouvre et se referme avec la souris. Clic : elle reste ouverte.
+    a.addEventListener("mouseenter", () => { clearTimeout(minuterie); if (!epinglee) minuterie = setTimeout(() => montrer(a, false), 250); });
+    a.addEventListener("mouseleave", () => { clearTimeout(minuterie); if (!epinglee) minuterie = setTimeout(cacher, 300); });
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      if (ouverte === a && epinglee) cacher(); else montrer(a, true);
+    });
+  });
+  fiche.addEventListener("mouseenter", () => clearTimeout(minuterie));
+  fiche.addEventListener("mouseleave", () => { if (!epinglee) minuterie = setTimeout(cacher, 300); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cacher(); });
+  document.addEventListener("click", e => { if (ouverte && !fiche.contains(e.target) && e.target !== ouverte) cacher(); });
 }).catch(e => {
   document.getElementById("analyse").innerHTML = `<p class="note">Dossier introuvable (${e}).</p>`;
 });
