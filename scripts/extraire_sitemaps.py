@@ -33,6 +33,7 @@ SITES = {
     "Naukri (Inde)": ("www.naukri.com", r"naukri\.com/job-listings-(.+?)-\d{6,}/?$"),
     "Catho (Brésil)": ("www.catho.com.br", r"catho\.com\.br/vagas/([^/]+)/\d+/?$"),
     "Bumeran (Argentine)": ("www.bumeran.com.ar", r"bumeran\.com\.ar/empleos/(.+)-\d+\.html$"),
+    "Expresso Emprego (Portugal)": ("expressoemprego.pt", r"expressoemprego\.pt/emprego/([^/]+)/\d+/?$"),
     "ZonaJobs (Argentine)": ("www.zonajobs.com.ar", r"zonajobs\.com\.ar/empleos/(.+)-\d+\.html$"),
 }
 SOUS_SITEMAP = re.compile(r"job|offre|emploi|vacanc|oferta|vaga|empleo|locuri|listing|aviso", re.I)
@@ -44,7 +45,7 @@ ROME = [
     (r"e-?commerce|marketplace|mercado-libre", "E1113"),
     (r"\bcrm\b", "D1415"),
     (r"influenc", "M1719"),
-    (r"content|contenido|conteudo|redactor|copywriter", "E1406"),
+    (r"content|contenido|conteudo|conteudos|redactor|copywriter", "E1406"),
     (r"event|evenement", "E1107"),
     (r"publicit|publicid|advertising", "E1404"),
     (r"merchandis", "D1506"),
@@ -104,6 +105,8 @@ def collecter(nom, domaine, motif):
                     file.append(loc)
                 continue
             m = motif.search(loc)
+            if mod and mod < "2022":   # date manifestement fausse (Expresso Emprego date tout de 2019) : inconnue
+                mod = ""
             if not m or (mod and mod < limite):
                 continue
             slug = unquote(m.group(1)).lower()

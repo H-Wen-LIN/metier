@@ -92,10 +92,10 @@ REQUETES = {
 }
 
 
-# Pays étrangers : un pays par jour, à tour de rôle, offres des 8 derniers jours (le tour en fait 7).
+# Pays étrangers : un pays par jour, à tour de rôle, offres des 12 derniers jours (le tour en fait 11).
 # Avec la France (~40 appels/jour), on reste vers 2 200 appels par mois, sous le quota gratuit de 2 500.
 # shortcut: 1 page de 50 par recherche et par passage ; relever `pages` si un métier sature (USA surtout).
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil"}
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
 REQUETES_EN = {
     "M1718": R("digital marketing", exclure=("director", "head", "manager")),
     "M1716": R("digital marketing manager", "head of digital"),
@@ -122,7 +122,7 @@ REQUETES_EN = {
     "D1415": R("CRM"),
 }
 
-# Brésil : les intitulés sont en portugais ; un métier absent ici n'est pas cherché au Brésil.
+# Recherches dans la langue du pays ; un métier absent ici n'est pas cherché dans ce pays.
 REQUETES_PAYS = {"br": {
     "M1718": R("marketing digital", exclure=("gerente", "coordenador", "diretor")),
     "M1705": R("gerente de marketing", "coordenador de marketing"),
@@ -137,7 +137,42 @@ REQUETES_PAYS = {"br": {
     "E1107": R("eventos"),
     "E1404": R("publicidade"),
     "D1415": R("CRM"),
-}}
+},
+    "es": {
+        "M1718": R("marketing digital", exclure=("director", "jefe", "responsable")),
+        "M1705": R("responsable de marketing", "jefe de marketing"),
+        "M1620": R("asistente de marketing", "técnico de marketing", "prácticas marketing", "becario marketing"),
+        "M1711": R("director de marketing"),
+        "M1703": R("brand manager", "product manager marketing"),
+        "M1706": R("trade marketing"),
+        "E1113": R("ecommerce", "e-commerce"),
+        "E1101": R("community manager"),
+        "E1124": R("redes sociales", "social media"),
+        "E1405": R("SEO"),
+        "E1112": R("comunicación", exclure=("ventas",)),
+        "E1107": R("eventos"),
+        "E1404": R("publicidad"),
+        "D1415": R("CRM"),
+    },
+    "de": {
+        "M1718": R("online marketing", "digital marketing", exclure=("leiter", "head")),
+        "M1705": R("marketing manager", exclure=("digital", "online")),
+        "M1620": R("marketing assistent", "praktikum marketing", "werkstudent marketing"),
+        "M1711": R("leiter marketing", "head of marketing"),
+        "M1703": R("produktmanager", "brand manager"),
+        "M1706": R("trade marketing"),
+        "E1113": R("e-commerce"),
+        "E1124": R("social media"),
+        "E1405": R("SEO"),
+        "E1112": R("kommunikation", "pr referent"),
+        "E1107": R("event manager", "veranstaltung"),
+        "D1415": R("CRM"),
+    },
+}
+REQUETES_PAYS["be"] = REQUETES                       # Belgique : recherches françaises
+REQUETES_PAYS["ch"] = {c: R(*(REQUETES_PAYS["de"].get(c, R())["titres"] + REQUETES[c]["titres"]),
+                            exclure=REQUETES[c]["exclure"]) for c in REQUETES}   # Suisse : allemand + français
+
 
 def cles():
     app_id, app_key = os.getenv("ADZUNA_APP_ID"), os.getenv("ADZUNA_APP_KEY")
@@ -202,7 +237,7 @@ def main():
         for titre in req["titres"]:
             for page in range(1, req["pages"] + 1):
                 params = dict(c, title_only=titre, results_per_page=PAR_PAGE,
-                              sort_by="date", max_days_old=2 if pays == "fr" else 8)
+                              sort_by="date", max_days_old=2 if pays == "fr" else 12)
                 try:
                     reponse = appeler(f"jobs/{pays}/search/{page}", params)
                 except RuntimeError as e:             # quota atteint, panne : on garde ce qu'on a

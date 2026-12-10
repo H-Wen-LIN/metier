@@ -38,8 +38,8 @@ GEO = "https://geo.api.gouv.fr"
 
 # Ordre de préférence quand une même offre est publiée sur plusieurs sources.
 ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
-                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil"]
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil"}
+                 "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse"]
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
 
 DEPARTEMENTS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",
@@ -114,7 +114,7 @@ def contrat_et_alternance(source, contrat, titre):
     """-> (code de contrat au format France Travail, alternance ?)."""
     t = norm(titre)
     alternance = bool(re.search(r"\b(alternan\w*|apprenti\w*|apprentissage|professionnalisation)\b", t))
-    if re.search(r"\b(stage|stagiaire|internship|intern|estagio|estagiario)\b", t) and not alternance:
+    if re.search(r"\b(stage|stagiaire|internship|intern|estagio|estagiario|practicas|becario|praktikum|werkstudent)\b", t) and not alternance:
         return "STG", False
     if re.search(r"\bfreelance\b", t):
         return "LIB", False
