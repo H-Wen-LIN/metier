@@ -9,9 +9,11 @@
 | Source | Comment | Date | Offres M1705 | Sans doublon |
 |---|---|---|---|---|
 | France Travail | API Offres d'emploi v2, une requête par code ROME, relue chaque matin | 09/12/2026 | 214 | 209 |
-| Adzuna | API Adzuna, recherche par intitulé, fichier consolidé | 04/11/2026 | 321 | 285 |
-| Welcome to the Jungle | sitemaps publics, fichier consolidé | 04/11/2026 | 50 | 44 |
+| Adzuna | API officielle d'Adzuna, recherche par mots de l'intitulé ; salaires affichés par l'annonce (aucun salaire estimé par Adzuna) | 04/11/2026 | 321 | 285 |
+| Welcome to the Jungle | pas d'API : sitemaps publics du site (la liste des adresses d'offres, dont on tire intitulé, entreprise et ville) ; aucune page d'offre lue | 04/11/2026 | 50 | 44 |
 | **Total** | | | **585** | **538** |
+
+Aucune des trois sources n'est obtenue en lisant les pages d'offre : France Travail et Adzuna par leur API officielle, Welcome to the Jungle par les sitemaps que le site publie lui-même pour les moteurs de recherche (il refuse la lecture automatique de ses pages, et nous ne la faisons pas).
 
 La collecte suit 23 métiers du marketing et du digital. Une Action GitHub interroge France Travail chaque matin depuis le 22/09/2026, garde chaque version de chaque annonce (`data/brut/`), puis refait le résumé (`data/resume.json`) que lisent toutes les pages du site. Ce dossier ne travaille que sur le code **M1705 Responsable marketing**.
 
