@@ -266,6 +266,7 @@ function filtrer(f) {
    ============================================================ */
 const PAGES = [
   ["index.html", "Accueil"],
+  ["offres.html", "★ Les offres"],
   ["salaires.html", "Ce que ça paie"],
   ["exigences.html", "Ce qu'on vous demande"],
   ["recruteurs.html", "Qui recrute"],
@@ -387,7 +388,7 @@ const Commun = {
 
       const sous = document.getElementById("sous");
       if (sous) sous.innerHTML = Array.isArray(d.sources) && d.sources.length > 1
-        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres, trois sources réunies : ` + d.sources.map(x =>
+        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres, ${d.sources.length} sources réunies : ` + d.sources.map(x =>
             `${x.nom} <b>${x.offres.toLocaleString("fr-FR")}</b> (${x.nom === "France Travail" ? "extraction" : "fichier"} du ${dateFr(x.date)})`).join(" · ")
           + ` · ${d.versions_conservees} versions d'annonces France Travail conservées`
         : `${d.source} · ${d.requete} · extraction du <b>${dateFr(d.date)}</b> · ${d.offres.length} offres actives, ${d.versions_conservees} versions d'annonces conservées`;

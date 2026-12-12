@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les offres — les métiers du marketing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=15">
+<style>
+  .recherche { display:grid; grid-template-columns:2fr 1fr auto; gap:10px; align-items:end; }
+  .recherche label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; font-weight:600; color:var(--gris); }
+  .recherche input[type=search], .recherche select { font:inherit; font-size:1rem; padding:10px 14px; border:1px solid var(--trait); border-radius:12px; background:var(--carte); color:var(--encre); }
+  .recherche input[type=search]:focus, .recherche select:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-doux); }
+  .bascules { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:.92rem; }
+  .bascules label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .item { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:start; }
+  .etoile { font-size:1.3rem; line-height:1; background:none; border:0; cursor:pointer; color:#c8c3b6; padding:2px; }
+  .etoile[aria-pressed=true] { color:#f59e0b; }
+  .statut { font:inherit; font-size:.82rem; padding:4px 8px; border:1px solid var(--trait); border-radius:99px; background:var(--carte); }
+  .statut[data-s=postule] { background:#e0f2fe; } .statut[data-s=entretien] { background:#dcfce7; } .statut[data-s=refuse] { background:#fee2e2; }
+  .nouveau { background:#ec4899; color:#fff; font-size:.7rem; font-weight:700; padding:1px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+  .plus { display:block; margin:16px auto 0; font:inherit; padding:10px 22px; border:1px solid var(--accent); color:var(--accent); background:var(--carte); border-radius:99px; cursor:pointer; }
+  @media (max-width:700px) { .recherche { grid-template-columns:1fr; } .item { grid-template-columns:auto 1fr; } .item .statut { grid-column:2; justify-self:start; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <h1>Les offres <small>— chercher, garder, suivre ses candidatures</small></h1>
+  <p class="sous" id="sous">Chargement des données…</p>
+
+  <div id="filtres-ici"></div>
+
+  <div class="carte" style="margin-top:16px">
+    <div class="recherche">
+      <label>Mots-clés <input type="search" id="q" placeholder="ex. stage SEO Madrid, CRM, community manager…" autocomplete="off"></label>
+      <label>Pays <select id="pays"></select></label>
+      <label>Tri <select id="tri"><option value="date">Plus récentes</option><option value="titre">Intitulé A→Z</option></select></label>
+    </div>
+    <div class="bascules">
+      <label><input type="checkbox" id="seulement-nouveaux"> Nouvelles depuis ma dernière visite <span id="nb-nouveaux" class="note"></span></label>
+      <label><input type="checkbox" id="mes-candidatures"> Mes candidatures seulement <span id="nb-suivies" class="note"></span></label>
+    </div>
+  </div>
+
+  <h2 id="titre-liste">Offres</h2>
+  <div class="liste" id="liste"></div>
+  <button class="plus" id="plus" hidden>Afficher 50 offres de plus</button>
+  <p class="note" style="margin-top:16px">Les étoiles et statuts sont enregistrés dans <b>ce navigateur</b> uniquement : ils ne sont envoyés nulle part, et ne suivent pas sur un autre appareil. Une offre suivie reste dans « Mes candidatures » même si elle disparaît du site.</p>
+
+  <footer id="pied"></footer>
+</main>
+
+<script src="assets/commun.js?v=15"></script>
+<script>
+/* ============ Les offres : recherche, pays, suivi des candidatures ============ */
+const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
+const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch (e) { return defaut; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let suivies = lire("candidatures", {});          // id -> { statut, intitule, entreprise, lieu, url, source, date, pays }
+let offresSel = [], affichees = 50, visitePrec = null;
+
+// Pays d'une offre, déduit de sa source : « Adzuna Espagne » -> Espagne, « Catho (Brésil) » -> Brésil.
+const pays = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; };
+const sansAccent = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const cle = o => srcOffre(o) + "|" + o.id;
+
+function rendre(offres, D) {
+  offresSel = offres;
+  // « Nouveau » : publiée après la date des données lors de la visite précédente. Mémorisée une fois par chargement.
+  if (visitePrec === null) { visitePrec = lire("derniere-visite", ""); ecrire("derniere-visite", D.date); }
+  const sel = document.getElementById("pays"), avant = sel.value;
+  const parPays = compter(offres, pays);
+  sel.innerHTML = `<option value="">Tous (${offres.length})</option>` + parPays.map(([p, k]) => `<option value="${esc(p)}">${esc(p)} (${k})</option>`).join("");
+  sel.value = parPays.some(([p]) => p === avant) ? avant : "";
+  afficher();
+}
+
+function afficher(garderNombre) {
+  if (!garderNombre) affichees = 50;
+  const mots = sansAccent(document.getElementById("q").value).split(/\s+/).filter(Boolean);
+  const p = document.getElementById("pays").value;
+  const nouveaux = document.getElementById("seulement-nouveaux").checked;
+  const mien = document.getElementById("mes-candidatures").checked;
+  const estNouveau = o => visitePrec && (o.date || "") > visitePrec;
+
+  // Mes candidatures : les offres suivies, même hors filtres ou disparues (copie gardée au moment de l'étoile).
+  let liste = mien ? Object.entries(suivies).map(([k, v]) => ({ ...v, _cle: k }))
+                   : offresSel.map(o => ({ ...o, pays: pays(o), _cle: cle(o) }));
+  if (p && !mien) liste = liste.filter(o => o.pays === p);
+  if (nouveaux) liste = liste.filter(estNouveau);
+  if (mots.length) liste = liste.filter(o => {
+    const texte = sansAccent([o.intitule, o.entreprise, o.lieu, o.pays, o.source, o.contrat && libContratOffre(o)].join(" "));
+    return mots.every(m => texte.includes(m));
+  });
+  const tri = document.getElementById("tri").value;
+  liste.sort(tri === "titre" ? (a, b) => (a.intitule || "").localeCompare(b.intitule || "", "fr") : (a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  document.getElementById("nb-nouveaux").textContent = visitePrec ? `(${offresSel.filter(estNouveau).length})` : "(première visite)";
+  document.getElementById("nb-suivies").textContent = `(${Object.keys(suivies).length})`;
+  document.getElementById("titre-liste").innerHTML = `${liste.length.toLocaleString("fr-FR")} offre${liste.length > 1 ? "s" : ""} <small>— ${mien ? "vos candidatures" : "selon vos filtres et votre recherche"}</small>`;
+
+  document.getElementById("liste").innerHTML = liste.length ? liste.slice(0, affichees).map(o => {
+    const s = suivies[o._cle], k = niv(o);
+    return `<div class="item" data-cle="${esc(o._cle)}">
+      <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Ne plus suivre" : "Suivre"} cette offre" title="${s ? "Ne plus suivre" : "Suivre cette offre"}">${s ? "★" : "☆"}</button>
+      <div>
+        <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.intitule)}</a>` : esc(o.intitule)}${estNouveau(o) ? '<span class="nouveau">nouveau</span>' : ""}</div>
+        <div class="meta"><span>${esc(o.entreprise || "employeur non précisé")}</span><span>·</span><span>${esc(o.lieu || o.pays)}</span>
+          <span>·</span><span>${esc(o.pays)}</span>
+          ${o.contrat !== undefined ? `<span>·</span><span>${libContratOffre(o)}</span>` : ""}
+          ${salaireCourt(o) ? `<span>·</span><span class="sal">${esc(salaireCourt(o))}</span>` : ""}
+          <span>·</span><span>${esc(o.source || "France Travail")}</span>
+          <span class="etiq" style="background:${COUL_NIV[k]}${ENCRE_FONCEE.has(k) ? ";color:#1d1d1f" : ""}">${libNiv(k)}</span>
+          <span>·</span><span>publiée le ${dateFr(o.date)}</span></div>
+      </div>
+      ${s ? `<select class="statut" data-s="${s.statut}" aria-label="Statut de la candidature">${STATUTS.map(([v, l]) => `<option value="${v}"${v === s.statut ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+    </div>`;
+  }).join("") : `<p class="note">${mien ? "Aucune candidature suivie : cliquez sur l'étoile ☆ d'une offre pour la garder ici." : "Aucune offre ne correspond. Essayez moins de mots, un autre pays, ou élargissez les filtres."}</p>`;
+  document.getElementById("plus").hidden = liste.length <= affichees;
+}
+
+// Étoile et statut : un seul écouteur pour toute la liste.
+document.getElementById("liste").addEventListener("click", e => {
+  const b = e.target.closest(".etoile"); if (!b) return;
+  const k = b.closest(".item").dataset.cle;
+  if (suivies[k]) delete suivies[k];
+  else {
+    const o = offresSel.find(x => cle(x) === k);
+    if (!o) return;
+    suivies[k] = { statut: "regarder", intitule: o.intitule, entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
+                   date: o.date, pays: pays(o), niveau: o.niveau, contrat: o.contrat, alternance: o.alternance, nature: o.nature,
+                   salaire: o.salaire, smin: o.smin, smax: o.smax };
+  }
+  ecrire("candidatures", suivies); afficher(true);
+});
+document.getElementById("liste").addEventListener("change", e => {
+  if (!e.target.classList.contains("statut")) return;
+  const k = e.target.closest(".item").dataset.cle;
+  suivies[k].statut = e.target.value; e.target.dataset.s = e.target.value; ecrire("candidatures", suivies);
+});
+let minuterie;
+document.getElementById("q").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(() => afficher(), 200); });
+["pays", "tri", "seulement-nouveaux", "mes-candidatures"].forEach(id => document.getElementById(id).addEventListener("change", () => afficher()));
+document.getElementById("plus").addEventListener("click", () => { affichees += 50; afficher(true); });
+
+Commun.demarrer(rendre);
+</script>
+</body>
+</html>
