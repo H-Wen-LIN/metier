@@ -11,7 +11,7 @@
   --fond:#04050d; --fond-2:#0f1226; --carte:rgba(255,255,255,.045); --carte-pleine:#14172e; --trait:rgba(255,255,255,.09);
   --encre:#eceefc; --gris:#9aa2c4; --accent:#a78bfa; --accent-2:#22d3ee; --accent-3:#f472b6; --accent-doux:rgba(167,139,250,.14);
   --vert:#4ade80; --ombre:0 1px 0 rgba(255,255,255,.06) inset, 0 20px 50px -20px rgba(0,0,0,.6);
-  --voile:rgba(4,5,14,.55);
+  --halo-1:rgba(88,28,135,.42); --halo-2:rgba(14,116,144,.28); --halo-3:rgba(157,23,77,.22);
   --rayon:20px; --flou:saturate(160%) blur(14px);
   color-scheme:dark;
 }
@@ -19,27 +19,21 @@
   --fond:#f5f4ff; --fond-2:#ecebfb; --carte:rgba(255,255,255,.72); --carte-pleine:#fff; --trait:rgba(30,27,75,.10);
   --encre:#16142e; --gris:#5c5a7a; --accent:#6d28d9; --accent-2:#0891b2; --accent-3:#db2777; --accent-doux:rgba(109,40,217,.09);
   --vert:#15803d; --ombre:0 1px 0 rgba(255,255,255,.8) inset, 0 18px 40px -22px rgba(49,46,129,.35);
-  --voile:rgba(245,244,255,.86);
+  --halo-1:rgba(139,92,246,.22); --halo-2:rgba(34,211,238,.16); --halo-3:rgba(244,114,182,.14);
   color-scheme:light;
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body { margin:0; font:16px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--encre); background:var(--fond); -webkit-font-smoothing:antialiased; min-height:100vh; }
 
-/* ---- Fond spatial : champ profond de James Webb, assombri, qui dérive très lentement (transform seul : léger) ---- */
-body::before { content:""; position:fixed; inset:-6%; z-index:-2; pointer-events:none; will-change:transform;
-  background:radial-gradient(ellipse at 50% 30%, transparent 0%, var(--fond) 78%), linear-gradient(var(--voile), var(--voile)), url("espace/fond.webp") center / cover;
-  animation:derive 90s ease-in-out infinite alternate; }
-@keyframes derive { from { transform:scale(1) translate3d(0,0,0); } to { transform:scale(1.08) translate3d(-1.5%,1%,0); } }
-#etoiles { position:fixed; inset:0; z-index:-1; pointer-events:none; width:100%; height:100%; }
-
-/* ---- Bandeau photo en tête de page (posé par commun.js) ---- */
-.bandeau { position:relative; margin-inline:0; height:clamp(170px, 30vw, 330px); margin:22px 0 -64px; border-radius:24px; overflow:hidden; border:1px solid var(--trait); box-shadow:0 30px 80px -30px rgba(0,0,0,.8); }
-.bandeau img { position:absolute; inset:-4%; width:108%; height:108%; object-fit:cover; animation:panoramique 40s ease-in-out infinite alternate; }
-.bandeau::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--fond) 85%, transparent) 100%); }
-.bandeau figcaption { position:absolute; right:14px; top:12px; z-index:1; font-size:.7rem; color:rgba(255,255,255,.75); background:rgba(0,0,0,.35); padding:2px 9px; border-radius:99px; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
-@keyframes panoramique { from { transform:scale(1.02) translate3d(0,0,0); } to { transform:scale(1.1) translate3d(-2%,-2%,0); } }
-.bandeau + h1 { position:relative; margin-top:0; padding:0 4px; }
+/* ---- Fond : nébuleuses en dégradés qui dérivent lentement (transform seul) ; étoiles et planète : assets/espace.js ---- */
+body::before { content:""; position:fixed; inset:-20vmax; z-index:-1; pointer-events:none; will-change:transform;
+  background:
+    radial-gradient(30vmax 22vmax at 18% 22%, var(--halo-1), transparent 70%),
+    radial-gradient(26vmax 18vmax at 82% 18%, var(--halo-2), transparent 70%),
+    radial-gradient(34vmax 20vmax at 55% 90%, var(--halo-3), transparent 70%);
+  animation:derive 60s ease-in-out infinite alternate; }
+@keyframes derive { from { transform:translate3d(0,0,0) rotate(0deg) scale(1); } to { transform:translate3d(-3vmax,2vmax,0) rotate(6deg) scale(1.08); } }
 
 main { max-width:1180px; margin:0 auto; padding:0 22px 80px; }
 
@@ -203,4 +197,14 @@ a.lien span i { display:block; font-style:normal; color:var(--accent-2); font-we
   .nav a { white-space:nowrap; flex:none; }
   .theme { flex:none; }
 }
-@media (max-width:600px) { .bandeau figcaption { display:none; } .bandeau { margin-bottom:-40px; } }
+
+/* ---- Fond spatial (assets/espace.js) : sous les nébuleuses, masqué en thème clair ---- */
+#espace { position:fixed; inset:0; z-index:-2; pointer-events:none; }
+:root[data-theme="clair"] #espace { display:none; }
+
+/* ---- Illustrations des cartes de l'accueil ---- */
+a.lien { position:relative; overflow:hidden; padding-right:96px; }
+a.lien svg.illu { position:absolute; right:14px; top:50%; width:72px; height:72px; transform:translateY(-50%); transition:transform .4s; }
+a.lien:hover svg.illu { transform:translateY(-50%) rotate(-8deg) scale(1.08); }
+@media (prefers-reduced-motion:no-preference) { svg.illu .orbite { animation:orbite 9s linear infinite; transform-origin:36px 36px; } }
+@keyframes orbite { to { transform:rotate(360deg); } }

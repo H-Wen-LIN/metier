@@ -312,44 +312,6 @@ const PAGES = [
   ["mouvement.html", "Le marché bouge"],
   ["analyse.html", "Le dossier"],
 ];
-// Photo du télescope James Webb en tête de chaque page : [fichier dans assets/espace/, légende].
-const BANDEAUX = {
-  "index.html": ["falaises.webp", "Les « falaises cosmiques » de la nébuleuse de la Carène"],
-  "offres.html": ["piliers.webp", "Les Piliers de la création"],
-  "salaires.html": ["quintette.webp", "Le Quintette de Stephan"],
-  "exigences.html": ["carene.webp", "La nébuleuse de la Carène"],
-  "recruteurs.html": ["champ-profond.webp", "L'amas de galaxies SMACS 0723"],
-  "mouvement.html": ["anneau.webp", "La nébuleuse de l'Anneau austral"],
-  "analyse.html": ["carene.webp", "La nébuleuse de la Carène"],
-};
-
-/* Étoiles qui scintillent par-dessus le fond : un canvas fixe, 30 images/s au plus, figé si l'on demande moins de mouvement. */
-function etoiles() {
-  if (document.getElementById("etoiles")) return;
-  const c = document.createElement("canvas"); c.id = "etoiles"; c.setAttribute("aria-hidden", "true");
-  document.body.prepend(c);
-  const ctx = c.getContext("2d"), calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let liste = [], dernier = 0;
-  const taille = () => {
-    const r = Math.min(2, devicePixelRatio || 1);
-    c.width = innerWidth * r; c.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-    liste = Array.from({ length: Math.round(innerWidth * innerHeight / 5000) }, () => ({
-      x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() ** 3 * 1.6 + .3,
-      p: Math.random() * 6.3, v: .5 + Math.random() * 1.5, teinte: ["#ffffff", "#cfe0ff", "#ffe7c4", "#bcd2ff"][Math.floor(Math.random() * 4)] }));
-  };
-  const dessiner = t => {
-    if (t - dernier > 33) {
-      dernier = t; ctx.clearRect(0, 0, innerWidth, innerHeight);
-      const clair = document.documentElement.dataset.theme === "clair";
-      for (const e of liste) {
-        ctx.globalAlpha = (clair ? .25 : .55) + Math.sin(t / 1000 * e.v + e.p) * (clair ? .15 : .4);
-        ctx.fillStyle = clair ? "#6d28d9" : e.teinte; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, 6.3); ctx.fill();
-      }
-    }
-    if (!calme) requestAnimationFrame(dessiner);
-  };
-  taille(); addEventListener("resize", taille); requestAnimationFrame(dessiner);
-}
 
 // Chemins relatifs partout : le site vit dans un sous-dossier (/metier/) sur GitHub Pages.
 const PAGE_ICI = (location.pathname.split("/").pop() || "index.html");
@@ -395,11 +357,6 @@ function poserNavEtFiltres() {
     + `<button class="theme" type="button" aria-label="${document.documentElement.dataset.theme === "clair" ? "Passer au thème sombre" : "Passer au thème clair"}">${document.documentElement.dataset.theme === "clair" ? "☾" : "☀"}</button></nav>`;
   document.querySelector(".theme")?.addEventListener("click", basculerTheme);
 
-  // Bandeau photo de la page, juste avant le titre.
-  const photo = BANDEAUX[PAGE_ICI], h1 = document.querySelector("main h1");
-  if (photo && h1) h1.insertAdjacentHTML("beforebegin",
-    `<figure class="bandeau"><img src="assets/espace/${photo[0]}" alt="${photo[1]}, photographiée par le télescope James Webb" fetchpriority="high" decoding="async"><figcaption>${photo[1]} · James Webb</figcaption></figure>`);
-  etoiles();
 
   const f = document.getElementById("filtres-ici");
   // Replié partout, y compris l'accueil : les chiffres passent avant le réglage ; le résumé dit l'état des filtres.
