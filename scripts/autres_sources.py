@@ -27,6 +27,7 @@ import re
 import statistics
 import time
 import unicodedata
+from datetime import date, timedelta
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -37,6 +38,8 @@ DOSSIER = RACINE / "data" / "sources"
 GEO = "https://geo.api.gouv.fr"
 
 # Ordre de préférence quand une même offre est publiée sur plusieurs sources.
+# Offres des autres sources publiées il y a plus de FRAICHEUR jours : sans doute pourvues, écartées du site.
+FRAICHEUR = 45
 ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
                  "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse"]
 PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
@@ -355,6 +358,10 @@ def offres_autres_sources(offres_ft, geo, regex_outils, niveau):
             "exp_exige": "D" if re.search(r"\b(debutant|junior)\b", norm(titre)) else None,
         })
     villes.sauver()
+    limite = f"{date.today() - timedelta(days=FRAICHEUR)}"
+    avant = len(offres)
+    offres = [o for o in offres if (o["date"] or "") >= limite]
+    print(f"Offres de plus de {FRAICHEUR} jours écartées : {avant - len(offres)}")
 
     # Doublons entre sources : même intitulé et même entreprise (nommée), publiés ailleurs.
     vus = {}

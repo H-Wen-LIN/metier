@@ -64,13 +64,20 @@ GEO = "https://geo.api.gouv.fr"
 
 # Niveau du poste, lu dans l'intitulé : l'ordre compte (un « directeur marketing » n'est pas
 # un « chargé »). Première expression qui correspond, en minuscules.
+# Mots anglais, espagnols, portugais, allemands et roumains ajoutés pour les offres étrangères.
 NIVEAUX = [
-    ("directeur", r"directeur|directrice|\bhead of\b|\bcdo\b|\bcmo\b|\bvp\b"),
-    ("responsable", r"responsable|manager|\bchef|\bcheffe|\blead\b|\bhead\b"),
-    ("assistant", r"assistant|alternan|apprenti|stagiaire|\bstage\b|junior"),
+    ("directeur", r"directeur|directrice|\bhead of\b|\bcdo\b|\bcmo\b|\bvp\b|director|directora|diretor|diretora"
+                  r"|direktor|\bleiter|\bchief\b|vice president"),
+    ("responsable", r"responsable|manager|\bchef|\bcheffe|\blead\b|\bhead\b|gerente|\bjefe|\bjefa|supervisor"),
+    ("assistant", r"assistant|alternan|apprenti|stagiaire|\bstage\b|junior|\bjr\b|\bintern\b|internship|trainee"
+                  r"|graduate|entry.level|asistente|assistente|auxiliar|becari|pr[aá]cticas|estagi|praktik|werkstudent"
+                  r"|asistent|stagiar"),
     ("charge", r"charg[ée]|consultant|analyste|analyst|spécialiste|specialist|traffic|community"
                 r"|expert|technicien|conseiller|animateur|référenceur|rédacteur|designer"
-                r"|développeur|business developer|ingénieur|gestionnaire|coordinateur|superviseur"),
+                r"|développeur|business developer|ingénieur|gestionnaire|coordinateur|superviseur"
+                r"|executive|officer|coordinator|coordinador|coordenador|analista|especialista|referent"
+                r"|sachbearbeiter|associate|representative|ejecutivo|executivo|t[eé]cnico|consultor|specialist"
+                r"|promotor|vendedor|atendente|operador|representante|gestor|consultora|redator"),
 ]
 REGEX_NIVEAUX = [(cle, re.compile(motif, re.IGNORECASE)) for cle, motif in NIVEAUX]
 NIVEAUX_LIBELLES = [

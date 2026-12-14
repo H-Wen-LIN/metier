@@ -9,13 +9,16 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=14">
+<link rel="stylesheet" href="assets/commun.css?v=24">
 </head>
 <body>
 <main>
   <div id="nav-ici"></div>
   <h1>Les métiers du marketing — le marché, lu dans les offres</h1>
   <p class="sous" id="sous">Chargement des données…</p>
+
+  <!-- L'animation qui explique le site (assets/concept.js) -->
+  <div class="carte concept" id="concept" role="img" aria-label="Le principe du site : des offres d'emploi publiées sur des sites de nombreux pays sont réunies ici chaque matin, triées et filtrées ; vous les cherchez, les suivez et postulez sur le site d'origine."></div>
 
   <a class="carte" href="analyse.html" style="display:block;margin:0 0 20px;text-decoration:none">
     <strong>Le dossier : le marché du responsable marketing (M1705) →</strong><br>
@@ -49,7 +52,7 @@
       <button data-vue="paris">Île-de-France</button>
       <button data-fond="gris" class="actif">Fond gris</button>
       <button data-fond="osm">Fond OpenStreetMap</button>
-      <span class="legende"><span><i style="background:#0a5cff"></i>cœur marketing</span><span><i style="background:#ff6a00"></i>digital</span><span><i style="background:#8e8e93"></i>frontière</span></span>
+      <span class="legende"><span><i style="background:#e8d5a3"></i>cœur marketing</span><span><i style="background:#8fb8ff"></i>digital</span><span><i style="background:#8a8f9c"></i>frontière</span></span>
     </div>
     <div id="map"></div>
     <p class="note" id="note-carte"></p></div>
@@ -64,13 +67,20 @@
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/commun.js?v=14"></script>
+<script src="assets/espace.js?v=3"></script>
+<script src="assets/commun.js?v=24"></script>
+<script src="assets/concept.js?v=3"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
 
 function rendre(offres, D) {
   const lib = Commun.lib;
+  if (!rendre.concept) {      // une seule fois : les chiffres de l'animation décrivent toute la base, pas la sélection
+    rendre.concept = true;
+    const pays = [...new Set(D.offres.map(o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; }))];
+    Concept.lancer(document.getElementById("concept"), { pays, offres: D.offres.length, sources: (D.sources || []).length });
+  }
   const n = offres.length;
 
   /* ---- En chiffres ---- */
@@ -97,7 +107,7 @@ function rendre(offres, D) {
     places++;
     const g = lib[o.rome] && lib[o.rome].groupe;
     const m = L.circleMarker([o.lat, o.lon], { radius: 6, color: "#fff", weight: 1, fillColor: COULEURS[g] || couleur, fillOpacity: o.prec === "departement" ? .45 : .9 });
-    m.bindPopup(`<b>${esc(o.intitule)}</b>${esc(o.entreprise || "employeur non précisé")} · ${esc(o.lieu || "")}<br>${libContratOffre(o)}${salaireCourt(o) ? " · " + esc(salaireCourt(o)) : ""}<br><span style="color:#888">${srcOffre(o)} · ${(lib[o.rome] && lib[o.rome].libelle) || o.rome} · ${libNiv(niv(o))}${o.prec !== "offre" ? " · position : " + o.prec : ""}</span>`, { closeButton: false });
+    m.bindPopup(`<b>${esc(o.intitule)}</b>${esc(o.entreprise || "employeur non précisé")} · ${esc(o.lieu || "")}<br>${libContratOffre(o)}${salaireCourt(o) ? " · " + esc(salaireCourt(o)) : ""}<br><span style="color:var(--gris)">${srcOffre(o)} · ${(lib[o.rome] && lib[o.rome].libelle) || o.rome} · ${libNiv(niv(o))}${o.prec !== "offre" ? " · position : " + o.prec : ""}</span>`, { closeButton: false });
     m.on("mouseover", function () { this.openPopup(); });
     m.on("mouseout", function () { this.closePopup(); });
     if (o.url) m.on("click", () => window.open(o.url, "_blank", "noopener"));

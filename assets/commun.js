@@ -60,12 +60,12 @@ const dateFr = (s, bref = false) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 // Âge d'une annonce en jours, par rapport à la date d'extraction.
 const age = o => { const jour = Date.parse(D.date), t = Date.parse(o.date); return (isFinite(jour) && isFinite(t)) ? (jour - t) / 86400000 : null; };
 
-const couleur = "#0a5cff", pale = "rgba(10,92,255,.25)";
-const COULEURS = { Marketing: "#0a5cff", Digital: "#ff6a00", Frontière: "#8e8e93" };
+const couleur = "#e8d5a3", pale = "rgba(232,213,163,.25)";
+const COULEURS = { Marketing: "#e8d5a3", Digital: "#8fb8ff", Frontière: "#8a8f9c" };
 // Palette des niveaux : du clair au foncé, assistant → directeur, « autre » en gris. Valable sur toute la page.
-const COUL_NIV = { assistant: "#a7c9ff", charge: "#5f9bf5", responsable: "#2a6ad4", directeur: "#123a7a", autre: "#b4b4bc" };
-// Sur ces trois teintes claires, le texte blanc n'est pas lisible : on écrit en encre foncée.
-const ENCRE_FONCEE = new Set(["assistant", "charge", "autre"]);
+const COUL_NIV = { assistant: "#cfe0fb", charge: "#8fb8ff", responsable: "#e8d5a3", directeur: "#f0a8a0", autre: "#8a8f9c" };
+// Teintes lumineuses, lisibles sur fond sombre comme clair : le texte des étiquettes est toujours foncé.
+const ENCRE_FONCEE = new Set(["assistant", "charge", "responsable", "directeur", "autre"]);
 const NIVEAUX_DEFAUT = [["assistant", "Assistant·e / junior"], ["charge", "Chargé·e"], ["responsable", "Responsable"], ["directeur", "Directeur·rice"], ["autre", "Autre"]];
 const FORMATIONS_DEFAUT = ["< Bac", "Bac", "Bac+2", "Bac+3/4", "Bac+5"];
 // Six familles de contrat, exclusives : une offre tombe dans une seule.
@@ -77,7 +77,46 @@ const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Ro
 const srcOffre = o => o.source || "France Travail";
 const EXPS = ["Débutant accepté", "Moins d'un an", "1 à 2 ans", "3 à 4 ans", "5 ans et plus", "Non précisé"];
 
-Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif"; Chart.defaults.color = "#5b6478";
+Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+/* ---- Thème sombre (défaut) ou clair : mémorisé, appliqué avant le premier dessin ---- */
+const THEME = { lire() { try { return localStorage.getItem("theme"); } catch (e) { return null; } } };
+if (THEME.lire() === "clair") document.documentElement.dataset.theme = "clair";
+function couleursGraphiques() {
+  const v = getComputedStyle(document.documentElement);
+  Chart.defaults.color = v.getPropertyValue("--gris").trim();
+  Chart.defaults.borderColor = v.getPropertyValue("--trait").trim();
+}
+couleursGraphiques();
+function basculerTheme() {
+  const clair = document.documentElement.dataset.theme !== "clair";
+  if (clair) document.documentElement.dataset.theme = "clair"; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("theme", clair ? "clair" : "sombre"); } catch (e) {}
+  document.querySelectorAll(".theme").forEach(b => { b.textContent = clair ? "☾" : "☀"; b.setAttribute("aria-label", clair ? "Passer au thème sombre" : "Passer au thème clair"); });
+  couleursGraphiques();
+  if (Commun.D) Commun.rafraichir();        // les graphiques reprennent les couleurs du thème
+}
+
+/* ---- Effets : chiffres qui défilent, sections qui apparaissent (sauf si l'on demande moins de mouvement) ---- */
+const CALME = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function compterJusqua(el) {
+  const m = el.textContent.match(/^([^\d]*)([\d\s\u202f\u00a0]+)(.*)$/);   // « 18 431 », « 54 % » ; « 22 600 € → … » laissé tel quel
+  if (CALME || !m || /\d/.test(m[3])) return;
+  const cible = parseInt(m[2].replace(/\D/g, ""), 10); if (!(cible > 0)) return;
+  const t0 = performance.now(), duree = 900;
+  const pas = t => { const x = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - x, 3);
+    el.textContent = m[1] + Math.round(cible * e).toLocaleString("fr-FR") + m[3]; if (x < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+}
+const observateur = "IntersectionObserver" in window && !CALME
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vu"); observateur.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" })
+  : null;
+function reveler() {
+  if (!observateur) return;
+  document.querySelectorAll("main > h2, .grille > .carte, .chiffres, .liens, .phrase, main > .carte").forEach(el => {
+    if (!el.classList.contains("revele")) { el.classList.add("revele"); observateur.observe(el); }
+  });
+}
 Chart.defaults.plugins.legend.display = false;
 
 let D, graphiques = {};
@@ -266,12 +305,14 @@ function filtrer(f) {
    ============================================================ */
 const PAGES = [
   ["index.html", "Accueil"],
+  ["offres.html", "★ Les offres"],
   ["salaires.html", "Ce que ça paie"],
   ["exigences.html", "Ce qu'on vous demande"],
   ["recruteurs.html", "Qui recrute"],
   ["mouvement.html", "Le marché bouge"],
   ["analyse.html", "Le dossier"],
 ];
+
 // Chemins relatifs partout : le site vit dans un sous-dossier (/metier/) sur GitHub Pages.
 const PAGE_ICI = (location.pathname.split("/").pop() || "index.html");
 
@@ -312,7 +353,10 @@ const HTML_FILTRES = `
 function poserNavEtFiltres() {
   const n = document.getElementById("nav-ici");
   if (n) n.outerHTML = `<nav class="nav">` + PAGES.map(([url, lib]) =>
-    `<a href="${url}"${url === PAGE_ICI ? ' class="ici" aria-current="page"' : ""}>${lib}</a>`).join("") + `</nav>`;
+    `<a href="${url}"${url === PAGE_ICI ? ' class="ici" aria-current="page"' : ""}>${lib}</a>`).join("")
+    + `<button class="theme" type="button" aria-label="${document.documentElement.dataset.theme === "clair" ? "Passer au thème sombre" : "Passer au thème clair"}">${document.documentElement.dataset.theme === "clair" ? "☾" : "☀"}</button></nav>`;
+  document.querySelector(".theme")?.addEventListener("click", basculerTheme);
+
 
   const f = document.getElementById("filtres-ici");
   // Replié partout, y compris l'accueil : les chiffres passent avant le réglage ; le résumé dit l'état des filtres.
@@ -325,7 +369,8 @@ function poserNavEtFiltres() {
      Chaîne : API France Travail → <code>scripts/extraire.py</code> → <code>data/brut/</code> (chaque version d'annonce, une seule fois) + <code>data/actives/</code> (les offres du jour) ; Adzuna et Welcome to the Jungle → fichier consolidé <code>data/sources/</code> ; les deux → <code>scripts/resumer.py</code> → <code>data/resume.json</code> → ces pages (GitHub Pages).
      Une Action GitHub relance la collecte France Travail chaque matin vers 5 h 30 ; le fichier des autres sources est celui de sa date.
      Offres Adzuna : <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Jobs by Adzuna</a>. Identifiants dans les secrets du dépôt, jamais dans le code.
-     Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.`;
+     Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.
+     <p style="margin:8px 0 0">Images : télescope spatial James Webb — NASA, ESA, CSA, STScI (traitements : J. DePasquale, A. Pagan, A. M. Koekemoer), sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, via <a href="https://esawebb.org/images/" target="_blank" rel="noopener">esawebb.org</a>.</p>`;
 }
 
 /* ============================================================
@@ -368,6 +413,7 @@ const Commun = {
     try { localStorage.setItem("metiers-filtres", JSON.stringify({ metiers: [...f.metiers], contrats: [...f.contrats], niveaux: [...f.niveaux], qualite: [...f.qualite], sources: [...f.sources] })); } catch (e) {}
 
     Commun.rendre(offres, D);
+    if (!Commun.anime) { Commun.anime = true; document.querySelectorAll(".chiffre b").forEach(compterJusqua); reveler(); }
   },
 
   /* rendre(offres, D) : rappelée au chargement puis à chaque changement de filtre.
@@ -387,9 +433,11 @@ const Commun = {
 
       const sous = document.getElementById("sous");
       if (sous) sous.innerHTML = Array.isArray(d.sources) && d.sources.length > 1
-        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres, trois sources réunies : ` + d.sources.map(x =>
+        // Une ligne lisible ; le détail par source reste à un clic.
+        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres · <b>${d.sources.length}</b> sources · mise à jour du <b>${dateFr(d.date)}</b>`
+          + `<details class="detail-sources"><summary>Détail des sources</summary>` + d.sources.map(x =>
             `${x.nom} <b>${x.offres.toLocaleString("fr-FR")}</b> (${x.nom === "France Travail" ? "extraction" : "fichier"} du ${dateFr(x.date)})`).join(" · ")
-          + ` · ${d.versions_conservees} versions d'annonces France Travail conservées`
+          + ` · ${d.versions_conservees} versions d'annonces France Travail conservées</details>`
         : `${d.source} · ${d.requete} · extraction du <b>${dateFr(d.date)}</b> · ${d.offres.length} offres actives, ${d.versions_conservees} versions d'annonces conservées`;
 
       let memo = null;
