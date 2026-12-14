@@ -6,7 +6,7 @@
 <title>Le dossier — responsable marketing (M1705)</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=24">
+<link rel="stylesheet" href="assets/commun.css?v=25">
 <style>
   #analyse table, #fiche table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
   #analyse th, #analyse td, #fiche th, #fiche td { border: 1px solid var(--trait); padding: 4px 10px; text-align: left; }
@@ -20,18 +20,41 @@
                   box-shadow: var(--ombre); padding: 6px 24px 18px; margin: 28px 0; }
   #analyse .hyp h3 { margin-top: 14px; }
   #analyse h3[id^="hyp-"] { scroll-margin-top: 90px; }
+  /* Lecture : sommaire collant à gauche, texte dans une colonne de 75 caractères, graphiques encadrés */
+  .lecture { display:grid; grid-template-columns:240px minmax(0,1fr); gap:28px; align-items:start; margin-top:24px; }
+  .sommaire { position:sticky; top:84px; max-height:calc(100vh - 110px); overflow:auto; font-size:.86rem; padding:16px 14px; }
+  .sommaire h3 { margin:0 0 10px; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); }
+  .sommaire a { display:block; padding:5px 8px; border-radius:8px; color:var(--gris); line-height:1.35; }
+  .sommaire a.h3 { padding-left:20px; font-size:.8rem; }
+  .sommaire a:hover { color:var(--encre); background:var(--accent-doux); text-decoration:none; }
+  .sommaire a.ici { color:var(--accent); background:var(--accent-doux); }
+  #analyse { padding:28px clamp(18px, 4vw, 48px); font-size:1.02rem; line-height:1.75; }
+  #analyse > section > *:not(table):not(.hyp):not(figure) { max-width:75ch; }
+  #analyse h1 { margin-top:0; max-width:none; }
+  #analyse h2 { scroll-margin-top:90px; margin-top:40px; }
+  #analyse h3 { scroll-margin-top:90px; }
+  #analyse hr { border:0; height:1px; background:linear-gradient(90deg, transparent, var(--trait), transparent); margin:40px 0; }
+  #analyse img { display:block; margin:16px 0; border-radius:12px; background:#fff; padding:8px; box-shadow:0 20px 40px -24px #000; }
+  #analyse table { display:block; overflow-x:auto; max-width:100%; }
+  #analyse th { background:rgba(255,255,255,.04); }
+  #analyse blockquote { margin:16px 0; padding:10px 18px; border-left:2px solid var(--accent); background:var(--accent-doux); border-radius:0 12px 12px 0; }
+  #analyse ul, #analyse ol { padding-left:22px; } #analyse li { margin:4px 0; }
+  @media (max-width:980px) { .lecture { grid-template-columns:minmax(0,1fr); } #analyse { overflow-wrap:anywhere; } #analyse .hyp { padding:6px 14px 14px; } .sommaire { position:static; max-height:none; } }
   #fiche .fermer { position: sticky; top: 0; float: right; border: 0; background: none; font-size: 1.3em; cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
   <div id="nav-ici"></div>
-  <div class="carte" id="analyse"><p class="note">Chargement du dossier…</p></div>
+  <div class="lecture">
+    <nav class="carte sommaire" id="sommaire" aria-label="Sommaire"><h3>Sommaire</h3><p class="note">Chargement…</p></nav>
+    <div class="carte" id="analyse"><p class="note">Chargement du dossier…</p></div>
+  </div>
   <footer id="pied"></footer>
 </main>
 <div class="carte" id="fiche" role="dialog" aria-modal="false" hidden></div>
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=24"></script>
+<script src="assets/commun.js?v=25"></script>
 <script>
 poserNavEtFiltres();
 // Le dossier, dans l'ordre : textes rédigés (rendu/*.md) et résultats des tests (rendu/4_resultats.md,
@@ -73,6 +96,18 @@ Promise.all([...PARTIES.map(lire), lire("td1/TD1.md")]).then(textes => {
     h.before(carte);
     for (let n = h; n && !(n !== h && /^H[1-3]$/.test(n.tagName)); ) { const suivant = n.nextElementSibling; carte.append(n); n = suivant; }
   });
+
+  // Sommaire : les titres de parties (h2) et les hypothèses (h3 « Hn »), avec la partie lue en surbrillance.
+  const titres = [...el.querySelectorAll("h1, h2, h3[id^='hyp-']")];
+  titres.forEach((h, k) => { if (!h.id) h.id = "partie-" + k; });
+  const som = document.getElementById("sommaire");
+  som.innerHTML = "<h3>Sommaire</h3>" + titres.map(h => `<a href="#${h.id}" class="${h.tagName === "H3" ? "h3" : ""}">${esc(h.textContent.replace(/\s+/g, " ").trim().slice(0, 70))}</a>`).join("");
+  if ("IntersectionObserver" in window) {
+    const liens = new Map([...som.querySelectorAll("a")].map(a => [a.getAttribute("href").slice(1), a]));
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+      som.querySelectorAll("a.ici").forEach(a => a.classList.remove("ici")); liens.get(e.target.id)?.classList.add("ici"); }), { rootMargin: "-10% 0px -80% 0px" });
+    titres.forEach(h => obs.observe(h));
+  }
 
   // Les sections de TD1.md, chacune jusqu'au titre suivant.
   const sections = td1.split(/^(?=#{2,3} )/m).map(b => ({ titre: (b.match(/^#+ (.*)/) || [, ""])[1].replace(/^\d+\.\s*/, ""), md: b }));

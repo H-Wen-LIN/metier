@@ -9,13 +9,20 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=24">
+<link rel="stylesheet" href="assets/commun.css?v=25">
 </head>
 <body>
 <main>
   <div id="nav-ici"></div>
   <h1>Les métiers du marketing — le marché, lu dans les offres</h1>
   <p class="sous" id="sous">Chargement des données…</p>
+
+  <!-- Recherche directe : on tape, on arrive sur la liste des offres déjà filtrée -->
+  <form class="hero-recherche" action="offres.html" method="get" role="search">
+    <input type="search" name="q" id="hero-q" placeholder="Chercher une offre : « stage SEO », « alternance CRM Lyon », « marketing Madrid »…" autocomplete="off" aria-label="Rechercher une offre">
+    <button type="submit">Chercher</button>
+  </form>
+  <div class="raccourcis" id="raccourcis"></div>
 
   <!-- L'animation qui explique le site (assets/concept.js) -->
   <div class="carte concept" id="concept" role="img" aria-label="Le principe du site : des offres d'emploi publiées sur des sites de nombreux pays sont réunies ici chaque matin, triées et filtrées ; vous les cherchez, les suivez et postulez sur le site d'origine."></div>
@@ -68,8 +75,8 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=24"></script>
-<script src="assets/concept.js?v=3"></script>
+<script src="assets/commun.js?v=25"></script>
+<script src="assets/concept.js?v=5"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -78,8 +85,8 @@ function rendre(offres, D) {
   const lib = Commun.lib;
   if (!rendre.concept) {      // une seule fois : les chiffres de l'animation décrivent toute la base, pas la sélection
     rendre.concept = true;
-    const pays = [...new Set(D.offres.map(o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; }))];
-    Concept.lancer(document.getElementById("concept"), { pays, offres: D.offres.length, sources: (D.sources || []).length });
+    Concept.lancer(document.getElementById("concept"), D);
+    raccourcis(D);
   }
   const n = offres.length;
 
@@ -139,6 +146,22 @@ function rendre(offres, D) {
   document.getElementById("cle-exigences").textContent = `${debutants} offre${s(debutants)} accepte${nt(debutants)} un débutant`;
   document.getElementById("cle-recruteurs").textContent = `${employeurs} employeur${s(employeurs)} différent${s(employeurs)}`;
   document.getElementById("cle-mouvement").textContent = `${fraiches} offre${s(fraiches)} de moins de 7 jours, ${extractions} extraction${s(extractions)}`;
+}
+
+/* ---- Raccourcis sous la recherche : vrais comptes, un clic = la liste filtrée ---- */
+function raccourcis(D) {
+  let visite = ""; try { visite = JSON.parse(localStorage.getItem("derniere-visite")) || ""; } catch (e) {}
+  const nouv = visite ? D.offres.filter(o => (o.date || "") > visite).length : null;
+  const n = f => D.offres.filter(f).length.toLocaleString("fr-FR");
+  const liens = [
+    nouv != null ? [`offres.html?nouveaux=1`, `<b>${nouv.toLocaleString("fr-FR")}</b> nouvelles depuis ta dernière visite`] : null,
+    [`offres.html?vite=alt`, `Alternance <b>${n(o => familleContrat(o) === "alt")}</b>`],
+    [`offres.html?vite=stage`, `Stage <b>${n(estStage)}</b>`],
+    [`offres.html?vite=debutant`, `Débutant accepté <b>${n(debutantAccepte)}</b>`],
+    [`offres.html?vite=salaire`, `Salaire affiché <b>${n(o => o.smin != null || !!o.salaire)}</b>`],
+    [`offres.html#suivi`, `★ Mes candidatures`],
+  ].filter(Boolean);
+  document.getElementById("raccourcis").innerHTML = liens.map(([u, l]) => `<a href="${u}">${l}</a>`).join("");
 }
 
 /* ---- La carte, créée une fois : elle n'attend pas les données ---- */

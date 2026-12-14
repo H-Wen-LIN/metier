@@ -248,3 +248,133 @@ details.carte > summary::before { content:"✦"; background:transparent; border:
 .concept .etapes i { height:1px; width:28px; }
 .concept .etapes i.on { background:var(--accent); }
 :root[data-theme="clair"] h2::before { text-shadow:none; }
+
+
+/* ============================================================
+   Refonte « lisible partout » (14/12) : rien de caché au chargement,
+   squelettes qui scintillent pendant le chargement, colonne de lecture,
+   barre d'onglets en bas sur téléphone.
+   ============================================================ */
+/* Les sections ne sont plus cachées en attendant le défilement : un simple fondu à l'arrivée des données. */
+.revele { opacity:1 !important; transform:none !important; }
+main > *:not(.nav) { animation:entree .5s ease both; }
+@keyframes entree { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* Chargement : des blocs qui scintillent à la place du vide */
+@keyframes lueur { 0% { background-position:-400px 0; } 100% { background-position:400px 0; } }
+.chiffres:empty, .liste:empty { min-height:240px; border-radius:var(--rayon);
+  background:linear-gradient(90deg, rgba(255,255,255,.03) 0, rgba(232,213,163,.08) 50%, rgba(255,255,255,.03) 100%) 0 0 / 800px 100%;
+  animation:lueur 1.4s linear infinite; }
+.sous:not(:has(b)) { color:var(--accent); }
+
+/* Les nombres en Instrument Serif : l'espace « 3 ans », « 7 % » était trop étroite */
+.chiffre b { word-spacing:.3em; }
+.chiffre { display:flex; flex-direction:column; justify-content:flex-start; }
+
+/* Titres et paragraphes : centrés dans une colonne lisible, jamais collés à un bord */
+h1 { max-width:22ch; text-wrap:balance; }
+.sous, .note, .phrase { text-wrap:pretty; }
+.carte h3 { text-wrap:balance; }
+
+/* ---- Barre d'onglets du téléphone ---- */
+.barre-bas { display:none; }
+@media (max-width:700px) {
+  .barre-bas { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0; z-index:1200;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--fond) 82%, transparent);
+    -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); border-top:1px solid var(--trait); }
+  .barre-bas a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.68rem; color:var(--gris); padding:4px 0; border-radius:12px; }
+  .barre-bas a i { font-style:normal; font-size:1.15rem; line-height:1; }
+  .barre-bas a.ici { color:var(--accent); background:var(--accent-doux); }
+  .barre-bas a:hover { text-decoration:none; }
+  main { padding-bottom:96px; }
+  h1 { margin-top:26px; }
+  h2 { margin-top:44px; }
+  .carte { padding:18px 16px; }
+  .chiffres { grid-template-columns:1fr 1fr; gap:10px; }
+  .chiffre { padding:14px; } .chiffre b { font-size:1.9rem; } .chiffre span { font-size:.8rem; }
+  .grille { gap:12px; }
+  .carte-outils .legende { margin-left:0; }
+}
+
+/* ---- Le film de l'accueil (assets/concept.js) : 4 plans, rapides, données réelles ---- */
+.concept { position:relative; padding:0; overflow:hidden; height:400px; margin:6px 0 22px; }
+.film { position:absolute; inset:0 0 92px 0; }
+.plan { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  opacity:0; transform:scale(.97); transition:opacity .55s ease, transform .8s cubic-bezier(.2,.7,.2,1); pointer-events:none; }
+.plan.on { opacity:1; transform:none; }
+/* plan 1 : rangées qui défilent */
+.p0 { justify-content:center; gap:10px; -webkit-mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.defile { width:100%; overflow:hidden; }
+.defile > div { display:flex; gap:10px; width:max-content; animation:glisse 38s linear infinite; }
+.defile.d1 > div { animation-duration:30s; animation-direction:reverse; }
+.defile.d2 > div { animation-duration:44s; }
+@keyframes glisse { to { transform:translateX(-50%); } }
+.puce-offre { white-space:nowrap; font-size:.86rem; padding:7px 14px; border-radius:99px; border:1px solid var(--trait); background:rgba(255,255,255,.035); color:var(--encre); }
+.pays-defile { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; max-width:900px; padding:8px 20px 0; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gris); }
+.pays-defile b { color:var(--accent); font-weight:500; }
+/* plan 2 : le compteur */
+.noyau { text-align:center; }
+.noyau > b { display:block; font:400 clamp(3.4rem, 9vw, 6rem)/1 "Instrument Serif", Georgia, serif; color:var(--accent); text-shadow:0 0 40px rgba(232,213,163,.35); font-variant-numeric:tabular-nums; }
+.noyau > span { letter-spacing:.2em; text-transform:uppercase; font-size:.78rem; color:var(--gris); }
+.trio { display:flex; gap:26px; justify-content:center; margin-top:18px; font-size:.9rem; color:var(--gris); }
+.trio b { color:var(--encre); font-size:1.3rem; font-family:"Instrument Serif", Georgia, serif; font-weight:400; margin-right:4px; }
+/* plan 3 : filtres qui s'allument */
+.puces-filtres { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:0 16px; }
+.puce-filtre { padding:7px 16px; border-radius:99px; border:1px solid var(--trait); color:var(--gris); font-size:.9rem; transition:all .35s; }
+.puce-filtre.on { background:var(--accent); color:#0b0a08; border-color:var(--accent); box-shadow:0 0 24px -4px rgba(232,213,163,.6); transform:translateY(-2px); }
+.reste { text-align:center; } .reste b { font:400 3.2rem/1 "Instrument Serif", Georgia, serif; color:var(--encre); font-variant-numeric:tabular-nums; } .reste span { margin-left:8px; color:var(--gris); }
+.mini-liste { display:grid; gap:6px; width:min(560px, 92%); }
+.mini-liste div { padding:8px 14px; border:1px solid var(--trait); border-radius:12px; background:rgba(255,255,255,.03); font-size:.88rem; }
+.mini-liste small { display:block; color:var(--gris); font-size:.76rem; }
+/* plan 4 : une fiche d'offre réelle */
+.fiche-film { width:min(560px, 92%); padding:18px 20px; border-radius:18px; border:1px solid rgba(232,213,163,.35); background:rgba(12,14,26,.85); box-shadow:0 30px 60px -30px #000, 0 0 40px -20px rgba(232,213,163,.4); }
+.ff-tete b { display:block; font-size:1.02rem; } .ff-tete small { color:var(--gris); }
+.ff-tags { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.ff-tags span { font-size:.76rem; padding:2px 10px; border-radius:99px; border:1px solid var(--trait); }
+.ff-tags .ff-sal { color:var(--vert); border-color:rgba(159,224,180,.4); }
+.fiche-film ul { margin:0 0 12px; padding-left:18px; font-size:.84rem; color:var(--gris); }
+.ff-bouton { display:inline-block; font-size:.84rem; padding:6px 14px; border-radius:99px; background:var(--accent); color:#0b0a08; font-weight:600; }
+.p3.on .fiche-film { animation:monte .7s cubic-bezier(.2,.7,.2,1); }
+@keyframes monte { from { transform:translateY(24px); opacity:0; } }
+/* légende, barres de progression, pause */
+.legende-film { position:absolute; left:0; right:0; bottom:22px; text-align:center; padding:0 50px; }
+.legende-film em { display:block; font:italic 400 clamp(1.45rem, 3vw, 2rem)/1.15 "Instrument Serif", Georgia, serif; }
+.legende-film small { color:var(--gris); font-size:.86rem; }
+.legende-film.on { animation:entree .5s ease both; }
+.concept .etapes { position:absolute; top:14px; left:50%; transform:translateX(-50%); right:auto; display:flex; gap:6px; z-index:2; }
+.concept .etapes i { width:44px; height:2px; border-radius:2px; background:var(--trait); cursor:pointer; position:relative; overflow:hidden; }
+.concept .etapes i::after { content:""; position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:left; }
+.concept .etapes i.fait::after { transform:scaleX(1); }
+.concept .etapes i.on::after { animation:remplit var(--d) linear forwards; }
+.concept.en-pause .etapes i.on::after { animation-play-state:paused; }
+@keyframes remplit { to { transform:scaleX(1); } }
+.rejouer { position:absolute; top:6px; right:10px; z-index:2; width:32px; height:32px; border-radius:50%; border:1px solid var(--trait); background:transparent; color:var(--gris); font-size:.7rem; cursor:pointer; }
+.rejouer:hover { color:var(--accent); border-color:var(--accent); }
+.concept.en-pause .defile > div { animation-play-state:paused; }
+@media (max-width:600px) {
+  .concept { height:440px; } .film { bottom:100px; }
+  .trio { gap:14px; font-size:.8rem; } .puce-offre { font-size:.78rem; padding:6px 11px; }
+  .pays-defile { font-size:.68rem; gap:4px 10px; }
+  .fiche-film ul li:nth-child(n+3) { display:none; }
+  .legende-film { padding:0 16px; }
+}
+
+/* ---- Accueil : recherche directe + raccourcis ---- */
+.hero-recherche { display:flex; gap:8px; margin:4px 0 12px; max-width:860px; padding:6px; border-radius:99px; border:1px solid rgba(232,213,163,.35); background:rgba(10,12,24,.7); box-shadow:0 0 50px -20px rgba(232,213,163,.35); -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); }
+.hero-recherche input { flex:1; min-width:0; font:inherit; font-size:1.02rem; padding:10px 16px; border:0; background:transparent !important; color:var(--encre); outline:none; }
+.hero-recherche button { font:inherit; font-weight:600; padding:10px 22px; border:0; border-radius:99px; background:var(--accent); color:#0b0a08; cursor:pointer; }
+.hero-recherche button:hover { filter:brightness(1.08); }
+.raccourcis { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+.raccourcis a { font-size:.86rem; padding:6px 14px; border-radius:99px; border:1px solid var(--trait); color:var(--encre); background:rgba(255,255,255,.03); }
+.raccourcis a b { color:var(--accent); font-weight:600; margin-left:4px; }
+.raccourcis a:hover { border-color:var(--accent); text-decoration:none; }
+:root[data-theme="clair"] .hero-recherche { background:rgba(255,255,255,.8); }
+@media (max-width:700px) {
+  .hero-recherche { border-radius:18px; flex-direction:column; } .hero-recherche button { border-radius:12px; }
+  .raccourcis { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } .raccourcis::-webkit-scrollbar { display:none; } .raccourcis a { flex:none; }
+}
+/* Réglages après essai : le film a besoin d'air sous ses barres de progression */
+.concept { height:470px; } .film { inset:46px 0 100px 0; }
+.p2 { gap:12px; } .p2 .mini-liste div:nth-child(3) { display:none; }
+@media (min-width:701px) { .p2 .mini-liste div:nth-child(3) { display:block; } }
+@media (max-width:600px) { .concept { height:520px; } .film { inset:50px 0 108px 0; } .p2 .reste b { font-size:2.6rem; } }
