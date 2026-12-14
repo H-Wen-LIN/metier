@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=15">
+<link rel="stylesheet" href="assets/commun.css?v=16">
 <style>
   .recherche { display:grid; grid-template-columns:2fr 1fr auto; gap:10px; align-items:end; }
   .recherche label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; font-weight:600; color:var(--gris); }
@@ -19,6 +19,13 @@
   .statut { font:inherit; font-size:.82rem; padding:4px 8px; border:1px solid var(--trait); border-radius:99px; background:var(--carte); }
   .statut[data-s=postule] { background:#e0f2fe; } .statut[data-s=entretien] { background:#dcfce7; } .statut[data-s=refuse] { background:#fee2e2; }
   .nouveau { background:#ec4899; color:#fff; font-size:.7rem; font-weight:700; padding:1px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+  .suivi { grid-column:2 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.85rem; color:var(--gris); }
+  .suivi input { font:inherit; font-size:.85rem; padding:4px 8px; border:1px solid var(--trait); border-radius:8px; background:var(--carte); }
+  .suivi input[type=text] { flex:1; min-width:180px; }
+  .relancer { background:#f59e0b; color:#fff; font-size:.7rem; font-weight:700; padding:1px 8px; border-radius:99px; margin-left:6px; }
+  .outils-suivi { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .outils-suivi button, .outils-suivi label.bouton { font:inherit; font-size:.85rem; padding:6px 14px; border:1px solid var(--trait); border-radius:99px; background:var(--carte); cursor:pointer; }
+  .outils-suivi button:hover, .outils-suivi label.bouton:hover { border-color:var(--accent); color:var(--accent); }
   .plus { display:block; margin:16px auto 0; font:inherit; padding:10px 22px; border:1px solid var(--accent); color:var(--accent); background:var(--carte); border-radius:99px; cursor:pointer; }
   @media (max-width:700px) { .recherche { grid-template-columns:1fr; } .item { grid-template-columns:auto 1fr; } .item .statut { grid-column:2; justify-self:start; } }
 </style>
@@ -41,23 +48,30 @@
       <label><input type="checkbox" id="seulement-nouveaux"> Nouvelles depuis ma dernière visite <span id="nb-nouveaux" class="note"></span></label>
       <label><input type="checkbox" id="mes-candidatures"> Mes candidatures seulement <span id="nb-suivies" class="note"></span></label>
     </div>
+    <div class="outils-suivi">
+      <button id="export-csv" type="button">Exporter mes candidatures (Excel)</button>
+      <button id="export-json" type="button">Sauvegarder (fichier)</button>
+      <label class="bouton">Restaurer une sauvegarde<input type="file" id="import-json" accept=".json,application/json" hidden></label>
+    </div>
   </div>
 
   <h2 id="titre-liste">Offres</h2>
   <div class="liste" id="liste"></div>
   <button class="plus" id="plus" hidden>Afficher 50 offres de plus</button>
-  <p class="note" style="margin-top:16px">Les étoiles et statuts sont enregistrés dans <b>ce navigateur</b> uniquement : ils ne sont envoyés nulle part, et ne suivent pas sur un autre appareil. Une offre suivie reste dans « Mes candidatures » même si elle disparaît du site.</p>
+  <p class="note" style="margin-top:16px">Les étoiles et statuts sont enregistrés dans <b>ce navigateur</b> uniquement : ils ne sont envoyés nulle part, et ne suivent pas sur un autre appareil. Une offre suivie reste dans « Mes candidatures » même si elle disparaît du site. Pensez à « Sauvegarder » de temps en temps : vider les données du navigateur efface le suivi.</p>
 
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/commun.js?v=15"></script>
+<script src="assets/commun.js?v=16"></script>
 <script>
 /* ============ Les offres : recherche, pays, suivi des candidatures ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
 const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch (e) { return defaut; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let suivies = lire("candidatures", {});          // id -> { statut, intitule, entreprise, lieu, url, source, date, pays }
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+const aRelancer = s => s && s.relance && s.relance <= aujourdhui() && (s.statut === "postule" || s.statut === "regarder");
 let offresSel = [], affichees = 50, visitePrec = null;
 
 // Pays d'une offre, déduit de sa source : « Adzuna Espagne » -> Espagne, « Catho (Brésil) » -> Brésil.
@@ -105,7 +119,7 @@ function afficher(garderNombre) {
     return `<div class="item" data-cle="${esc(o._cle)}">
       <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Ne plus suivre" : "Suivre"} cette offre" title="${s ? "Ne plus suivre" : "Suivre cette offre"}">${s ? "★" : "☆"}</button>
       <div>
-        <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.intitule)}</a>` : esc(o.intitule)}${estNouveau(o) ? '<span class="nouveau">nouveau</span>' : ""}</div>
+        <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.intitule)}</a>` : esc(o.intitule)}${estNouveau(o) ? '<span class="nouveau">nouveau</span>' : ""}${aRelancer(s) ? '<span class="relancer">à relancer</span>' : ""}</div>
         <div class="meta"><span>${esc(o.entreprise || "employeur non précisé")}</span><span>·</span><span>${esc(o.lieu || o.pays)}</span>
           <span>·</span><span>${esc(o.pays)}</span>
           ${o.contrat !== undefined ? `<span>·</span><span>${libContratOffre(o)}</span>` : ""}
@@ -114,6 +128,8 @@ function afficher(garderNombre) {
           <span class="etiq" style="background:${COUL_NIV[k]}${ENCRE_FONCEE.has(k) ? ";color:#1d1d1f" : ""}">${libNiv(k)}</span>
           <span>·</span><span>publiée le ${dateFr(o.date)}</span></div>
       </div>
+      ${s ? `<div class="suivi"><input type="text" data-champ="note" value="${esc(s.note || "")}" placeholder="Note : contact, envoyé le…, lettre adaptée…" aria-label="Note sur la candidature">
+        <label>Relancer le <input type="date" data-champ="relance" value="${esc(s.relance || "")}"></label></div>` : ""}
       ${s ? `<select class="statut" data-s="${s.statut}" aria-label="Statut de la candidature">${STATUTS.map(([v, l]) => `<option value="${v}"${v === s.statut ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}
     </div>`;
   }).join("") : `<p class="note">${mien ? "Aucune candidature suivie : cliquez sur l'étoile ☆ d'une offre pour la garder ici." : "Aucune offre ne correspond. Essayez moins de mots, un autre pays, ou élargissez les filtres."}</p>`;
@@ -134,6 +150,14 @@ document.getElementById("liste").addEventListener("click", e => {
   }
   ecrire("candidatures", suivies); afficher(true);
 });
+// Note et date de relance : enregistrées à chaque modification.
+document.getElementById("liste").addEventListener("change", e => {
+  const champ = e.target.dataset.champ;
+  if (!champ) return;
+  const k = e.target.closest(".item").dataset.cle;
+  suivies[k][champ] = e.target.value; ecrire("candidatures", suivies);
+  if (champ === "relance") afficher(true);
+});
 document.getElementById("liste").addEventListener("change", e => {
   if (!e.target.classList.contains("statut")) return;
   const k = e.target.closest(".item").dataset.cle;
@@ -142,6 +166,34 @@ document.getElementById("liste").addEventListener("change", e => {
 let minuterie;
 document.getElementById("q").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(() => afficher(), 200); });
 ["pays", "tri", "seulement-nouveaux", "mes-candidatures"].forEach(id => document.getElementById(id).addEventListener("change", () => afficher()));
+/* ---- Export / import : le suivi ne dépend plus d'un seul navigateur ---- */
+function telecharger(nom, contenu, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenu], { type }));
+  a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById("export-json").addEventListener("click", () =>
+  telecharger(`candidatures-${aujourdhui()}.json`, JSON.stringify(suivies, null, 1), "application/json"));
+document.getElementById("export-csv").addEventListener("click", () => {
+  const lib = Object.fromEntries(STATUTS);
+  const cellule = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lignes = [["Statut", "Intitulé", "Entreprise", "Lieu", "Pays", "Source", "Publiée le", "Relancer le", "Note", "Lien"]]
+    .concat(Object.values(suivies).map(v => [lib[v.statut], v.intitule, v.entreprise, v.lieu, v.pays, v.source, v.date, v.relance, v.note, v.url]));
+  // « ; » et BOM UTF-8 : Excel en français l'ouvre directement, accents compris.
+  telecharger(`candidatures-${aujourdhui()}.csv`, "\ufeff" + lignes.map(l => l.map(cellule).join(";")).join("\r\n"), "text/csv");
+});
+document.getElementById("import-json").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const lu = JSON.parse(await f.text());
+    if (!lu || typeof lu !== "object" || Array.isArray(lu) || !Object.values(lu).every(v => v && typeof v.intitule === "string" && STATUTS.some(([k]) => k === v.statut)))
+      throw new Error("ce fichier n'est pas une sauvegarde de candidatures");
+    const n = Object.keys(lu).filter(k => !suivies[k]).length;
+    if (!confirm(`Ajouter ${n} candidature(s) de la sauvegarde ? Celles déjà suivies ici sont remplacées par la version du fichier.`)) return;
+    Object.assign(suivies, lu); ecrire("candidatures", suivies); afficher(true);
+  } catch (err) { alert("Restauration impossible : " + err.message); }
+  e.target.value = "";
+});
 document.getElementById("plus").addEventListener("click", () => { affichees += 50; afficher(true); });
 
 Commun.demarrer(rendre);
