@@ -1,10 +1,12 @@
 /* ============================================================
-   espace.js — le fond spatial animé, dessiné en code (aucune image).
-   - étoiles sur trois profondeurs : scintillement, parallaxe au défilement ;
-   - étoiles filantes de temps en temps ;
-   - une planète : texture de surface procédurale qui tourne, face nocturne, halo d'atmosphère.
-   Une seule toile fixe derrière la page. Pause quand l'onglet est caché (requestAnimationFrame),
-   image fixe si l'on demande moins de mouvement ; masquée en thème clair (voir commun.css).
+   espace.js — le ciel de fond, dessiné en code (aucune image).
+   - la Voie lactée : une bande de dizaines de milliers de micro-étoiles, un bulbe chaud,
+     des nuages de poussière sombres ; peinte une fois par taille d'écran, puis seulement recopiée ;
+   - des étoiles fines qui scintillent, les plus brillantes avec des aigrettes à six branches
+     (comme sur les images de James Webb) ;
+   - de rares étoiles filantes, au trait fin.
+   Une toile fixe derrière la page ; pause si l'onglet est caché ; image fixe si l'on demande
+   moins de mouvement ; masquée en thème clair (commun.css).
    ============================================================ */
 (() => {
   const toile = document.createElement("canvas");
@@ -12,117 +14,111 @@
   document.body.prepend(toile);
   const ctx = toile.getContext("2d");
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let L, H, etoiles = [], filantes = [], planete, defil = 0;
+  let L, H, ciel, etoiles = [], filantes = [], defil = 0;
 
-  // Bruit de valeur lissé : base de la texture de la planète (calculée une fois).
-  function bruit(largeur, hauteur, graine) {
-    let s = graine; const alea = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    const grille = (n) => Array.from({ length: n * n }, alea);
-    const octave = (taille, poids, g) => (x, y) => {
-      const fx = x * taille, fy = y * taille, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
-      const v = (i, j) => g[((j % taille + taille) % taille) * taille + ((i % taille + taille) % taille)];
-      const lisse = t => t * t * (3 - 2 * t), a = lisse(tx), b = lisse(ty);
-      return poids * ((v(x0, y0) * (1 - a) + v(x0 + 1, y0) * a) * (1 - b) + (v(x0, y0 + 1) * (1 - a) + v(x0 + 1, y0 + 1) * a) * b);
-    };
-    const octaves = [[4, .5], [8, .25], [16, .15], [32, .1]].map(([t, p]) => octave(t, p, grille(t)));
-    const out = new Float32Array(largeur * hauteur);
-    for (let y = 0; y < hauteur; y++) for (let x = 0; x < largeur; x++) {
-      let v = 0; for (const o of octaves) v += o(x / largeur, y / hauteur);
-      out[y * largeur + x] = v;
-    }
-    return out;
-  }
+  // Générateur pseudo-aléatoire à graine : le ciel est le même à chaque visite.
+  let graine = 42;
+  const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = alea(); while (!v) v = alea(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
-  // Texture équirectangulaire : océans profonds, continents, banquises, nuages. Deux fois la largeur pour boucler.
-  function texturePlanete() {
-    const W = 1024, Hh = 512, sol = bruit(W, Hh, 7), nuages = bruit(W, Hh, 91);
-    const c = document.createElement("canvas"); c.width = W * 2; c.height = Hh;
-    const img = c.getContext("2d").createImageData(W * 2, Hh);
-    for (let y = 0; y < Hh; y++) for (let x = 0; x < W * 2; x++) {
-      const i = y * W + (x % W), h = sol[i], lat = Math.abs(y / Hh - .5) * 2, n = nuages[i];
-      let r, g, b;
-      if (lat > .86 - h * .15) { r = 225; g = 235; b = 245; }                         // banquise
-      else {
-        const p = Math.min(1, h / .5), oc = [12 + 20 * p, 34 + 50 * p, 78 + 70 * p];                // océan
-        const q = Math.min(1, Math.max(0, (h - .53) / .3)), te = [70 + 70 * q, 95 + 30 * q, 55 + 20 * q]; // terres
-        const m = Math.min(1, Math.max(0, (h - .495) / .03));                                      // côte douce
-        r = oc[0] + (te[0] - oc[0]) * m; g = oc[1] + (te[1] - oc[1]) * m; b = oc[2] + (te[2] - oc[2]) * m;
-      }
-      const nu = Math.max(0, (n - .52) * 3.2);                                         // voile nuageux
-      r += (240 - r) * Math.min(.85, nu); g += (244 - g) * Math.min(.85, nu); b += (250 - b) * Math.min(.85, nu);
-      const k = (y * W * 2 + x) * 4; img.data[k] = r; img.data[k + 1] = g; img.data[k + 2] = b; img.data[k + 3] = 255;
+  // La Voie lactée, peinte une fois. Bande diagonale ; « along » le long de la bande, « across » en travers.
+  function peindreCiel() {
+    graine = 42;
+    const c = document.createElement("canvas"); c.width = L; c.height = Math.round(H * 1.3);
+    const g = c.getContext("2d"), Hc = c.height;
+    const angle = -0.42, cx = L * .5, cy = Hc * .45, long = Math.hypot(L, Hc) * .75;
+    const pos = (along, across) => [cx + Math.cos(angle) * along - Math.sin(angle) * across, cy + Math.sin(angle) * along + Math.cos(angle) * across];
+
+    // 1. Lueur diffuse : chaude au bulbe, froide aux bords.
+    for (let i = 0; i < 60; i++) {
+      const along = (alea() - .5) * long * 1.6, near = Math.exp(-((along - long * .12) ** 2) / (2 * (long * .22) ** 2));
+      const [x, y] = pos(along, gauss() * 40);
+      const r = 90 + alea() * 160;
+      const halo = g.createRadialGradient(x, y, 0, x, y, r);
+      halo.addColorStop(0, near > .5 ? `rgba(255,214,170,${.05 * near})` : "rgba(170,190,255,.025)");
+      halo.addColorStop(1, "transparent");
+      g.fillStyle = halo; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    c.getContext("2d").putImageData(img, 0, 0);
+    // 2. Poussière d'étoiles : très dense au centre de la bande, éparse ailleurs.
+    const n = Math.min(60000, Math.round(L * Hc / 22));
+    for (let i = 0; i < n; i++) {
+      const along = (alea() - .5) * long * 1.7, largeur = 55 + 35 * Math.exp(-((along - long * .12) ** 2) / (2 * (long * .25) ** 2));
+      const across = gauss() * largeur * (alea() < .25 ? 2.6 : 1);
+      const [x, y] = pos(along, across);
+      const b = alea(), a = (.18 + .5 * b * b) * Math.exp(-(across * across) / (2 * (largeur * 2.2) ** 2));
+      const chaud = alea() < .35 && Math.abs(across) < largeur;
+      g.fillStyle = chaud ? `rgba(255,226,196,${a})` : `rgba(220,230,255,${a})`;
+      g.fillRect(x, y, b > .97 ? 1.2 : .7, b > .97 ? 1.2 : .7);
+    }
+    // 3. Nuages de poussière sombres le long de l'axe (flou appliqué une seule fois).
+    g.save(); g.filter = "blur(9px)"; g.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 26; i++) {
+      const along = (alea() - .5) * long * 1.3, [x, y] = pos(along, gauss() * 14);
+      g.fillStyle = `rgba(0,0,0,${.25 + alea() * .35})`;
+      g.beginPath(); g.ellipse(x, y, 40 + alea() * 120, 6 + alea() * 14, angle + (alea() - .5) * .4, 0, 7); g.fill();
+    }
+    g.restore();
     return c;
   }
 
   function dimensionner() {
-    // Résolution 1 : le fond n'a pas besoin de la finesse Retina, et ça divise le travail par 4.
-    L = toile.width = innerWidth; H = toile.height = innerHeight;
-    const densite = Math.min(520, Math.round(L * H / 2600));
-    etoiles = Array.from({ length: densite }, () => {
-      const prof = Math.random() < .6 ? 0 : Math.random() < .7 ? 1 : 2;     // 0 loin … 2 proche
-      const t = Math.random();                                                // température : bleutée, blanche ou orangée
-      return { x: Math.random() * L, y: Math.random() * H * 1.6, prof, r: [.5, .9, 1.5][prof] * (.7 + Math.random() * .6),
-               teinte: t < .15 ? "255,210,170" : t < .35 ? "190,210,255" : "255,255,255", phase: Math.random() * 6.28, vit: .5 + Math.random() * 2 };
+    // Les étoiles fines restent nettes sur écran Retina ; la Voie lactée, déjà floue, reste en résolution 1.
+    L = innerWidth; H = innerHeight;
+    toile.width = L; toile.height = H;
+    ciel = peindreCiel();
+    graine = 7;
+    const n = Math.min(420, Math.round(L * H / 3500));
+    etoiles = Array.from({ length: n }, () => {
+      const b = alea() ** 3;                                   // beaucoup de faibles, très peu de brillantes
+      const t = alea();
+      return { x: alea() * L, y: alea() * H * 1.5, prof: b > .5 ? 2 : b > .1 ? 1 : 0, eclat: b, r: .35 + b * 1.1,
+               teinte: t < .18 ? "255,214,180" : t < .4 ? "200,218,255" : "255,255,255",
+               phase: alea() * 6.28, vit: .4 + alea() * 1.6, aigrette: b > .6 };
     });
-    const r = Math.max(140, Math.min(L, H) * .3);
-    planete = planete && planete.r === r ? planete : { r, tex: planete ? planete.tex : texturePlanete() };
   }
 
-  function dessinerPlanete(t) {
-    const { r, tex } = planete, cx = L - r * .3, cy = H - r * .2 - defil * .04;   // coin bas droit, à demi hors écran
-    if (cy - r * 1.3 > H) return;
-    // Halo d'atmosphère.
-    const halo = ctx.createRadialGradient(cx, cy, r * .92, cx, cy, r * 1.35);
-    halo.addColorStop(0, "rgba(110,170,255,.3)"); halo.addColorStop(.35, "rgba(90,120,255,.12)"); halo.addColorStop(1, "transparent");
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r * 1.35, 0, 7); ctx.fill();
-    // Surface : la texture défile derrière un masque circulaire (rotation de la planète).
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
-    const largeur = r * 4, decal = (t * 4) % (largeur / 2);
-    ctx.globalAlpha = .55; ctx.imageSmoothingQuality = "high"; ctx.drawImage(tex, cx - r - decal, cy - r, largeur, r * 2); ctx.globalAlpha = 1;
-    // Relief sphérique : bords assombris (limbe), puis face nocturne avec terminateur doux.
-    const limbe = ctx.createRadialGradient(cx - r * .3, cy - r * .3, r * .1, cx, cy, r);
-    limbe.addColorStop(0, "rgba(255,255,255,.08)"); limbe.addColorStop(.75, "rgba(0,0,20,.15)"); limbe.addColorStop(1, "rgba(0,0,20,.75)");
-    ctx.fillStyle = limbe; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    const nuit = ctx.createLinearGradient(cx - r * .9, cy - r * .9, cx + r * .6, cy + r * .6);
-    nuit.addColorStop(0, "rgba(4,6,18,0)"); nuit.addColorStop(.45, "rgba(4,6,18,.15)"); nuit.addColorStop(.75, "rgba(4,6,18,.85)"); nuit.addColorStop(1, "rgba(4,6,18,.97)");
-    ctx.fillStyle = nuit; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    ctx.restore();
-    // Liseré lumineux côté soleil.
-    ctx.strokeStyle = "rgba(150,200,255,.55)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, r - 1, Math.PI * .95, Math.PI * 1.75); ctx.stroke();
+  // Aigrettes à six branches, très fines, comme les étoiles des images de James Webb.
+  function aigrette(x, y, lg, a, teinte) {
+    ctx.lineWidth = .5;
+    for (let k = 0; k < 3; k++) {
+      const ang = k * Math.PI / 3 + Math.PI / 2, dx = Math.cos(ang) * lg, dy = Math.sin(ang) * lg;
+      const gr = ctx.createLinearGradient(x - dx, y - dy, x + dx, y + dy);
+      gr.addColorStop(0, "transparent"); gr.addColorStop(.5, `rgba(${teinte},${a})`); gr.addColorStop(1, "transparent");
+      ctx.strokeStyle = gr; ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+    }
   }
 
   function image(ms) {
     const t = ms / 1000;
     ctx.clearRect(0, 0, L, H);
+    ctx.drawImage(ciel, 0, -defil * .05 % (ciel.height - H || 1));
     for (const e of etoiles) {
-      const y = ((e.y - defil * [.02, .06, .12][e.prof]) % (H * 1.6) + H * 1.6) % (H * 1.6);
+      const y = ((e.y - defil * [.03, .07, .12][e.prof]) % (H * 1.5) + H * 1.5) % (H * 1.5);
       if (y > H) continue;
-      const a = calme ? .8 : .55 + .45 * Math.sin(t * e.vit + e.phase);
+      const a = calme ? .7 : (.45 + .55 * e.eclat) * (.7 + .3 * Math.sin(t * e.vit + e.phase));
       ctx.fillStyle = `rgba(${e.teinte},${a})`;
       ctx.beginPath(); ctx.arc(e.x, y, e.r, 0, 7); ctx.fill();
-      if (e.prof === 2 && a > .9) {           // les plus proches brillent en croix quand elles scintillent
-        ctx.strokeStyle = `rgba(${e.teinte},${(a - .9) * 3})`; ctx.lineWidth = .6;
-        ctx.beginPath(); ctx.moveTo(e.x - 5, y); ctx.lineTo(e.x + 5, y); ctx.moveTo(e.x, y - 5); ctx.lineTo(e.x, y + 5); ctx.stroke();
+      if (e.aigrette) {
+        const halo = ctx.createRadialGradient(e.x, y, 0, e.x, y, e.r * 6);
+        halo.addColorStop(0, `rgba(${e.teinte},${a * .35})`); halo.addColorStop(1, "transparent");
+        ctx.fillStyle = halo; ctx.fillRect(e.x - e.r * 6, y - e.r * 6, e.r * 12, e.r * 12);
+        aigrette(e.x, y, 8 + e.eclat * 16, a * .55, e.teinte);
       }
     }
-    if (!calme && Math.random() < .004 && filantes.length < 2)
-      filantes.push({ x: Math.random() * L * .8, y: Math.random() * H * .4, vx: 9 + Math.random() * 6, vy: 3 + Math.random() * 3, vie: 1 });
-    filantes = filantes.filter(f => (f.vie -= .02) > 0);
+    if (!calme && Math.random() < .0025 && filantes.length < 1)
+      filantes.push({ x: Math.random() * L * .7, y: Math.random() * H * .35, vx: 7 + Math.random() * 5, vy: 2.5 + Math.random() * 2, vie: 1 });
+    filantes = filantes.filter(f => (f.vie -= .016) > 0);
     for (const f of filantes) {
       f.x += f.vx; f.y += f.vy;
-      const g = ctx.createLinearGradient(f.x, f.y, f.x - f.vx * 10, f.y - f.vy * 10);
-      g.addColorStop(0, `rgba(255,255,255,${f.vie})`); g.addColorStop(1, "transparent");
-      ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * 10, f.y - f.vy * 10); ctx.stroke();
+      const g = ctx.createLinearGradient(f.x, f.y, f.x - f.vx * 14, f.y - f.vy * 14);
+      g.addColorStop(0, `rgba(255,255,255,${f.vie * .9})`); g.addColorStop(1, "transparent");
+      ctx.strokeStyle = g; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * 14, f.y - f.vy * 14); ctx.stroke();
     }
-    dessinerPlanete(calme ? 0 : t);
     if (!calme) requestAnimationFrame(image);
   }
 
   dimensionner();
-  let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(dimensionner, 150); });
+  let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(dimensionner, 200); });
   addEventListener("scroll", () => { defil = scrollY; if (calme) requestAnimationFrame(image); }, { passive: true });
   requestAnimationFrame(image);
 })();

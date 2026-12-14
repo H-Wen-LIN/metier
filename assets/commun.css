@@ -5,7 +5,7 @@
    Thème sombre par défaut, thème clair via le bouton ☀/☾ (data-theme sur <html>).
    Mêmes classes qu'avant : aucune page n'a à changer.
    ============================================================ */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap");
 
 :root {
   --fond:#04050d; --fond-2:#0f1226; --carte:rgba(255,255,255,.045); --carte-pleine:#14172e; --trait:rgba(255,255,255,.09);
@@ -202,9 +202,49 @@ a.lien span i { display:block; font-style:normal; color:var(--accent-2); font-we
 #espace { position:fixed; inset:0; z-index:-2; pointer-events:none; }
 :root[data-theme="clair"] #espace { display:none; }
 
-/* ---- Illustrations des cartes de l'accueil ---- */
-a.lien { position:relative; overflow:hidden; padding-right:96px; }
-a.lien svg.illu { position:absolute; right:14px; top:50%; width:72px; height:72px; transform:translateY(-50%); transition:transform .4s; }
-a.lien:hover svg.illu { transform:translateY(-50%) rotate(-8deg) scale(1.08); }
-@media (prefers-reduced-motion:no-preference) { svg.illu .orbite { animation:orbite 9s linear infinite; transform-origin:36px 36px; } }
-@keyframes orbite { to { transform:rotate(360deg); } }
+
+
+/* ============================================================
+   DA « ciel profond » : noir, argent, or pâle ; titres en Instrument Serif ;
+   traits d'un pixel ou moins, étoiles fines (✦) au lieu des pastilles.
+   Placé en dernier : remplace les réglages de la DA précédente.
+   ============================================================ */
+:root {
+  --fond:#020308; --fond-2:#0a0c16; --carte:rgba(10,12,24,.55); --carte-pleine:#0c0e1a; --trait:rgba(255,255,255,.08);
+  --encre:#f1eee6; --gris:#9b9fae; --accent:#e8d5a3; --accent-2:#b8cff5; --accent-3:#f0c6a8; --accent-doux:rgba(232,213,163,.10);
+  --vert:#9fe0b4; --ombre:0 30px 60px -30px rgba(0,0,0,.9);
+  --halo-1:rgba(70,60,140,.16); --halo-2:rgba(40,90,140,.12); --halo-3:rgba(140,80,60,.10);
+  --flou:saturate(120%) blur(10px);
+}
+:root[data-theme="clair"] { --accent:#8a6d2f; --accent-2:#3b5b8f; --accent-3:#9a5b3d; --accent-doux:rgba(138,109,47,.10); }
+body { font-weight:400; letter-spacing:.005em; }
+
+h1, h2, a.lien b, .chiffre b, .legende-concept em { font-family:"Instrument Serif", Georgia, serif; font-weight:400; }
+h1 { font-size:clamp(2.4rem, 6vw, 4.6rem); letter-spacing:-.015em; line-height:1.02; background:none; -webkit-background-clip:initial; background-clip:initial; color:var(--encre); }
+h1 small { font-family:"Inter", sans-serif; font-weight:300; font-size:.3em; letter-spacing:.02em; }
+h2 { font-size:clamp(1.6rem, 3vw, 2.3rem); letter-spacing:-.005em; }
+h2::before { content:"✦"; width:auto; height:auto; background:none; box-shadow:none; color:var(--accent); font-size:.55em; align-self:center; text-shadow:0 0 12px rgba(232,213,163,.6); }
+h2 small { font-weight:300; }
+
+.carte, .chiffre, .phrase, a.lien, .item, footer, details.carte { border:1px solid var(--trait); box-shadow:var(--ombre); }
+.chiffre::before, .chiffre:nth-child(3n+2)::before, .chiffre:nth-child(3n+3)::before { height:1px; background:linear-gradient(90deg, transparent, var(--accent), transparent); opacity:.7; }
+.chiffre b { font-size:2.6rem; letter-spacing:-.01em; line-height:1; }
+.chiffre:hover, a.lien:hover, .item:hover { border-color:rgba(232,213,163,.45); box-shadow:0 30px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(232,213,163,.15); }
+a.lien { padding-right:22px; }
+a.lien b { font-size:1.7rem; }
+a.lien b::after { content:" ↗"; font-family:"Inter", sans-serif; font-size:.6em; }
+a.lien span i { color:var(--accent); font-weight:500; }
+.phrase::before { background:linear-gradient(120deg, transparent, rgba(232,213,163,.6), transparent); }
+
+/* Pilules actives : fond or pâle, texte nuit (lisible) */
+.nav a.ici, .carte-outils button.actif { background:var(--accent); color:#0b0a08; box-shadow:0 0 24px -6px rgba(232,213,163,.6); }
+details.carte > summary::before { content:"✦"; background:transparent; border:1px solid rgba(232,213,163,.5); color:var(--accent); }
+.grappe { background:rgba(10,12,24,.85); color:var(--accent); border:1px solid rgba(232,213,163,.7); box-shadow:0 0 0 4px rgba(232,213,163,.08), 0 0 18px rgba(232,213,163,.25); }
+
+/* Animation du concept : légendes en italique, repères en traits fins */
+.concept canvas { height:380px; }
+.legende-concept em { display:block; font-style:italic; font-size:clamp(1.5rem, 3vw, 2.1rem); letter-spacing:0; }
+.legende-concept small { font-weight:300 !important; letter-spacing:.04em !important; }
+.concept .etapes i { height:1px; width:28px; }
+.concept .etapes i.on { background:var(--accent); }
+:root[data-theme="clair"] h2::before { text-shadow:none; }

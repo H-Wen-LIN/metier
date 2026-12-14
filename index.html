@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=23">
+<link rel="stylesheet" href="assets/commun.css?v=24">
 </head>
 <body>
 <main>
@@ -35,10 +35,10 @@
   <!-- ============ 2b. LE RESTE, PAGE PAR PAGE ============ -->
   <h2>Le reste, page par page <small>— vos filtres vous suivent</small></h2>
   <div class="liens">
-    <a class="lien" href="salaires.html"><svg class="illu" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gi-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><radialGradient id="gi-p" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#1e1b4b"/></radialGradient></defs><circle cx="36" cy="36" r="17" fill="url(#gi-p)"/><ellipse cx="36" cy="36" rx="31" ry="9" fill="none" stroke="url(#gi-a)" stroke-width="2.5" transform="rotate(-20 36 36)"/><g class="orbite"><circle cx="36" cy="6" r="6" fill="#fbbf24"/><text x="36" y="9" font-size="8" font-weight="800" text-anchor="middle" fill="#78350f">€</text></g></svg><b>Ce que ça paie</b><span><i id="cle-salaires">—</i> — fourchettes par niveau, par métier, par contrat, et Île-de-France ou ailleurs.</span></a>
-    <a class="lien" href="exigences.html"><svg class="illu" viewBox="0 0 72 72" aria-hidden="true"><g stroke="url(#gi-a2)" stroke-width="1.5" fill="none" opacity=".8"><path d="M10 52 L26 30 L44 40 L60 14 M26 30 L34 12 M44 40 L56 58"/></g><defs><linearGradient id="gi-a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><g fill="#fff"><circle cx="10" cy="52" r="3"/><circle cx="26" cy="30" r="4"/><circle cx="44" cy="40" r="3.5"/><circle cx="60" cy="14" r="4.5" fill="#67e8f9"/><circle cx="34" cy="12" r="2.5"/><circle cx="56" cy="58" r="3"/></g></svg><b>Ce qu'on vous demande</b><span><i id="cle-exigences">—</i> — expérience, formation, outils et compétences cités dans les annonces.</span></a>
-    <a class="lien" href="recruteurs.html"><svg class="illu" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gi-s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><g transform="rotate(-25 36 36)"><rect x="4" y="29" width="20" height="14" rx="2" fill="url(#gi-s)"/><rect x="48" y="29" width="20" height="14" rx="2" fill="url(#gi-s)"/><path d="M8 29v14M12 29v14M16 29v14M20 29v14M52 29v14M56 29v14M60 29v14M64 29v14" stroke="#0b1026" stroke-width=".8"/><rect x="24" y="34" width="24" height="4" fill="#94a3b8"/><rect x="28" y="24" width="16" height="24" rx="5" fill="#e2e8f0"/><circle cx="36" cy="33" r="4" fill="#a78bfa"/><path d="M36 24v-8" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="36" cy="15" r="2.5" fill="#f472b6"/></g></svg><b>Qui recrute</b><span><i id="cle-recruteurs">—</i> — entreprises, secteurs, niveau de poste par métier, et les dernières offres.</span></a>
-    <a class="lien" href="mouvement.html"><svg class="illu" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="gi-c" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#67e8f9"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs><path d="M58 14 C46 22 26 40 6 64 C30 46 48 32 62 20 Z" fill="url(#gi-c)"/><circle cx="59" cy="16" r="7" fill="#fff"/><circle cx="59" cy="16" r="11" fill="#67e8f9" opacity=".25"/></svg><b>Le marché bouge</b><span><i id="cle-mouvement">—</i> — les extractions successives, la fraîcheur des annonces, et les limites de ces chiffres.</span></a>
+    <a class="lien" href="salaires.html"><b>Ce que ça paie</b><span><i id="cle-salaires">—</i> — fourchettes par niveau, par métier, par contrat, et Île-de-France ou ailleurs.</span></a>
+    <a class="lien" href="exigences.html"><b>Ce qu'on vous demande</b><span><i id="cle-exigences">—</i> — expérience, formation, outils et compétences cités dans les annonces.</span></a>
+    <a class="lien" href="recruteurs.html"><b>Qui recrute</b><span><i id="cle-recruteurs">—</i> — entreprises, secteurs, niveau de poste par métier, et les dernières offres.</span></a>
+    <a class="lien" href="mouvement.html"><b>Le marché bouge</b><span><i id="cle-mouvement">—</i> — les extractions successives, la fraîcheur des annonces, et les limites de ces chiffres.</span></a>
   </div>
 
   <!-- ============ 3. OÙ SONT LES OFFRES ============ -->
@@ -52,7 +52,7 @@
       <button data-vue="paris">Île-de-France</button>
       <button data-fond="gris" class="actif">Fond gris</button>
       <button data-fond="osm">Fond OpenStreetMap</button>
-      <span class="legende"><span><i style="background:#8b5cf6"></i>cœur marketing</span><span><i style="background:#22d3ee"></i>digital</span><span><i style="background:#94a3b8"></i>frontière</span></span>
+      <span class="legende"><span><i style="background:#e8d5a3"></i>cœur marketing</span><span><i style="background:#8fb8ff"></i>digital</span><span><i style="background:#8a8f9c"></i>frontière</span></span>
     </div>
     <div id="map"></div>
     <p class="note" id="note-carte"></p></div>
@@ -67,8 +67,8 @@
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/espace.js?v=2"></script>
-<script src="assets/commun.js?v=23"></script>
+<script src="assets/espace.js?v=3"></script>
+<script src="assets/commun.js?v=24"></script>
 <script src="assets/concept.js?v=3"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */

@@ -60,10 +60,10 @@ const dateFr = (s, bref = false) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 // Âge d'une annonce en jours, par rapport à la date d'extraction.
 const age = o => { const jour = Date.parse(D.date), t = Date.parse(o.date); return (isFinite(jour) && isFinite(t)) ? (jour - t) / 86400000 : null; };
 
-const couleur = "#8b5cf6", pale = "rgba(139,92,246,.28)";
-const COULEURS = { Marketing: "#8b5cf6", Digital: "#22d3ee", Frontière: "#94a3b8" };
+const couleur = "#e8d5a3", pale = "rgba(232,213,163,.25)";
+const COULEURS = { Marketing: "#e8d5a3", Digital: "#8fb8ff", Frontière: "#8a8f9c" };
 // Palette des niveaux : du clair au foncé, assistant → directeur, « autre » en gris. Valable sur toute la page.
-const COUL_NIV = { assistant: "#67e8f9", charge: "#60a5fa", responsable: "#a78bfa", directeur: "#f472b6", autre: "#94a3b8" };
+const COUL_NIV = { assistant: "#cfe0fb", charge: "#8fb8ff", responsable: "#e8d5a3", directeur: "#f0a8a0", autre: "#8a8f9c" };
 // Teintes lumineuses, lisibles sur fond sombre comme clair : le texte des étiquettes est toujours foncé.
 const ENCRE_FONCEE = new Set(["assistant", "charge", "responsable", "directeur", "autre"]);
 const NIVEAUX_DEFAUT = [["assistant", "Assistant·e / junior"], ["charge", "Chargé·e"], ["responsable", "Responsable"], ["directeur", "Directeur·rice"], ["autre", "Autre"]];
