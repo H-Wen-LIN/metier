@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=16">
+<link rel="stylesheet" href="assets/commun.css?v=22">
 <style>
   .recherche { display:grid; grid-template-columns:2fr 1fr auto; gap:10px; align-items:end; }
   .recherche label { display:flex; flex-direction:column; gap:4px; font-size:.8rem; font-weight:600; color:var(--gris); }
@@ -17,7 +17,8 @@
   .etoile { font-size:1.3rem; line-height:1; background:none; border:0; cursor:pointer; color:#c8c3b6; padding:2px; }
   .etoile[aria-pressed=true] { color:#f59e0b; }
   .statut { font:inherit; font-size:.82rem; padding:4px 8px; border:1px solid var(--trait); border-radius:99px; background:var(--carte); }
-  .statut[data-s=postule] { background:#e0f2fe; } .statut[data-s=entretien] { background:#dcfce7; } .statut[data-s=refuse] { background:#fee2e2; }
+  .statut[data-s=postule], .statut[data-s=entretien], .statut[data-s=refuse] { color:#111 !important; }
+  .statut[data-s=postule] { background:#bae6fd !important; } .statut[data-s=entretien] { background:#bbf7d0 !important; } .statut[data-s=refuse] { background:#fecaca !important; }
   .nouveau { background:#ec4899; color:#fff; font-size:.7rem; font-weight:700; padding:1px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
   .suivi { grid-column:2 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:.85rem; color:var(--gris); }
   .suivi input { font:inherit; font-size:.85rem; padding:4px 8px; border:1px solid var(--trait); border-radius:8px; background:var(--carte); }
@@ -63,7 +64,7 @@
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/commun.js?v=16"></script>
+<script src="assets/commun.js?v=22"></script>
 <script>
 /* ============ Les offres : recherche, pays, suivi des candidatures ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
