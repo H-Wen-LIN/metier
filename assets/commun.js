@@ -112,10 +112,9 @@ const observateur = "IntersectionObserver" in window && !CALME
   ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("vu"); observateur.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" })
   : null;
 function reveler() {
-  if (!observateur) return;
-  document.querySelectorAll("main > h2, .grille > .carte, .chiffres, .liens, .phrase, main > .carte").forEach(el => {
-    if (!el.classList.contains("revele")) { el.classList.add("revele"); observateur.observe(el); }
-  });
+  // Plus rien n'est caché en attendant le défilement : les sections invisibles laissaient de grands vides noirs
+  // au chargement (et sur une capture pleine page). Seule une courte apparition en fondu, à l'arrivée des données.
+  document.body.classList.add("pret");
 }
 Chart.defaults.plugins.legend.display = false;
 
@@ -143,6 +142,12 @@ const libContratOffre = o => familleContrat(o) === "alt" ? "Alternance" : libCon
    « Ce qu'on vous demande », qui l'affiche aussi : une seule règle écrite une fois,
    pour que les deux pages ne puissent pas se contredire. */
 const debutantAccepte = o => o.exp_exige === "D" || o.exp_ans === 0;
+/* Stage : contrat « STG » (France Travail, Adzuna, WTTJ) ou le mot dans l'intitulé, dans les langues collectées. */
+const RE_STAGE = /\b(stage|stagiaire|intern|internship|est[aá]gi|pr[aá]cticas|becari|praktik|werkstudent|trainee)/i;
+const estStage = o => o.contrat === "STG" || RE_STAGE.test(o.intitule || "");
+/* Télétravail : indiqué par la source, ou écrit dans l'intitulé. */
+const RE_DISTANCE = /t[ée]l[ée]travail|remote|home.?office|teletrabajo|remoto|full.?remote|hybrid|hybride/i;
+const teletravail = o => !!o.teletravail || RE_DISTANCE.test(o.intitule || "");
 
 /* Tranche d'expérience demandée. */
 function trancheExp(o) {
@@ -365,12 +370,18 @@ function poserNavEtFiltres() {
 
   const p = document.getElementById("pied");
   if (p) p.innerHTML =
-    `<p style="margin:0 0 8px"><a href="mouvement.html#limites">Limites de ces chiffres</a></p>
-     Chaîne : API France Travail → <code>scripts/extraire.py</code> → <code>data/brut/</code> (chaque version d'annonce, une seule fois) + <code>data/actives/</code> (les offres du jour) ; Adzuna et Welcome to the Jungle → fichier consolidé <code>data/sources/</code> ; les deux → <code>scripts/resumer.py</code> → <code>data/resume.json</code> → ces pages (GitHub Pages).
-     Une Action GitHub relance la collecte France Travail chaque matin vers 5 h 30 ; le fichier des autres sources est celui de sa date.
-     Offres Adzuna : <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Jobs by Adzuna</a>. Identifiants dans les secrets du dépôt, jamais dans le code.
-     Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.
-     <p style="margin:8px 0 0">Images : télescope spatial James Webb — NASA, ESA, CSA, STScI (traitements : J. DePasquale, A. Pagan, A. M. Koekemoer), sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>, via <a href="https://esawebb.org/images/" target="_blank" rel="noopener">esawebb.org</a>.</p>`;
+    `<p style="margin:0 0 8px"><a href="mouvement.html#limites">Limites de ces chiffres</a> · <a href="offres.html">Les offres</a> · <a href="analyse.html">Le dossier</a></p>
+     <b>D'où viennent les offres.</b> Chaque matin vers 5 h 40 (heure de Paris), une Action GitHub interroge l'API France Travail, l'API Adzuna (la France, plus un pays étranger par jour, à tour de rôle)
+     et les plans de site (sitemaps) publics de sites d'emploi étrangers ; <code>scripts/resumer.py</code> fusionne le tout dans <code>data/resume.json</code>, que ces pages lisent.
+     Les offres Welcome to the Jungle viennent d'un fichier ponctuel, pas de la collecte quotidienne. Les offres de plus de 45 jours sont retirées.
+     Offres Adzuna : <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Jobs by Adzuna</a> ; identifiants dans les secrets du dépôt, jamais dans le code.
+     Pour postuler, chaque offre renvoie vers son site d'origine. Ciel étoilé et animations dessinés en code (aucune photo).
+     <p style="margin:8px 0 0">Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.</p>`;
+
+  // Téléphone : barre d'onglets en bas de l'écran, à portée de pouce (masquée sur ordinateur par le CSS).
+  if (!document.querySelector(".barre-bas")) document.body.insertAdjacentHTML("beforeend", `<nav class="barre-bas" aria-label="Raccourcis">`
+    + [["index.html", "✦", "Accueil"], ["offres.html", "⌕", "Offres"], ["offres.html#suivi", "★", "Suivi"], ["salaires.html", "€", "Salaires"], ["exigences.html", "✓", "Exigences"]]
+      .map(([u, i, l]) => `<a href="${u}"${(u === PAGE_ICI && !(u === "offres.html" && location.hash === "#suivi")) || (u === "offres.html#suivi" && PAGE_ICI === "offres.html" && location.hash === "#suivi") ? ' class="ici"' : ""}><i>${i}</i>${l}</a>`).join("") + `</nav>`);
 }
 
 /* ============================================================
