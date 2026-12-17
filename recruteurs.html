@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qui recrute — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=25">
+<link rel="stylesheet" href="assets/commun.css?v=26">
 </head>
 <body>
 <main>
@@ -17,39 +17,39 @@
 
   <div class="grille" style="margin-top:24px">
     <div class="carte"><h3>Entreprises qui publient le plus</h3><div class="zone"><canvas id="g-entreprises"></canvas></div></div>
-    <div class="carte"><h3>Secteurs d'activité <small>— quand l'annonce le précise</small></h3><div class="zone"><canvas id="g-secteurs"></canvas></div></div>
+    <div class="carte"><h3>Secteurs d'activité <small>— offres France Travail, la seule source qui le précise</small></h3><div class="zone"><canvas id="g-secteurs"></canvas></div></div>
     <div class="carte large"><h3>Qui recrute des débutants ? <small id="sous-juniors">— les employeurs qui publient le plus d'offres ouvertes à quelqu'un sans expérience</small></h3><div class="zone haute"><canvas id="g-juniors"></canvas></div>
       <p class="note">Une offre est comptée ici si elle est en alternance, ou si l'annonce indique « débutant accepté ». Ce sont les premiers noms à qui écrire quand on sort de formation — en gardant en tête que certains de ces publieurs sont des écoles ou des agences qui recrutent pour le compte d'autres entreprises.</p></div>
   </div>
 
   <h2>Les dernières offres <small id="nb-offres"></small></h2>
   <div class="liste" id="liste-offres"></div>
-  <p class="note" style="margin-top:10px">Les douze plus récentes de votre sélection. Le reste est dans <code>data/</code> sur le dépôt.</p>
+  <p class="note" style="margin-top:10px">Les six plus récentes de votre sélection ; toutes sont sur la page « Les offres ».</p>
 
   <footer id="pied"></footer>
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=25"></script>
+<script src="assets/commun.js?v=26"></script>
 <script>
 /* ============ Qui recrute ============ */
 function rendre(offres, D) {
   const lib = Commun.lib;
   const n = offres.length;
 
-  const ent = compter(offres, o => o.entreprise).slice(0, 10);
+  const tousEmp = employeurs(offres), ent = tousEmp.slice(0, 10);
   zoneSelonBarres("g-entreprises", ent.length, 34);
   barres("g-entreprises", ent.map(x => enLignes(x[0], 26)), ent.map(x => x[1]), true, " offres");
-  const sec = compter(offres, o => secteurCourt(o.secteur)).slice(0, 8);
+  const sec = compter(offres.filter(estFT), o => secteurCourt(o.secteur)).slice(0, 8);
   barres("g-secteurs", sec.map(x => enLignes(x[0], 26)), sec.map(x => x[1]), true, " offres");
   /* Qui recrute des débutants : les employeurs nommés, classés par nombre d'offres ouvertes
      à quelqu'un sans expérience (alternance, ou « débutant accepté »). Deux barres distinctes :
      postuler à une alternance et postuler à un CDI junior ne sont pas la même démarche. */
   const juniors = offres.filter(o => o.alternance || debutantAccepte(o));
-  const ouvertes = juniors.filter(o => o.entreprise);   // les autres ne nomment pas l'employeur
-  const topJuniors = compter(ouvertes, o => o.entreprise).slice(0, 12);
+  const ouvertes = juniors.filter(o => { const k = cleEmployeur(o.entreprise); return k && !FAUX_NOMS.has(k); });   // les autres ne nomment pas l'employeur
+  const topJuniors = employeurs(ouvertes).slice(0, 12);
   zoneSelonBarres("g-juniors", topJuniors.length, 40);
-  const lots = topJuniors.map(([nom]) => ouvertes.filter(o => o.entreprise === nom));
+  const lots = topJuniors.map(([, , k]) => ouvertes.filter(o => cleEmployeur(o.entreprise) === k));
   dessiner("g-juniors", "bar",
     { labels: topJuniors.map(x => enLignes(x[0], 30)),
       datasets: [
@@ -67,8 +67,8 @@ function rendre(offres, D) {
     `— ${juniors.length} offres de votre sélection sont ouvertes à quelqu'un sans expérience ; ${ouvertes.length} nomment leur employeur, voici ceux qui en publient le plus`;
 
   /* ---- Dernières offres ---- */
-  const recentes = [...offres].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 12);
-  document.getElementById("nb-offres").textContent = n ? `— les 12 plus récentes sur ${n}` : "";
+  const recentes = [...offres].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
+  document.getElementById("nb-offres").innerHTML = n ? `— les 6 plus récentes sur ${n.toLocaleString("fr-FR")} · <a href="offres.html">toutes les offres →</a>` : "";
   document.getElementById("liste-offres").innerHTML = recentes.length ? recentes.map(o => {
     const k = niv(o);
     return `<div class="item">
@@ -81,6 +81,14 @@ function rendre(offres, D) {
         <span>·</span><span>publiée le ${dateFr(o.date)}</span></div>
     </div>`;
   }).join("") : `<p class="note">Aucune offre dans cette sélection.</p>`;
+
+  const nommees = offres.filter(o => { const k = cleEmployeur(o.entreprise); return k && !FAUX_NOMS.has(k); }).length;
+  essentiel([
+    `<b>${tousEmp.length.toLocaleString("fr-FR")}</b> employeurs différents ; ${pct(n - nommees, n)} % des offres ne nomment pas l'employeur (surtout les sites étrangers lus par leur plan de site).`,
+    tousEmp.length ? `Ceux qui publient le plus : <b>${tousEmp.slice(0, 3).map(x => esc(x[0])).join(", ")}</b>.` : null,
+    topJuniors.length ? `Pour un premier poste ou une alternance : <b>${topJuniors.slice(0, 3).map(x => esc(x[0])).join(", ")}</b> — certains sont des écoles ou des cabinets qui recrutent pour d'autres.` : null,
+    `Les secteurs ne sont connus que pour les offres France Travail.`,
+  ]);
 }
 
 Commun.demarrer(rendre);

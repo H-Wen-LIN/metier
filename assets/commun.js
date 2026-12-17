@@ -75,6 +75,30 @@ const IDF = new Set(["75", "77", "78", "91", "92", "93", "94", "95"]);
 // Les sources d'offres, fusionnées dans data/resume.json par scripts/resumer.py.
 const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "TanitJobs (Tunisie)", "eJobs (Roumanie)", "Naukri (Inde)", "Catho (Brésil)", "Bumeran (Argentine)", "ZonaJobs (Argentine)", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse", "Expresso Emprego (Portugal)"];
 const srcOffre = o => o.source || "France Travail";
+// Pays d'une offre, déduit de sa source : « Adzuna Espagne » -> Espagne, « Catho (Brésil) » -> Brésil, sinon France.
+const paysOffre = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; };
+const DRAPEAUX = { "France": "🇫🇷", "Royaume-Uni": "🇬🇧", "États-Unis": "🇺🇸", "Canada": "🇨🇦", "Australie": "🇦🇺", "Inde": "🇮🇳", "Pologne": "🇵🇱", "Brésil": "🇧🇷", "Espagne": "🇪🇸", "Allemagne": "🇩🇪", "Belgique": "🇧🇪", "Suisse": "🇨🇭", "Tunisie": "🇹🇳", "Roumanie": "🇷🇴", "Argentine": "🇦🇷", "Portugal": "🇵🇹" };
+const estFT = o => srcOffre(o) === "France Travail";
+/* Nom d'employeur nettoyé : « iSCOD », « ISCOD », « Iscod Alternance » -> un seul nom ; « Ltd », « Stage »… ne sont pas des employeurs. */
+const FAUX_NOMS = new Set(["ltd", "stage", "confidential", "confidencial", "confidencial empresa", "empresa confidencial", "confidentiel", "confidentielle", "n/a", "na", "-", "entreprise", "company", "anonyme", "private", "undisclosed"]);
+const cleEmployeur = n => (n || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\b(alternance|recrutement|recruitment|sas|sa|sarl|inc|llc|gmbh)\.?$/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function employeurs(offres) {
+  // [nom affiché, nombre] — le nom affiché est l'orthographe la plus fréquente du groupe.
+  const g = new Map();
+  for (const o of offres) { const k = cleEmployeur(o.entreprise); if (!k || FAUX_NOMS.has(k)) continue;
+    if (!g.has(k)) g.set(k, { n: 0, noms: new Map() }); const x = g.get(k); x.n++; x.noms.set(o.entreprise.trim(), (x.noms.get(o.entreprise.trim()) || 0) + 1); }
+  return [...g.entries()].map(([k, x]) => [[...x.noms].sort((a, b) => b[1] - a[1])[0][0], x.n, k]).sort((a, b) => b[1] - a[1]);
+}
+/* « L'essentiel » : quelques phrases courtes en tête de page, calculées sur la sélection.
+   La première dit toujours sur quoi portent les chiffres. */
+function essentiel(points) {
+  let el = document.getElementById("essentiel");
+  if (!el) { const ap = document.querySelector("details.carte") || document.getElementById("sous"); if (!ap) return;
+    el = document.createElement("div"); el.id = "essentiel"; el.className = "carte essentiel"; (document.getElementById("aucune") || ap).after(el); }
+  const n = Commun.n, t = D.offres.length;
+  const base = `Calculé sur <b>${n.toLocaleString("fr-FR")}</b> offres sur ${t.toLocaleString("fr-FR")}` + (n < t ? ` (vos filtres).` : ".");
+  el.innerHTML = `<h3>L'essentiel</h3><ul>${[base, ...points.filter(Boolean)].map(p => `<li>${p}</li>`).join("")}</ul>`;
+}
 const EXPS = ["Débutant accepté", "Moins d'un an", "1 à 2 ans", "3 à 4 ans", "5 ans et plus", "Non précisé"];
 
 Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
@@ -314,6 +338,7 @@ const PAGES = [
   ["salaires.html", "Ce que ça paie"],
   ["exigences.html", "Ce qu'on vous demande"],
   ["recruteurs.html", "Qui recrute"],
+  ["pays.html", "Par pays"],
   ["mouvement.html", "Le marché bouge"],
   ["analyse.html", "Le dossier"],
 ];
@@ -369,18 +394,25 @@ function poserNavEtFiltres() {
     + `<div class="vide" id="aucune" hidden>Aucune offre ne correspond à ces filtres. Recochez un métier, un type de contrat ou un niveau de poste, ou décochez un critère de qualité.</div>`;
 
   const p = document.getElementById("pied");
-  if (p) p.innerHTML =
-    `<p style="margin:0 0 8px"><a href="mouvement.html#limites">Limites de ces chiffres</a> · <a href="offres.html">Les offres</a> · <a href="analyse.html">Le dossier</a></p>
-     <b>D'où viennent les offres.</b> Chaque matin vers 5 h 40 (heure de Paris), une Action GitHub interroge l'API France Travail, l'API Adzuna (la France, plus un pays étranger par jour, à tour de rôle)
-     et les plans de site (sitemaps) publics de sites d'emploi étrangers ; <code>scripts/resumer.py</code> fusionne le tout dans <code>data/resume.json</code>, que ces pages lisent.
-     Les offres Welcome to the Jungle viennent d'un fichier ponctuel, pas de la collecte quotidienne. Les offres de plus de 45 jours sont retirées.
-     Offres Adzuna : <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Jobs by Adzuna</a> ; identifiants dans les secrets du dépôt, jamais dans le code.
-     Pour postuler, chaque offre renvoie vers son site d'origine. Ciel étoilé et animations dessinés en code (aucune photo).
-     <p style="margin:8px 0 0">Dépôt de démonstration — M2 MOD, IAE Clermont Auvergne, séminaires métiers.</p>`;
+  if (p) p.innerHTML = `
+    <div class="pied-grille">
+      <div><h4>D'où viennent les offres</h4><ul>
+        <li>API France Travail et API <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Adzuna</a> (la France, plus un pays étranger par jour, à tour de rôle)</li>
+        <li>Plans de site publics de sites d'emploi étrangers</li>
+        <li>Welcome to the Jungle : un fichier ponctuel, pas quotidien</li></ul></div>
+      <div><h4>Quand</h4><ul>
+        <li>Collecte automatique chaque matin vers 5 h 40 (Paris)</li>
+        <li>Hors France Travail, offres de plus de 45 jours retirées ; France Travail : tant que l'offre est active</li>
+        <li>Pour postuler, chaque offre renvoie à son site d'origine</li></ul></div>
+      <div><h4>À lire</h4><ul>
+        <li><a href="mouvement.html#limites">Les limites de ces chiffres</a></li>
+        <li><a href="pays.html">Les fiches pays</a> · <a href="analyse.html">Le dossier</a></li>
+        <li>M2 MOD, IAE Clermont Auvergne — ciel et animations dessinés en code</li></ul></div>
+    </div>`;
 
   // Téléphone : barre d'onglets en bas de l'écran, à portée de pouce (masquée sur ordinateur par le CSS).
   if (!document.querySelector(".barre-bas")) document.body.insertAdjacentHTML("beforeend", `<nav class="barre-bas" aria-label="Raccourcis">`
-    + [["index.html", "✦", "Accueil"], ["offres.html", "⌕", "Offres"], ["offres.html#suivi", "★", "Suivi"], ["salaires.html", "€", "Salaires"], ["exigences.html", "✓", "Exigences"]]
+    + [["index.html", "✦", "Accueil"], ["offres.html", "⌕", "Offres"], ["offres.html#suivi", "★", "Suivi"], ["pays.html", "◍", "Pays"], ["exigences.html", "✓", "Exigences"]]
       .map(([u, i, l]) => `<a href="${u}"${(u === PAGE_ICI && !(u === "offres.html" && location.hash === "#suivi")) || (u === "offres.html#suivi" && PAGE_ICI === "offres.html" && location.hash === "#suivi") ? ' class="ici"' : ""}><i>${i}</i>${l}</a>`).join("") + `</nav>`);
 }
 
@@ -423,6 +455,7 @@ const Commun = {
     // Mémorisation des quatre filtres ensemble : ils suivent d'une page à l'autre.
     try { localStorage.setItem("metiers-filtres", JSON.stringify({ metiers: [...f.metiers], contrats: [...f.contrats], niveaux: [...f.niveaux], qualite: [...f.qualite], sources: [...f.sources] })); } catch (e) {}
 
+    Commun.n = n;
     Commun.rendre(offres, D);
     if (!Commun.anime) { Commun.anime = true; document.querySelectorAll(".chiffre b").forEach(compterJusqua); reveler(); }
   },

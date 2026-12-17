@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le marché bouge — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=25">
+<link rel="stylesheet" href="assets/commun.css?v=26">
 </head>
 <body>
 <main>
@@ -19,30 +19,26 @@
     <div class="carte"><h3>Offres actives à chaque extraction</h3><div class="zone"><canvas id="g-serie"></canvas></div>
       <p class="note" id="note-serie"></p></div>
     <div class="carte"><h3>Fraîcheur des annonces</h3><div class="zone"><canvas id="g-fraicheur"></canvas></div>
-      <p class="note">Une annonce en ligne depuis plus de trois mois est souvent déjà pourvue, ou republiée en continu par une agence : candidatez d'abord aux fraîches.</p></div>
+      <p class="note">Plus une annonce est ancienne, plus elle risque d'être pourvue ou republiée en boucle par une agence.</p></div>
   </div>
 
   <h2 id="limites">Ce que ces chiffres n'autorisent pas à conclure</h2>
-  <p class="note">Trois sources réunies, qui ne disent pas la même chose : France Travail (API, extraction du jour, la seule qui donne la formation, la qualification, le secteur et les compétences), Adzuna (un agrégateur, qui reprend des annonces d'autres sites : certaines sont aussi sur France Travail) et Welcome to the Jungle (l'intitulé, l'entreprise et la ville ne sont lus que dans l'adresse de l'annonce ; le métier est déduit des mots de l'intitulé, plus approximatif que le code ROME). APEC et LinkedIn restent hors champ.
-  Additionner les sources compte deux fois une même annonce publiée sur plusieurs sites : le critère « Doublons probables » écarte celles qui ont le même intitulé et la même entreprise qu'une offre d'une autre source, ce rapprochement en laisse passer (un intitulé écrit autrement suffit).
-  Adzuna ne dit pas si un salaire est annuel, mensuel ou horaire : la période est déduite du montant (12 000 et plus : annuel ; moins de 100 : horaire ; sinon mensuel), les tarifs journaliers des freelances sont écartés des médianes, et les montants sont supposés bruts.
-  Le contrat des offres Adzuna et Welcome to the Jungle est souvent absent, ou lu dans l'intitulé (« CDI », « stage », « alternance ») ; Adzuna « contract » a été rendu par CDD.
-  Les outils sont cherchés dans l'intitulé et la description pour France Travail, dans l'intitulé et un extrait de description pour Adzuna, dans le seul intitulé pour Welcome to the Jungle : la part d'offres qui citent un outil est donc plus basse sur ces deux sources.
-  La date d'une offre Welcome to the Jungle est la dernière modification de sa page, pas forcément sa publication.
-  Les salaires sont ceux des offres qui les affichent, moins d'un tiers : biais probable vers le bas et vers les PME ; le net mensuel est une estimation (brut × 0,78 / 12, avant impôt sur le revenu).
-  Le niveau de poste (assistant·e, chargé·e, responsable, directeur·rice) est déduit de l'intitulé de l'annonce : c'est une approximation, un « chef de projet » n'encadre pas toujours.
-  La formation et la qualification ne sont renseignées que par une minorité d'annonces : les pourcentages qui s'y rapportent portent sur ce petit sous-ensemble, pas sur tout le marché.
-  Les agences d'intérim et de recrutement sont surreprésentées parmi les employeurs et les secteurs : elles publient beaucoup, parfois la même offre plusieurs fois.
-  Un seul annonceur peut fausser une colonne entière : à la dernière extraction, près de 200 des 271 annonces classées « directeur·rice » venaient d'un même réseau de franchise, au texte identique — ce ne sont pas 271 postes de direction à pourvoir. Le filtre « Indépendant » permet de les mettre de côté.
-  Une mention « IA » dans une annonce n'est pas une compétence exigée : il faut lire dix annonces pour dire ce que le mot recouvre.
-  Les critères « Qualité des annonces » du panneau de filtres écartent les annonces incomplètes (sans salaire, doublons, employeur non nommé…) : les chiffres décrivent alors ces annonces complètes, pas le marché entier, et le filtre dit combien d'offres il a écartées.
-  La grille d'outils est la nôtre, elle est dans <code>scripts/resumer.py</code>. Un point placé au centre d'une commune ou d'un département n'est pas l'adresse de l'employeur.</p>
+  <div class="limites">
+    <div class="carte"><h3>Des sources qui ne disent pas la même chose</h3><ul><li><b>France Travail</b> (API) : la seule qui donne expérience, formation, qualification, secteur et compétences.</li><li><b>Adzuna</b> (API, France + 11 pays) : un agrégateur, qui reprend des annonces d'autres sites — certaines sont aussi sur France Travail.</li><li><b>Welcome to the Jungle</b> et les <b>sites étrangers lus par leur plan de site</b> : intitulé lu dans l'adresse de l'annonce, métier déduit des mots de l'intitulé.</li><li>APEC et LinkedIn restent hors champ.</li></ul></div>
+    <div class="carte"><h3>Des doublons</h3><ul><li>Une même annonce peut être sur plusieurs sites.</li><li>Le critère « Doublons probables » écarte même intitulé + même entreprise d'une autre source ; un intitulé écrit autrement passe au travers.</li></ul></div>
+    <div class="carte"><h3>Des salaires partiels</h3><ul><li>France uniquement : les offres étrangères n'ont pas de salaire chiffré comparable.</li><li>Moins d'un tiers des annonces françaises affichent un salaire : biais probable vers le bas et vers les PME.</li><li>Adzuna ne dit pas si un montant est annuel, mensuel ou horaire : la période est déduite du montant ; les tarifs journaliers de freelances sont écartés.</li><li>Net mensuel = brut × 0,78 / 12, avant impôt.</li></ul></div>
+    <div class="carte"><h3>Contrat et niveau : déduits</h3><ul><li>Contrat souvent absent hors France Travail : il est lu dans l'intitulé (« CDI », « stage », « alternance »…) ; « contract » d'Adzuna est rendu par CDD.</li><li>Le niveau (assistant·e, chargé·e, responsable, directeur·rice) est déduit de l'intitulé : un « chef de projet » n'encadre pas toujours.</li></ul></div>
+    <div class="carte"><h3>Diplôme et expérience : un petit sous-ensemble</h3><ul><li>Seules des offres France Travail les précisent, et le diplôme est très rarement renseigné : les pourcentages portent sur ce petit groupe, pas sur tout le marché.</li></ul></div>
+    <div class="carte"><h3>Des employeurs qui pèsent lourd</h3><ul><li>Agences d'intérim, cabinets et écoles publient beaucoup, parfois la même offre plusieurs fois.</li><li>Un seul annonceur peut fausser une colonne : lors d'une extraction précédente, près de 200 des 271 annonces « directeur·rice » venaient d'un même réseau de franchise au texte identique. Le filtre « Indépendant » permet de les écarter.</li></ul></div>
+    <div class="carte"><h3>Outils et IA</h3><ul><li>Les outils sont cherchés dans le texte disponible : description complète pour France Travail, extrait pour Adzuna, intitulé seul ailleurs — la part d'offres qui citent un outil est donc plus basse hors France Travail.</li><li>Une mention « IA » n'est pas une compétence exigée.</li><li>La grille d'outils est la nôtre (<code>scripts/resumer.py</code>).</li></ul></div>
+    <div class="carte"><h3>Dates, carte, filtres</h3><ul><li>La date d'une offre Welcome to the Jungle ou d'un plan de site est la dernière modification de sa page, pas forcément sa publication.</li><li>Un point au centre d'une commune ou d'un département n'est pas l'adresse de l'employeur.</li><li>Les critères « Qualité des annonces » décrivent les annonces complètes, pas le marché entier ; le filtre dit combien il en écarte.</li></ul></div>
+  </div>
 
   <footer id="pied"></footer>
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=25"></script>
+<script src="assets/commun.js?v=26"></script>
 <script>
 /* ============ Le marché bouge ============ */
 function rendre(offres, D) {
@@ -59,6 +55,14 @@ function rendre(offres, D) {
   const FRAIS = [["Moins de 7 jours", j => j < 7], ["7 à 30 jours", j => j >= 7 && j < 30], ["1 à 3 mois", j => j >= 30 && j < 90], ["Plus de 3 mois", j => j >= 90]];
   const ages = offres.map(age).filter(j => j != null && j >= 0);
   barres("g-fraicheur", FRAIS.map(x => x[0]), FRAIS.map(([, test]) => ages.filter(test).length), true, " offres");
+
+  const frais = ages.filter(j => j < 7).length;
+  const debut = serie[0], fin = serie[serie.length - 1];
+  essentiel([
+    ages.length ? `<b>${pct(frais, ages.length)} %</b> des offres datées ont moins de 7 jours (${frais.toLocaleString("fr-FR")}) : candidatez d'abord à celles-là.` : null,
+    serie.length >= 2 ? `France Travail, métiers cochés : <b>${debut.total.toLocaleString("fr-FR")}</b> offres actives le ${dateFr(debut.date)}, <b>${fin.total.toLocaleString("fr-FR")}</b> le ${dateFr(fin.date)}.` : null,
+    `Hors France Travail, les offres de plus de 45 jours sont retirées ; France Travail garde une offre tant qu'elle est active sur son site.`,
+  ]);
 }
 
 Commun.demarrer(rendre);

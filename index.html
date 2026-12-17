@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=25">
+<link rel="stylesheet" href="assets/commun.css?v=26">
 </head>
 <body>
 <main>
@@ -75,7 +75,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=25"></script>
+<script src="assets/commun.js?v=26"></script>
 <script src="assets/concept.js?v=5"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
@@ -93,15 +93,16 @@ function rendre(offres, D) {
   /* ---- En chiffres ---- */
   const avecSal = offres.filter(o => o.smin != null);
   const mins = avecSal.map(o => o.smin), maxs = avecSal.map(o => o.smax != null ? o.smax : o.smin);
-  const debutants = offres.filter(debutantAccepte).length;
+  const debutants = offres.filter(debutantAccepte).length, nft = offres.filter(estFT).length;
+  const nfr = offres.filter(o => paysOffre(o) === "France").length;
   const tuiles = [
     [n, "offres sélectionnées"],
     [offres.filter(o => o.dep === "63").length, "dans le Puy-de-Dôme"],
     [offres.filter(o => AURA.has(o.dep)).length, "en Auvergne-Rhône-Alpes"],
     [offres.filter(o => familleContrat(o) === "alt").length, "en alternance"],
-    [pct(debutants, n) + " %", `acceptent un débutant (${debutants})`],
-    [pct(avecSal.length, n) + " %", `affichent un salaire (${avecSal.length})`],
-    [avecSal.length ? euro(mediane(mins), 100) + " → " + euro(mediane(maxs), 100) : "—", "brut annuel affiché, médiane des minima → des maxima"],
+    [pct(debutants, nft) + " %", `des offres France Travail acceptent un débutant (${debutants})`],
+    [pct(avecSal.length, nfr) + " %", `des offres françaises affichent un salaire (${avecSal.length})`],
+    [avecSal.length ? euro(mediane(mins), 100) + " → " + euro(mediane(maxs), 100) : "—", "brut annuel affiché en France, médiane des minima → des maxima"],
     [avecSal.length ? euro(net(mediane(mins)), 10) + " → " + euro(net(mediane(maxs)), 10) : "—", "net mensuel estimé (× 0,78 / 12, avant impôt)"],
   ];
   document.getElementById("chiffres").innerHTML = tuiles.map(([v, l]) => `<div class="chiffre"><b>${v}</b><span>${l}</span></div>`).join("");
