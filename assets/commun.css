@@ -378,3 +378,24 @@ h1 { max-width:22ch; text-wrap:balance; }
 .p2 { gap:12px; } .p2 .mini-liste div:nth-child(3) { display:none; }
 @media (min-width:701px) { .p2 .mini-liste div:nth-child(3) { display:block; } }
 @media (max-width:600px) { .concept { height:520px; } .film { inset:50px 0 108px 0; } .p2 .reste b { font-size:2.6rem; } }
+
+/* ---- « L'essentiel » : quelques phrases en points, en tête de chaque page d'analyse ---- */
+.essentiel { margin:16px 0 8px; border-color:rgba(232,213,163,.3); background:linear-gradient(135deg, rgba(232,213,163,.07), rgba(10,12,24,.55) 60%); }
+.essentiel h3 { font:italic 400 1.5rem/1.1 "Instrument Serif", Georgia, serif; margin:0 0 10px; color:var(--accent); }
+.essentiel ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
+.essentiel li { position:relative; padding-left:22px; line-height:1.5; max-width:95ch; }
+.essentiel li::before { content:"✦"; position:absolute; left:0; top:.05em; color:var(--accent); font-size:.8em; }
+.essentiel li:first-child { color:var(--gris); font-size:.9rem; }
+.essentiel b { color:var(--encre); font-weight:600; }
+ul.puces { padding-left:18px; } ul.puces li { margin:3px 0; }
+
+/* ---- Limites : des fiches courtes au lieu d'un pavé ---- */
+.limites { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(330px,100%),1fr)); gap:14px; }
+.limites .carte h3 { font:400 1.35rem/1.15 "Instrument Serif", Georgia, serif; margin-bottom:10px; }
+.limites ul { margin:0; padding-left:18px; font-size:.9rem; color:var(--gris); line-height:1.55; }
+.limites li { margin:5px 0; } .limites li b { color:var(--encre); }
+
+/* ---- Pied de page en trois colonnes ---- */
+.pied-grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr)); gap:18px 28px; }
+.pied-grille h4 { margin:0 0 6px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.pied-grille ul { margin:0; padding-left:16px; } .pied-grille li { margin:3px 0; }

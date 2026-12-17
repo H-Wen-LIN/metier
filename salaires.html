@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ce que ça paie — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=25">
+<link rel="stylesheet" href="assets/commun.css?v=26">
 </head>
 <body>
 <main>
@@ -22,25 +22,31 @@
     <div class="carte"><h3>Selon le type de contrat</h3><div class="zone"><canvas id="g-paie-contrat"></canvas></div></div>
     <div class="carte"><h3>Selon le territoire — le Puy-de-Dôme, l'Île-de-France, le reste</h3><div class="zone"><canvas id="g-paie-idf"></canvas></div></div>
   </div>
-  <p class="note" style="margin-top:12px">Ce sont les salaires <b>affichés</b> : moins d'un tiers des annonces en donnent un, plutôt des PME et des postes juniors. Le vrai marché paie sans doute un peu mieux, surtout en haut de l'échelle. Le net mensuel est une estimation (brut × 0,78 / 12, avant impôt sur le revenu).</p>
+  <ul class="note puces" style="margin-top:12px">
+    <li>Ce sont les salaires <b>affichés</b> : moins d'un tiers des annonces en donnent un, plutôt des PME et des postes juniors.</li>
+    <li>Le vrai marché paie sans doute un peu mieux, surtout en haut de l'échelle.</li>
+    <li>Net mensuel = estimation : brut × 0,78 / 12, avant impôt sur le revenu.</li></ul>
 
   <footer id="pied"></footer>
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=25"></script>
+<script src="assets/commun.js?v=26"></script>
 <script>
 /* ============ Ce que ça paie ============ */
 function rendre(offres, D) {
   const lib = Commun.lib, f = Commun.f;
   const n = offres.length;
   const avecSal = offres.filter(o => o.smin != null);
+  // Seules les offres françaises (France Travail, Adzuna France) donnent un salaire chiffré comparable :
+  // les pourcentages se calculent donc sur les offres françaises de la sélection, pas sur le monde entier.
+  const fr = offres.filter(o => paysOffre(o) === "France");
 
   const milieux = avecSal.map(o => o.smax != null ? (o.smin + o.smax) / 2 : o.smin);
   const q1 = quantile(milieux, .25), q3 = quantile(milieux, .75);
   document.getElementById("phrase-salaire").innerHTML = avecSal.length < 5
     ? (avecSal.length ? `Seulement ${avecSal.length} offre(s) de cette sélection affichent un salaire : trop peu pour en tirer quoi que ce soit.` : "Aucune offre de cette sélection n'affiche de salaire.")
-    : `Sur les <b>${avecSal.length}</b> offres qui affichent un salaire (${pct(avecSal.length, n)} % de la sélection), la moitié propose entre <b>${euro(q1, 100)}</b> et <b>${euro(q3, 100)}</b> brut par an, soit environ <b>${euro(net(q1), 10)}</b> à <b>${euro(net(q3), 10)}</b> net par mois.`;
+    : `Sur les <b>${avecSal.length}</b> offres qui affichent un salaire (${pct(avecSal.length, fr.length)} % des ${fr.length.toLocaleString("fr-FR")} offres françaises de la sélection), la moitié propose entre <b>${euro(q1, 100)}</b> et <b>${euro(q3, 100)}</b> brut par an, soit environ <b>${euro(net(q1), 10)}</b> à <b>${euro(net(q3), 10)}</b> net par mois.`;
 
   // a) par niveau de poste
   flottantes("g-paie-niveau", NIVEAUX.map(([k, l]) => {
@@ -69,6 +75,17 @@ function rendre(offres, D) {
     { label: "Île-de-France", lot: avecSal.filter(o => IDF.has(o.dep)) },
     { label: "Reste de la France", lot: avecSal.filter(o => o.dep && o.dep !== "63" && !IDF.has(o.dep)) },
   ].map(x => ({ label: x.label, n: x.lot.length, paire: fourchette(x.lot) })).filter(x => x.paire && x.n >= 3));
+
+  // L'essentiel, en trois phrases tirées des mêmes calculs que les graphiques.
+  const fNiv = k => fourchette(avecSal.filter(o => niv(o) === k)), nNiv = k => avecSal.filter(o => niv(o) === k).length;
+  const ja = fNiv("assistant"), re = fNiv("responsable");
+  const haut = parMetierSal.length ? parMetierSal[parMetierSal.length - 1] : null;
+  essentiel([
+    `<b>France uniquement</b> : les offres étrangères collectées n'ont pas de salaire chiffré comparable ; ${avecSal.length.toLocaleString("fr-FR")} offres françaises en affichent un.`,
+    ja && nNiv("assistant") >= 5 ? `Assistant·e / junior : <b>${euro(ja[0], 100)} → ${euro(ja[1], 100)}</b> brut par an (médianes, ${nNiv("assistant")} offres).` : null,
+    re && nNiv("responsable") >= 5 ? `Responsable : <b>${euro(re[0], 100)} → ${euro(re[1], 100)}</b> brut par an (${nNiv("responsable")} offres).` : null,
+    haut ? `Métier le mieux payé de votre sélection : <b>${esc([].concat(haut.label).join(" "))}</b> (à partir de ${euro(haut.paire[0], 100)} brut, ${haut.n} offres).` : null,
+  ]);
 }
 
 Commun.demarrer(rendre);
