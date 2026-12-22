@@ -44,11 +44,35 @@ SITES = {
     "CV.lv (Lettonie)": ("www.cv.lv", r"cv\.lv/lv/vacancy/\d+/[^/]+/([^/?]+)$", ["https://www.cv.lv/jobs-sitemap.xml"]),
     "CV Keskus (Estonie)": ("www.cvkeskus.ee", r"cvkeskus\.ee/([a-z0-9-]+)-\d{6,}$",
                             ["https://www.cvkeskus.ee/sitemaps/sitemap_ee_jobads_current.xml"]),
+    "CVonline (Lituanie)": ("www.cvonline.lt", r"cvonline\.lt/lt/vacancy/\d+/[^/]+/([^/?]+)$", ["https://www.cvonline.lt/jobs-sitemap.xml"]),
+    "Multitrabajos (Équateur)": ("www.multitrabajos.com", r"multitrabajos\.com/empleos/(.+)-\d+\.html$"),
+    "Konzerta (Panama)": ("www.konzerta.com", r"konzerta\.com/empleos/(.+)-\d+\.html$"),
+    "Bumeran (Venezuela)": ("www.bumeran.com.ve", r"bumeran\.com\.ve/empleos/(.+)-\d+\.html$"),
+    "Bumeran (Mexique)": ("www.bumeran.com.mx", r"bumeran\.com\.mx/empleos/(.+)-\d+\.html$"),
+    "Infostud (Serbie)": ("poslovi.infostud.com", r"infostud\.com/posao/([^/]+)/[^/]+/\d+$", ["https://poslovi.infostud.com/sitemap-jobs.xml"]),
+    "Profession.hu (Hongrie)": ("www.profession.hu", r"profession\.hu/allas/(.+)-\d+$",
+                                ["https://www.profession.hu/sitemap-listings-marketing-hu.xml"], "M1705"),
+    "Jobberman (Nigeria)": ("www.jobberman.com", r"jobberman\.com/listings/(.+)-[a-z0-9]{6}$",
+                            ["https://www.jobberman.com/sitemap-listings-marketing-communications-en.xml"], "M1705"),
+    "Jobberman (Ghana)": ("www.jobberman.com.gh", r"jobberman\.com\.gh/listings/(.+)-[a-z0-9]{6}$",
+                          ["https://www.jobberman.com.gh/sitemap-listings-marketing-communications-en.xml"], "M1705"),
+    "BrighterMonday (Kenya)": ("www.brightermonday.co.ke", r"brightermonday\.co\.ke/listings/(.+)-[a-z0-9]{6}$",
+                               ["https://www.brightermonday.co.ke/sitemap-listings-marketing-communications-en.xml"], "M1705"),
+    "BrighterMonday (Ouganda)": ("www.brightermonday.co.ug", r"brightermonday\.co\.ug/listings/(.+)-[a-z0-9]{6}$",
+                                 ["https://www.brightermonday.co.ug/sitemap-listings-marketing-communications-en.xml"], "M1705"),
+    "Wuzzuf (Égypte)": ("wuzzuf.net", r"wuzzuf\.net/jobs/p/[a-z0-9]+-(.+)-egypt$",
+                        [f"https://wuzzuf.net/sitemap-job-{i}.xml" for i in range(1, 6)]),
+    "Wuzzuf (Arabie saoudite)": ("wuzzuf.net", r"wuzzuf\.net/saudi/jobs/p/[a-z0-9]+-(.+)-saudi-arabia$",
+                                 [f"https://wuzzuf.net/sitemap-saudi-job-{i}.xml" for i in range(1, 4)]),
+    "Rozee (Pakistan)": ("www.rozee.pk", r"rozee\.pk/(.+)-jobs-\d+$", ["https://www.rozee.pk/sitemap/jobs.xml"]),
+    "VietnamWorks (Vietnam)": ("www.vietnamworks.com", r"vietnamworks\.com/(.+)-\d{15,}-\d+-jv$", ["https://www.vietnamworks.com/sitemap/jobs.xml"]),
+    "Jobbird (Pays-Bas)": ("www.jobbird.com", r"jobbird\.com/nl/vacature/\d+-(.+)$",
+                           [f"https://www.jobbird.com/nl/sitemaps/jobs.xml?page={i}" for i in range(1, 30)]),
 }
 # Faux amis : le mot « marketing » est dans le nom de l'entreprise, pas dans le poste.
 EXCLURE = re.compile(r"call-center|telemarketing|marketing-services|geobpo|logistiek|magazijn|chauffeur|chofer|vendedor|promotor-a?-de-ventas|"
                      r"guardia|ejecutivo-a?-de-ventas|asesor-a?-de-ventas|agente-de-venta|operario|preventie|developer|ingenier|"
-                     r"tehnoloog|teenindaja|keukenmedewerker|leerkracht|distributeur|software-engineer|full-stack|conductor|repartidor|cajero|almacen|mozo|limpieza|seguridad", re.I)
+                     r"lärare|larare|saljare|säljare|doktorand|engineer|tehnoloog|teenindaja|keukenmedewerker|leerkracht|distributeur|software-engineer|full-stack|conductor|repartidor|cajero|almacen|mozo|limpieza|seguridad", re.I)
 SOUS_SITEMAP = re.compile(r"job|offre|emploi|vacanc|oferta|vaga|empleo|locuri|listing|aviso", re.I)
 
 # Intitulé (minuscules, tirets) -> code ROME du site ; le premier motif qui correspond gagne.
@@ -66,9 +90,9 @@ ROME = [
     (r"\bbrand(ing)?\b|brand-manager|de-marca\b|chef-de-produit|product-marketing", "M1703"),
     (r"marketing-digital|digital-marketing|marketing-digitale|online-market|canales-digitales|medios-digitales|"
      r"performance-marketing|\bgrowth\b", "M1718"),
-    (r"\bcomunicaci|\bcomunicaç|\bcommunication|\bcommunicatie|\bkommunikation|\bkomunik|\bpresse\b|"
+    (r"\bkommunikat|\bcomunicaci|\bcomunicaç|\bcommunication|\bcommunicatie|\bkommunikation|\bkomunik|\bpresse\b|"
      r"relations-publiques|public-relations|relaciones-publicas", "E1112"),
-    (r"(?<!tele)marketing|mercadeo|marketeur|marketeer|turundus", "M1705"),
+    (r"(?<!tele)marketing|mercadeo|marketeur|marketeer|turundus|marknadsf|marknads", "M1705"),
 ]
 ROME = [(re.compile(m), c) for m, c in ROME]
 
@@ -99,7 +123,7 @@ def rome(titre):
     return next((c for rx, c in ROME if rx.search(titre)), None)
 
 
-def collecter(nom, domaine, motif, depart=None):
+def collecter(nom, domaine, motif, depart=None, defaut=None):
     motif = re.compile(motif)
     robots = lire(f"https://{domaine}/robots.txt").decode("utf-8", "replace")
     file = list(depart) if depart else re.findall(r"(?im)^sitemap:\s*(\S+)", robots)
@@ -127,7 +151,7 @@ def collecter(nom, domaine, motif, depart=None):
             if not m or (mod and mod < limite):
                 continue
             slug = unquote(m.group(1)).lower()
-            code = None if EXCLURE.search(slug) else rome(slug)
+            code = None if EXCLURE.search(slug) else (rome(slug) or defaut)
             if code:
                 offres[loc] = (slug, code, mod)
     print(f"{nom} : {lus} sitemaps lus, {len(offres)} offres marketing")
@@ -139,11 +163,73 @@ def collecter(nom, domaine, motif, depart=None):
             for loc, (slug, code, mod) in garder]
 
 
+def slugifier(t):
+    return re.sub(r"[^a-z0-9åäöéü]+", "-", (t or "").lower()).strip("-")
+
+
+def jobtech():
+    """Suède : API publique d'Arbetsförmedlingen (JobTech, sans clé), recherche par mots-clés."""
+    nom, vus, out = "Platsbanken (Suède)", set(), []
+    for q, defaut in [("marknadsföring", "M1705"), ("marknadsförare", "M1705"), ("kommunikatör", "E1112"),
+                      ("digital marketing", "M1718"), ("sociala medier", "E1124"), ("SEO", "E1405"),
+                      ("varumärke", "M1703"), ("e-handel", "E1113"), ("content", "E1406"), ("event", "E1107")]:
+        for debut in range(0, 500, 100):
+            r = requests.get("https://jobsearch.api.jobtechdev.se/search", headers=UA, timeout=30,
+                             params={"q": q, "limit": 100, "offset": debut})
+            r.raise_for_status()
+            hits = r.json().get("hits", [])
+            for h in hits:
+                if h["id"] in vus:
+                    continue
+                vus.add(h["id"])
+                slug = slugifier(h.get("headline"))
+                code = None if EXCLURE.search(slug) else rome(slug)
+                if not code:
+                    continue
+                out.append({"source": nom, "id": str(h["id"]), "rome": code, "titre": h.get("headline") or "",
+                            "entreprise": (h.get("employer") or {}).get("name") or "",
+                            "ville": (h.get("workplace_address") or {}).get("municipality") or "Suède",
+                            "departement": "", "contrat": "", "date": (h.get("publication_date") or "")[:10],
+                            "salaire": "", "url": h.get("webpage_url") or ""})
+            time.sleep(1)
+            if len(hits) < 100:
+                break
+    print(f"{nom} : {len(out)} offres")
+    return out
+
+
+def arbeitnow():
+    """Allemagne (surtout) : API publique d'Arbeitnow, sans clé ; on garde les intitulés marketing."""
+    nom, out = "Arbeitnow (Allemagne)", []
+    for page in range(1, 40):
+        r = requests.get("https://www.arbeitnow.com/api/job-board-api", headers=UA, timeout=30, params={"page": page})
+        r.raise_for_status()
+        data = r.json().get("data", [])
+        if not data:
+            break
+        for j in data:
+            slug = slugifier(j.get("title"))
+            code = None if EXCLURE.search(slug) else rome(slug)
+            if code:
+                out.append({"source": nom, "id": j["slug"][-40:], "rome": code, "titre": j.get("title") or "",
+                            "entreprise": j.get("company_name") or "", "ville": j.get("location") or "Allemagne",
+                            "departement": "", "contrat": "", "date": date.fromtimestamp(j.get("created_at", 0)).isoformat(),
+                            "salaire": "", "url": j.get("url") or ""})
+        time.sleep(1)
+    print(f"{nom} : {len(out)} offres marketing")
+    return out
+
+
 def main():
     lignes = []
-    for nom, (domaine, motif, *depart) in SITES.items():
+    for f in (jobtech, arbeitnow):
         try:
-            lignes += collecter(nom, domaine, motif, depart[0] if depart else None)
+            lignes += f()
+        except Exception as e:
+            print(f"{f.__name__} : échec ({e})")
+    for nom, (domaine, motif, *reste) in SITES.items():
+        try:
+            lignes += collecter(nom, domaine, motif, *reste)
         except Exception as e:          # un site en panne n'empêche pas les autres
             print(f"{nom} : échec ({e})")
     if not lignes:
