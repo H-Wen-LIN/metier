@@ -40,7 +40,7 @@ const Globe3D = (() => {
       boite.classList.add("sans-globe");
     } else {
       let monde;
-      try { monde = await (await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")).json(); }
+      try { monde = await (await fetch("assets/countries-110m.json")).json(); }
       catch (e) { boite.classList.add("sans-globe"); }
       if (monde) {
         const terres = topojson.feature(monde, monde.objects.countries).features.filter(f => f.properties.name !== "Antarctica");
