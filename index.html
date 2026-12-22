@@ -81,7 +81,7 @@
 <script src="assets/commun.js?v=27"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js"></script>
-<script src="assets/globe.js?v=2"></script>
+<script src="assets/globe.js?v=3"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -162,7 +162,7 @@ function une(D) {
   const sites = new Set(D.offres.map(o => srcOffre(o).replace(/^Adzuna .*/, "Adzuna"))).size;
   const dernier = D.offres.reduce((m, o) => (o.vu_le || o.date || "") > m ? (o.vu_le || o.date) : m, "");
   const traduites = D.offres.filter(o => o.titre_fr).length;
-  document.getElementById("surtitre").textContent = `Veille emploi marketing · données du ${dateFr([D.date || "", dernier].sort().pop())}`;
+  document.getElementById("surtitre").textContent = `Veille emploi marketing · données du ${dateFr(D.date || dernier)}`;
   document.getElementById("sous").innerHTML = `<b>${fr(D.offres.length)}</b> offres de <b>${sites}</b> sites d'emploi, dans <b>${comptes.length}</b> pays. Cherchez, filtrez, suivez vos candidatures — puis postulez sur le site d'origine.`;
   Globe3D.lancer(document.getElementById("globe"), document.getElementById("globe-liste"), comptes);
   const etapes = [

@@ -50,6 +50,12 @@ CORRECTIONS = [
     (r"\bstagiaire\b|\binterne\b", "stagiaire"),
     (r"\bChef de file de\b", "Responsable"),
     (r"\s*\?\?\s*", " | "),
+    (r"\b[àa] la marketing\b|\bde la marketing\b", "marketing"),
+    (r"\bAnalyseur\b", "Analyste"),
+    (r"\bmarketing numérique\b", "marketing digital"),
+    (r"\bmarketing commercial\b", "trade marketing"),
+    (r"\(m/f/d\)|\(m/w/d\)|\bm v x\b", ""),
+    (r"\bArrière de la maison\b", "Back-office"),
 ]
 GARDER = re.compile(r"\b(marketing|crm|seo|sea|brand|community|e-?commerce|growth|ux|ui)\b", re.I)
 
@@ -121,6 +127,8 @@ def nettoyer(original, fr):
     if not fr:
         return None
     for motif, rempl in CORRECTIONS:
+        if rempl == "trade marketing" and not re.search(r"trade", original, re.I):
+            continue
         if rempl != "marketing" or re.search(r"marke?t", original, re.I):
             fr = re.sub(motif, rempl, fr, flags=re.I)
     fr = re.sub(r"\s+", " ", fr).strip(" -|")
@@ -137,6 +145,8 @@ def main():
         lg, t = langue(o), (o.get("intitule") or "").strip()
         if lg and t and t not in cache:
             a_faire.setdefault(lg, set()).add(t)
+    # Corrections relues sur tout le cache : une règle ajoutée s'applique aussi aux titres déjà traduits.
+    cache = {k: (nettoyer(k, v) or "") if v else v for k, v in cache.items()}
     tr = Traducteur()
     for lg, titres in a_faire.items():
         titres = sorted(titres)

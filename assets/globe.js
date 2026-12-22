@@ -29,7 +29,7 @@ const Globe3D = (() => {
     boite.appendChild(fiche);
     const montrer = p => {
       const k = (comptes.find(c => c[0] === p) || [, 0])[1];
-      fiche.innerHTML = `<span class="globe-pays">${DRAPEAUX[p] || "🌐"} ${p}</span><b>${fr(k)}</b> offres en ce moment
+      fiche.innerHTML = `<span class="globe-pays">${DRAPEAUX[p] || "🌐"} ${p}</span><b>${fr(k)}</b> offres, tous métiers
         <a href="offres.html?pays=${encodeURIComponent(p)}">Voir les offres</a> <a href="pays.html#${encodeURIComponent(p)}" class="discret">La fiche du pays</a>`;
       fiche.classList.add("vue");
       liste.querySelectorAll("button").forEach(b => b.classList.toggle("actif", b.dataset.pays === p));
