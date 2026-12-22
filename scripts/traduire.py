@@ -33,7 +33,7 @@ LANGUE = {
     "Brésil": "pt", "Portugal": "pt", "Pologne": "pl", "Allemagne": "de", "Autriche": "de",
     "Roumanie": "ro", "Pays-Bas": "nl", "Italie": "it", "Lettonie": "lv", "Estonie": "et",
     "Belgique": "nl", "Suisse": "de",
-    "Lituanie": "lt", "Équateur": "es", "Panama": "es", "Venezuela": "es", "Serbie": "sr", "Hongrie": "hu", "Nigeria": "en", "Ghana": "en", "Kenya": "en", "Ouganda": "en", "Égypte": "en", "Arabie saoudite": "en", "Pakistan": "en", "Vietnam": "vi", "Suède": "sv",
+    "Lituanie": "lt", "Équateur": "es", "Panama": "es", "Venezuela": "es", "Serbie": "sr", "Hongrie": "hu", "Nigeria": "en", "Ghana": "en", "Kenya": "en", "Ouganda": "en", "Égypte": "en", "Arabie saoudite": "en", "Pakistan": "en", "Vietnam": "vi", "Suède": "sv", "Colombie": "es", "Croatie": "hr", "Bulgarie": "bg", "Malaisie": "en", "Népal": "en", "Islande": "is", "Macédoine du Nord": "mk",
 }
 # Belgique et Suisse publient aussi en français : on ne traduit que ce qui n'a pas l'air français.
 FRANCAIS = re.compile(r"[éèêàçù]|\b(charg[ée]|responsable|assistant[e]?|chef|stagiaire|stage|alternan|"
