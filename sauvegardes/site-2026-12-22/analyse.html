@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le dossier — responsable marketing (M1705)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=26">
+<style>
+  #analyse table, #fiche table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
+  #analyse th, #analyse td, #fiche th, #fiche td { border: 1px solid var(--trait); padding: 4px 10px; text-align: left; }
+  #analyse img, #fiche img { max-width: 100%; height: auto; }
+  a.lien-fiche { text-decoration: underline dotted; text-underline-offset: 3px; cursor: zoom-in; }
+  #fiche { position: absolute; z-index: 1000; width: min(640px, calc(100vw - 24px)); max-height: 70vh;
+           overflow: auto; margin: 0; padding: 14px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  #fiche h2, #fiche h3 { margin-top: 0; font-size: 1.05em; }
+  /* Chaque hypothèse de la partie 4 dans sa carte (div.hyp, posée par le script). */
+  #analyse .hyp { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px;
+                  box-shadow: var(--ombre); padding: 6px 24px 18px; margin: 28px 0; }
+  #analyse .hyp h3 { margin-top: 14px; }
+  #analyse h3[id^="hyp-"] { scroll-margin-top: 90px; }
+  /* Lecture : sommaire collant à gauche, texte dans une colonne de 75 caractères, graphiques encadrés */
+  .lecture { display:grid; grid-template-columns:240px minmax(0,1fr); gap:28px; align-items:start; margin-top:24px; }
+  .sommaire { position:sticky; top:84px; max-height:calc(100vh - 110px); overflow:auto; font-size:.86rem; padding:16px 14px; }
+  .sommaire h3 { margin:0 0 10px; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gris); }
+  .sommaire a { display:block; padding:5px 8px; border-radius:8px; color:var(--gris); line-height:1.35; }
+  .sommaire a.h3 { padding-left:20px; font-size:.8rem; }
+  .sommaire a:hover { color:var(--encre); background:var(--accent-doux); text-decoration:none; }
+  .sommaire a.ici { color:var(--accent); background:var(--accent-doux); }
+  #analyse { padding:28px clamp(18px, 4vw, 48px); font-size:1.02rem; line-height:1.75; }
+  #analyse > section > *:not(table):not(.hyp):not(figure) { max-width:75ch; }
+  #analyse h1 { margin-top:0; max-width:none; }
+  #analyse h2 { scroll-margin-top:90px; margin-top:40px; }
+  #analyse h3 { scroll-margin-top:90px; }
+  #analyse hr { border:0; height:1px; background:linear-gradient(90deg, transparent, var(--trait), transparent); margin:40px 0; }
+  #analyse img { display:block; margin:16px 0; border-radius:12px; background:#fff; padding:8px; box-shadow:0 20px 40px -24px #000; }
+  #analyse table { display:block; overflow-x:auto; max-width:100%; }
+  #analyse th { background:rgba(255,255,255,.04); }
+  #analyse blockquote { margin:16px 0; padding:10px 18px; border-left:2px solid var(--accent); background:var(--accent-doux); border-radius:0 12px 12px 0; }
+  #analyse ul, #analyse ol { padding-left:22px; } #analyse li { margin:4px 0; }
+  #analyse details.partie { border-top:1px solid var(--trait); padding:6px 0; }
+  #analyse details.partie > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px; }
+  #analyse details.partie > summary::-webkit-details-marker { display:none; }
+  #analyse details.partie > summary h2 { margin:18px 0; flex:1; }
+  #analyse details.partie > summary::after { content:"Ouvrir ▾"; font-size:.8rem; color:var(--accent); white-space:nowrap; }
+  #analyse details.partie[open] > summary::after { content:"Replier ▴"; }
+  #analyse p { margin:0 0 14px; }
+  @media (max-width:700px) { #analyse { font-size:.97rem; line-height:1.65; padding:20px 16px; } #analyse h1 { font-size:2.1rem; } }
+  @media (max-width:980px) { .sommaire:not(.ouvert) a { display:none; } .sommaire h3 { cursor:pointer; margin:0; } .sommaire.ouvert h3 { margin-bottom:10px; } .sommaire h3::after { content:" ▾ (toucher pour ouvrir)"; text-transform:none; letter-spacing:0; color:var(--accent); } .sommaire.ouvert h3::after { content:" ▴"; } .lecture { grid-template-columns:minmax(0,1fr); } #analyse { overflow-wrap:anywhere; } #analyse .hyp { padding:6px 14px 14px; } .sommaire { position:static; max-height:none; } }
+  #fiche .fermer { position: sticky; top: 0; float: right; border: 0; background: none; font-size: 1.3em; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <div class="lecture">
+    <nav class="carte sommaire" id="sommaire" aria-label="Sommaire"><h3>Sommaire</h3><p class="note">Chargement…</p></nav>
+    <div class="carte" id="analyse"><p class="note">Chargement du dossier…</p></div>
+  </div>
+  <footer id="pied"></footer>
+</main>
+<div class="carte" id="fiche" role="dialog" aria-modal="false" hidden></div>
+<script src="assets/espace.js?v=3"></script>
+<script src="donnees.js"></script>
+<script src="assets/commun.js?v=26"></script>
+<script>
+poserNavEtFiltres();
+// Le dossier, dans l'ordre : textes rédigés (rendu/*.md) et résultats des tests (rendu/4_resultats.md,
+// écrit par rendu/tester.py). La description complète (td1/TD1.md, écrite par td1/decrire.py) n'est pas
+// affichée en bloc : chacune de ses sections s'ouvre en fiche, depuis un lien [texte](#fiche-<clé>).
+const PARTIES = ["rendu/1_donnees.md", "rendu/2_metier.md", "rendu/3_hypotheses.md",
+                 "rendu/4_resultats.md", "rendu/5_conclusion.md"];
+// Clé du lien -> début du titre de la section de TD1.md (sans son numéro).
+const FICHES = { variables: "Les variables", trace: "La trace", desordre: "Le désordre",
+                 formation: "Niveau de formation", departement: "Département", contrat: "Type de contrat",
+                 experience: "Expérience demandée", salaire: "Variable quantitative", classes: "Mettre le salaire",
+                 dates: "Les dates" };
+const lire = f => fetch(f).then(r => r.ok ? r.text() : Promise.reject(`${f} : ${r.status}`));
+const avecImages = (html, dossier) => {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  // Les images sont écrites relativement au fichier Markdown qui les cite.
+  t.content.querySelectorAll("img").forEach(i => { i.src = dossier + i.getAttribute("src"); });
+  return t;
+};
+
+Promise.all([...PARTIES.map(lire), lire("td1/TD1.md")]).then(textes => {
+  const td1 = textes.pop();
+  const el = document.getElementById("analyse");
+  el.replaceChildren(...textes.flatMap((md, i) => {
+    const s = document.createElement("section");
+    s.append(avecImages(marked.parse(md), PARTIES[i].slice(0, PARTIES[i].lastIndexOf("/") + 1)).content);
+    return i ? [document.createElement("hr"), s] : [s];
+  }));
+
+  // Partie 4 : chaque hypothèse (titre « Hn — … » et ce qui suit jusqu'au titre suivant) reçoit
+  // l'ancre #hyp-n, cible des liens du tableau de la partie 3, et est rangée dans sa carte.
+  el.querySelectorAll("h3").forEach(h => {
+    const m = h.textContent.match(/^H(\d+)\b/);
+    if (!m) return;
+    h.id = `hyp-${m[1]}`;
+    const carte = document.createElement("div");
+    carte.className = "hyp";
+    h.before(carte);
+    for (let n = h; n && !(n !== h && /^H[1-3]$/.test(n.tagName)); ) { const suivant = n.nextElementSibling; carte.append(n); n = suivant; }
+  });
+
+  // Chaque partie (titre h2 et ce qui suit) devient un bloc repliable : on voit le plan d'abord,
+  // on ouvre ce qu'on veut lire. La première et la conclusion sont ouvertes.
+  const h2s = [...el.querySelectorAll("h2")];
+  h2s.forEach((h, k) => {
+    const d = document.createElement("details"); d.className = "partie";
+    if (k === 0 || k === h2s.length - 1) d.open = true;
+    const sm = document.createElement("summary"); h.before(d); d.append(sm); sm.append(h);
+    for (let n = d.nextSibling; n && !(n.nodeType === 1 && (n.tagName === "H2" || n.tagName === "HR" || n.querySelector?.("h2"))); ) { const suivant = n.nextSibling; d.append(n); n = suivant; }
+  });
+  el.querySelectorAll("hr").forEach(h => h.remove());
+  // Un lien vers un titre caché dans une partie repliée l'ouvre d'abord.
+  const ouvrir = id => { const t = document.getElementById(id); if (!t) return; let d = t.closest("details.partie"); if (d) d.open = true; };
+  addEventListener("hashchange", () => ouvrir(location.hash.slice(1)));
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (a) ouvrir(a.getAttribute("href").slice(1)); });
+
+  // Sommaire : les titres de parties (h2) et les hypothèses (h3 « Hn »), avec la partie lue en surbrillance.
+  const titres = [...el.querySelectorAll("h1, h2, h3[id^='hyp-']")];
+  titres.forEach((h, k) => { if (!h.id) h.id = "partie-" + k; });
+  const som = document.getElementById("sommaire");
+  som.innerHTML = "<h3>Sommaire</h3>" + titres.map(h => `<a href="#${h.id}" class="${h.tagName === "H3" ? "h3" : ""}">${esc(h.textContent.replace(/\s+/g, " ").trim().slice(0, 70))}</a>`).join("");
+  som.querySelector("h3").addEventListener("click", () => som.classList.toggle("ouvert"));
+  som.addEventListener("click", e => { if (e.target.closest("a") && innerWidth <= 980) som.classList.remove("ouvert"); });
+  if ("IntersectionObserver" in window) {
+    const liens = new Map([...som.querySelectorAll("a")].map(a => [a.getAttribute("href").slice(1), a]));
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;
+      som.querySelectorAll("a.ici").forEach(a => a.classList.remove("ici")); liens.get(e.target.id)?.classList.add("ici"); }), { rootMargin: "-10% 0px -80% 0px" });
+    titres.forEach(h => obs.observe(h));
+  }
+
+  // Les sections de TD1.md, chacune jusqu'au titre suivant.
+  const sections = td1.split(/^(?=#{2,3} )/m).map(b => ({ titre: (b.match(/^#+ (.*)/) || [, ""])[1].replace(/^\d+\.\s*/, ""), md: b }));
+  const fiche = document.getElementById("fiche");
+  let ouverte = null, epinglee = false, minuterie;
+
+  function montrer(a, epingler) {
+    const sec = sections.find(s => s.titre.startsWith(FICHES[a.dataset.fiche]));
+    fiche.replaceChildren(avecImages(`<button class="fermer" aria-label="Fermer">×</button>` + marked.parse(sec.md.replace(/^(#+ )\d+\.\s*/, "$1")), "td1/").content);
+    fiche.querySelector(".fermer").onclick = cacher;
+    fiche.hidden = false;
+    const r = a.getBoundingClientRect(), l = fiche.offsetWidth;
+    fiche.style.left = `${Math.max(12, Math.min(r.left + scrollX, scrollX + innerWidth - l - 12))}px`;
+    fiche.style.top = `${r.bottom + scrollY + 8}px`;
+    ouverte = a; epinglee = epingler;
+    a.setAttribute("aria-expanded", "true");
+  }
+  function cacher() {
+    fiche.hidden = true;
+    if (ouverte) ouverte.setAttribute("aria-expanded", "false");
+    ouverte = null; epinglee = false;
+  }
+
+  el.querySelectorAll('a[href^="#fiche-"]').forEach(a => {
+    const cle = a.getAttribute("href").slice(7);
+    if (!FICHES[cle] || !sections.some(s => s.titre.startsWith(FICHES[cle]))) {
+      console.error(`Fiche introuvable : ${cle}`);
+      return;
+    }
+    a.dataset.fiche = cle;
+    a.classList.add("lien-fiche");
+    a.setAttribute("role", "button");
+    a.setAttribute("aria-haspopup", "dialog");
+    a.setAttribute("aria-expanded", "false");
+    // Survol : la fiche s'ouvre et se referme avec la souris. Clic : elle reste ouverte.
+    a.addEventListener("mouseenter", () => { clearTimeout(minuterie); if (!epinglee) minuterie = setTimeout(() => montrer(a, false), 250); });
+    a.addEventListener("mouseleave", () => { clearTimeout(minuterie); if (!epinglee) minuterie = setTimeout(cacher, 300); });
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      if (ouverte === a && epinglee) cacher(); else montrer(a, true);
+    });
+  });
+  fiche.addEventListener("mouseenter", () => clearTimeout(minuterie));
+  fiche.addEventListener("mouseleave", () => { if (!epinglee) minuterie = setTimeout(cacher, 300); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") cacher(); });
+  document.addEventListener("click", e => { if (ouverte && !fiche.contains(e.target) && e.target !== ouverte) cacher(); });
+}).catch(e => {
+  document.getElementById("analyse").innerHTML = `<p class="note">Dossier introuvable (${e}).</p>`;
+});
+</script>
+</body>
+</html>

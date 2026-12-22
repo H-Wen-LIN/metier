@@ -5,3 +5,4 @@
 __pycache__/
 # Collectes de recherche : jamais publiées
 data_prive/
+.modeles/

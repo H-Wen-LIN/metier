@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=26">
+<link rel="stylesheet" href="assets/commun.css?v=27">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -142,7 +142,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=26"></script>
+<script src="assets/commun.js?v=27"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -188,7 +188,7 @@ function rendre(offres, D) {
 }
 
 const motsDe = q => sansAccent(q).split(/\s+/).filter(Boolean);
-const texteDe = o => o._txt || (o._txt = sansAccent([o.intitule, o.entreprise, o.lieu, o.pays, o.source, libContratOffre(o), estStage(o) ? "stage" : "", (o.competences || []).join(" "), (o.outils || []).join(" ")].join(" ")));
+const texteDe = o => o._txt || (o._txt = sansAccent([o.intitule, o.titre_fr, o.entreprise, o.lieu, o.pays, o.source, libContratOffre(o), estStage(o) ? "stage" : "", (o.competences || []).join(" "), (o.outils || []).join(" ")].join(" ")));
 const estNouveau = o => !!visitePrec && (o.date || "") > visitePrec;
 function selection(q, p, actifs, nouveaux) {
   const mots = motsDe(q);
@@ -200,7 +200,7 @@ function afficher(garderNombre) {
   const q = document.getElementById("q").value, p = document.getElementById("pays").value;
   const liste = selection(q, p, viteActifs, seulNouveaux);
   const tri = document.getElementById("tri").value;
-  liste.sort(tri === "titre" ? (a, b) => (a.intitule || "").localeCompare(b.intitule || "", "fr")
+  liste.sort(tri === "titre" ? (a, b) => titreFr(a).localeCompare(titreFr(b), "fr")
     : tri === "salaire" ? (a, b) => (b.smax ?? b.smin ?? -1) - (a.smax ?? a.smin ?? -1)
     : (a, b) => (b.date || "").localeCompare(a.date || ""));
 
@@ -210,7 +210,7 @@ function afficher(garderNombre) {
     const essai = new Set(viteActifs); essai.add(k);
     const n = viteActifs.has(k) ? liste.length : base.filter(o => passeVite(o, essai)).length;
     return `<button type="button" data-vite="${k}" aria-pressed="${viteActifs.has(k)}">${l}<small>${n.toLocaleString("fr-FR")}</small></button>`;
-  }).join("") + `<button type="button" id="b-nouveaux" aria-pressed="${seulNouveaux}">✦ Nouvelles depuis ma visite<small>${visitePrec ? offresSel.filter(estNouveau).length.toLocaleString("fr-FR") : "—"}</small></button>`;
+  }).join("") + `<button type="button" id="b-nouveaux" aria-pressed="${seulNouveaux}">Nouvelles depuis ma visite<small>${visitePrec ? offresSel.filter(estNouveau).length.toLocaleString("fr-FR") : "—"}</small></button>`;
   document.getElementById("info-nouveaux").textContent = visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.";
 
   majEnregistrees();
@@ -243,7 +243,8 @@ function carte(o) {
   return `<article class="item offre" data-cle="${esc(o._cle)}">
     <div class="drapeau" title="${esc(o.pays)}">${DRAPEAUX[o.pays] || "🌐"}</div>
     <div>
-      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.intitule)}</a>` : esc(o.intitule)}</div>
+      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}</div>
+      ${o.titre_fr ? `<div class="vo" title="Intitulé d'origine ; traduction automatique au-dessus">${esc(o.intitule)}</div>` : ""}
       <div class="qui">${esc(o.entreprise || "Employeur non précisé")} · ${esc(o.lieu || o.pays)}</div>
       <div class="tags">${estNouveau(o) ? `<span class="t-new">nouveau</span>` : ""}${aRelancer(s) ? `<span class="t-rel">à relancer</span>` : ""}<span>${esc(contrat)}</span>${sal ? `<span class="t-sal">${esc(sal)}</span>` : ""}<span class="t-niv" style="background:${COUL_NIV[k]}">${libNiv(k)}</span>${debutantAccepte(o) ? `<span>Débutant accepté</span>` : ""}${teletravail(o) ? `<span>Télétravail</span>` : ""}${quand ? `<span title="publiée le ${dateFr(o.date)}">${quand}</span>` : ""}<span class="t-src" title="Site d'origine">${esc(srcOffre(o))}</span></div>
     </div>
@@ -292,7 +293,7 @@ function basculerSuivi(k) {
   if (suivies[k]) delete suivies[k];
   else {
     const o = offresSel.find(x => x._cle === k); if (!o) return;
-    suivies[k] = { statut: "regarder", intitule: o.intitule, entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
+    suivies[k] = { statut: "regarder", intitule: titreFr(o), entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
                    date: o.date, pays: o.pays, niveau: o.niveau, contrat: o.contrat, alternance: o.alternance, nature: o.nature,
                    salaire: o.salaire, smin: o.smin, smax: o.smax, ajoute: aujourdhui() };
   }

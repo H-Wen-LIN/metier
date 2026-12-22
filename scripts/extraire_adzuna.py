@@ -95,7 +95,7 @@ REQUETES = {
 # Pays étrangers : un pays par jour, à tour de rôle, offres des 12 derniers jours (le tour en fait 11).
 # Avec la France (~40 appels/jour), on reste vers 2 200 appels par mois, sous le quota gratuit de 2 500.
 # shortcut: 1 page de 50 par recherche et par passage ; relever `pages` si un métier sature (USA surtout).
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse", "nl": "Pays-Bas", "it": "Italie", "at": "Autriche", "mx": "Mexique", "nz": "Nouvelle-Zélande", "sg": "Singapour", "za": "Afrique du Sud"}
 REQUETES_EN = {
     "M1718": R("digital marketing", exclure=("director", "head", "manager")),
     "M1716": R("digital marketing manager", "head of digital"),
@@ -169,9 +169,39 @@ REQUETES_PAYS = {"br": {
         "D1415": R("CRM"),
     },
 }
+REQUETES_PAYS["nl"] = {
+    "M1718": R("online marketeer", "digital marketeer"),
+    "M1705": R("marketing manager", "marketeer", exclure=("online", "digital")),
+    "M1620": R("marketing assistent", "stage marketing", "marketing medewerker"),
+    "M1703": R("brand manager", "productmanager"),
+    "E1124": R("social media"),
+    "E1406": R("content marketeer", "contentmaker"),
+    "E1112": R("communicatieadviseur", "communicatiemedewerker"),
+    "E1405": R("SEO"),
+    "E1113": R("e-commerce"),
+    "E1107": R("evenementen"),
+    "D1415": R("CRM"),
+}
+REQUETES_PAYS["it"] = {
+    "M1718": R("marketing digitale", "digital marketing"),
+    "M1705": R("marketing manager", "responsabile marketing"),
+    "M1620": R("assistente marketing", "stage marketing", "tirocinio marketing"),
+    "M1703": R("brand manager", "product manager marketing"),
+    "M1706": R("trade marketing"),
+    "E1124": R("social media"),
+    "E1112": R("comunicazione"),
+    "E1405": R("SEO"),
+    "E1113": R("e-commerce"),
+    "E1107": R("eventi"),
+    "D1415": R("CRM"),
+}
 REQUETES_PAYS["be"] = REQUETES                       # Belgique : recherches françaises
 REQUETES_PAYS["ch"] = {c: R(*(REQUETES_PAYS["de"].get(c, R())["titres"] + REQUETES[c]["titres"]),
                             exclure=REQUETES[c]["exclure"]) for c in REQUETES}   # Suisse : allemand + français
+REQUETES_PAYS["be"] = {c: R(*(REQUETES[c]["titres"] + REQUETES_PAYS["nl"].get(c, R())["titres"]),
+                            exclure=REQUETES[c]["exclure"]) for c in REQUETES}   # Belgique : français + néerlandais
+REQUETES_PAYS["at"] = REQUETES_PAYS["de"]                # Autriche : allemand
+REQUETES_PAYS["mx"] = REQUETES_PAYS["es"]                # Mexique : espagnol
 
 
 def cles():
@@ -228,7 +258,9 @@ def main():
     lignes_serie = []
     arret = None
     pays_du_jour = list(PAYS)[date.today().toordinal() % len(PAYS)]
-    tours = ["fr", *PAYS] if args.pays == "tous" else [args.pays] if args.pays else ["fr", pays_du_jour]
+    # La Belgique revient en plus tous les 3 jours (offres des 12 derniers jours : rien ne se perd).
+    extra = ["be"] if date.today().toordinal() % 3 == 0 and pays_du_jour != "be" else []
+    tours = ["fr", *PAYS] if args.pays == "tous" else [args.pays] if args.pays else ["fr", pays_du_jour, *extra]
     for code, pays in [(c_, p_) for p_ in tours for c_ in codes]:
         req = REQUETES[code] if pays == "fr" else REQUETES_PAYS.get(pays, REQUETES_EN).get(code)
         if req is None:

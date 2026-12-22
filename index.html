@@ -9,28 +9,29 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=26">
+<link rel="stylesheet" href="assets/commun.css?v=27">
 </head>
 <body>
 <main>
   <div id="nav-ici"></div>
-  <h1>Les métiers du marketing — le marché, lu dans les offres</h1>
-  <p class="sous" id="sous">Chargement des données…</p>
+  <!-- ============ LA UNE : la promesse, la recherche, le globe ============ -->
+  <header class="une">
+    <div class="une-texte">
+      <p class="surtitre" id="surtitre">Veille emploi marketing</p>
+      <h1>Les offres marketing du monde entier, <em>au même endroit</em>.</h1>
+      <p class="sous" id="sous">Chargement des données…</p>
+      <form class="hero-recherche" action="offres.html" method="get" role="search">
+        <input type="search" name="q" id="hero-q" placeholder="« stage SEO », « alternance CRM Lyon », « marketing Madrid »…" autocomplete="off" aria-label="Rechercher une offre">
+        <button type="submit">Chercher</button>
+      </form>
+      <div class="raccourcis" id="raccourcis"></div>
+    </div>
+    <div class="globe" id="globe" aria-label="Globe : les pays où il y a des offres"></div>
+  </header>
+  <div class="globe-liste" id="globe-liste" aria-label="Choisir un pays"></div>
 
-  <!-- Recherche directe : on tape, on arrive sur la liste des offres déjà filtrée -->
-  <form class="hero-recherche" action="offres.html" method="get" role="search">
-    <input type="search" name="q" id="hero-q" placeholder="Chercher une offre : « stage SEO », « alternance CRM Lyon », « marketing Madrid »…" autocomplete="off" aria-label="Rechercher une offre">
-    <button type="submit">Chercher</button>
-  </form>
-  <div class="raccourcis" id="raccourcis"></div>
-
-  <!-- L'animation qui explique le site (assets/concept.js) -->
-  <div class="carte concept" id="concept" role="img" aria-label="Le principe du site : des offres d'emploi publiées sur des sites de nombreux pays sont réunies ici chaque matin, triées et filtrées ; vous les cherchez, les suivez et postulez sur le site d'origine."></div>
-
-  <a class="carte" href="analyse.html" style="display:block;margin:0 0 20px;text-decoration:none">
-    <strong>Le dossier : le marché du responsable marketing (M1705) →</strong><br>
-    <span class="note">Nos données, notre méthode, six hypothèses testées et ce que nous en concluons.</span>
-  </a>
+  <!-- ============ COMMENT ÇA MARCHE : trois temps, vrais chiffres ============ -->
+  <ol class="trois" id="trois"></ol>
 
   <!-- ============ 1. FILTRES (posés par commun.js) ============ -->
   <div id="filtres-ici"></div>
@@ -40,17 +41,19 @@
   <div class="chiffres" id="chiffres"></div>
 
   <!-- ============ 2b. LE RESTE, PAGE PAR PAGE ============ -->
-  <h2>Le reste, page par page <small>— vos filtres vous suivent</small></h2>
+  <h2>Aller plus loin <small>— vos filtres vous suivent</small></h2>
   <div class="liens">
     <a class="lien" href="salaires.html"><b>Ce que ça paie</b><span><i id="cle-salaires">—</i> — fourchettes par niveau, par métier, par contrat, et Île-de-France ou ailleurs.</span></a>
     <a class="lien" href="exigences.html"><b>Ce qu'on vous demande</b><span><i id="cle-exigences">—</i> — expérience, formation, outils et compétences cités dans les annonces.</span></a>
     <a class="lien" href="recruteurs.html"><b>Qui recrute</b><span><i id="cle-recruteurs">—</i> — entreprises, secteurs, niveau de poste par métier, et les dernières offres.</span></a>
+    <a class="lien" href="pays.html"><b>Comparer les pays</b><span><i id="cle-pays">—</i> — volume, stages, niveau et qui recrute, pays par pays.</span></a>
+    <a class="lien" href="analyse.html"><b>Le dossier M1705</b><span><i>Étude</i> — le marché du responsable marketing : méthode, six hypothèses testées, conclusions.</span></a>
     <a class="lien" href="mouvement.html"><b>Le marché bouge</b><span><i id="cle-mouvement">—</i> — les extractions successives, la fraîcheur des annonces, et les limites de ces chiffres.</span></a>
   </div>
 
   <!-- ============ 3. OÙ SONT LES OFFRES ============ -->
-  <h2>Où sont les offres</h2>
-  <div class="carte large"><h3>Chaque point est une offre — survolez pour la lire, cliquez pour l'ouvrir</h3>
+  <h2>La carte détaillée <small>— chaque point est une offre</small></h2>
+  <div class="carte large"><h3>Survolez un point pour lire l'offre, cliquez pour l'ouvrir</h3>
     <div class="carte-outils">
       <button data-vue="monde">Monde</button>
       <button data-vue="france">France</button>
@@ -75,8 +78,10 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=26"></script>
-<script src="assets/concept.js?v=5"></script>
+<script src="assets/commun.js?v=27"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js"></script>
+<script src="assets/globe.js?v=3"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -85,8 +90,8 @@ function rendre(offres, D) {
   const lib = Commun.lib;
   if (!rendre.concept) {      // une seule fois : les chiffres de l'animation décrivent toute la base, pas la sélection
     rendre.concept = true;
-    Concept.lancer(document.getElementById("concept"), D);
     raccourcis(D);
+    une(D);
   }
   const n = offres.length;
 
@@ -146,7 +151,27 @@ function rendre(offres, D) {
   document.getElementById("cle-salaires").textContent = `${avecSal.length} offre${s(avecSal.length)} affiche${nt(avecSal.length)} un salaire`;
   document.getElementById("cle-exigences").textContent = `${debutants} offre${s(debutants)} accepte${nt(debutants)} un débutant`;
   document.getElementById("cle-recruteurs").textContent = `${employeurs} employeur${s(employeurs)} différent${s(employeurs)}`;
+  document.getElementById("cle-pays").textContent = `${new Set(offres.map(paysOffre)).size} pays`;
   document.getElementById("cle-mouvement").textContent = `${fraiches} offre${s(fraiches)} de moins de 7 jours, ${extractions} extraction${s(extractions)}`;
+}
+
+/* ---- La une : sous-titre, globe, trois temps — calculés sur toute la base, une fois ---- */
+function une(D) {
+  const fr = k => k.toLocaleString("fr-FR");
+  const comptes = compter(D.offres, paysOffre);
+  const sites = new Set(D.offres.map(o => srcOffre(o).replace(/^Adzuna .*/, "Adzuna"))).size;
+  const dernier = D.offres.reduce((m, o) => (o.vu_le || o.date || "") > m ? (o.vu_le || o.date) : m, "");
+  const traduites = D.offres.filter(o => o.titre_fr).length;
+  document.getElementById("surtitre").textContent = `Veille emploi marketing · données du ${dateFr(D.date || dernier)}`;
+  document.getElementById("sous").innerHTML = `<b>${fr(D.offres.length)}</b> offres de <b>${sites}</b> sites d'emploi, dans <b>${comptes.length}</b> pays. Cherchez, filtrez, suivez vos candidatures — puis postulez sur le site d'origine.`;
+  Globe3D.lancer(document.getElementById("globe"), document.getElementById("globe-liste"), comptes);
+  const etapes = [
+    ["Collectées", `Chaque matin, les offres de ${sites} sites (France Travail, Adzuna, sites nationaux) sont relevées.`, `${fr(D.offres.length)} offres`, "mouvement.html"],
+    ["Triées, traduites", `Chacune est rangée par métier, niveau et contrat ; les intitulés étrangers sont traduits en français.`, traduites ? `${fr(traduites)} titres traduits` : "23 métiers", "exigences.html"],
+    ["À vous de choisir", `Cherchez, filtrez par pays ou par contrat, ★ pour suivre une candidature. On postule sur le site d'origine.`, "Voir les offres", "offres.html"],
+  ];
+  document.getElementById("trois").innerHTML = etapes.map(([t, p, c, u], i) =>
+    `<li><span class="num">0${i + 1}</span><h3>${t}</h3><p>${p}</p><a href="${u}">${c} →</a></li>`).join("");
 }
 
 /* ---- Raccourcis sous la recherche : vrais comptes, un clic = la liste filtrée ---- */
@@ -166,12 +191,14 @@ function raccourcis(D) {
 }
 
 /* ---- La carte, créée une fois : elle n'attend pas les données ---- */
-const VUES = { monde: [[30, -40], 2], france: [[46.4, 2.4], 6], clermont: [[45.78, 3.09], 11], aura: [[45.5, 4.6], 8], paris: [[48.8, 2.4], 10] };
+const VUES = { monde: [[25, 10], 2], france: [[46.4, 2.4], 6], clermont: [[45.78, 3.09], 11], aura: [[45.5, 4.6], 8], paris: [[48.8, 2.4], 10] };
 const FONDS = {
-  gris: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }),
-  osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }),
+  gris: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, noWrap: true, attribution: "Tiles &copy; Esri, HERE, Garmin, OpenStreetMap" }),
+  osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, noWrap: true, attribution: "&copy; OpenStreetMap" }),
 };
-carte = L.map("map", { scrollWheelZoom: true, zoomSnap: .5, zoomControl: true }).setView(...VUES.france);
+// Un seul monde : pas de copie vide quand on glisse vers la droite (noWrap + bornes).
+carte = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, zoomControl: true, minZoom: 2, worldCopyJump: false,
+                       maxBounds: [[-75, -180], [85, 180]], maxBoundsViscosity: 1 }).setView(...VUES.france);
 FONDS.gris.addTo(carte);
 // Grappes : un chiffre par zone tant qu'on est loin, les points individuels dès qu'on zoome.
 calque = L.markerClusterGroup({
