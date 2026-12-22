@@ -12,6 +12,7 @@ const Globe3D = (() => {
     "Mexique": ["Mexico", 23.6, -102], "Nouvelle-Zélande": ["New Zealand", -41.5, 172.5], "Singapour": ["Singapore", 1.35, 103.8],
     "Afrique du Sud": ["South Africa", -29, 24], "Chili": ["Chile", -33, -71], "Pérou": ["Peru", -9.2, -75], "Lettonie": ["Latvia", 56.9, 24.6],
     "Estonie": ["Estonia", 58.6, 25],
+    "Lituanie": ["Lithuania", 55.2, 23.9], "Équateur": ["Ecuador", -1.5, -78.4], "Panama": ["Panama", 8.6, -80.1], "Venezuela": ["Venezuela", 7, -66], "Serbie": ["Serbia", 44, 20.9], "Hongrie": ["Hungary", 47.2, 19.4], "Nigeria": ["Nigeria", 9.1, 8.7], "Ghana": ["Ghana", 7.9, -1], "Kenya": ["Kenya", 0.2, 37.9], "Ouganda": ["Uganda", 1.4, 32.3], "Égypte": ["Egypt", 26.8, 30.8], "Arabie saoudite": ["Saudi Arabia", 23.9, 45.1], "Pakistan": ["Pakistan", 30.4, 69.3], "Vietnam": ["Vietnam", 14.1, 108.3], "Suède": ["Sweden", 62, 15],
   };
   const fr = s => s.toLocaleString("fr-FR");
 
