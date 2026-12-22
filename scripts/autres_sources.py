@@ -42,7 +42,7 @@ GEO = "https://geo.api.gouv.fr"
 FRAICHEUR = 45
 ORDRE_SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle",
                  "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse"]
-PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse"}
+PAYS = {"gb": "Royaume-Uni", "us": "États-Unis", "ca": "Canada", "au": "Australie", "in": "Inde", "pl": "Pologne", "br": "Brésil", "es": "Espagne", "de": "Allemagne", "be": "Belgique", "ch": "Suisse", "nl": "Pays-Bas", "it": "Italie", "at": "Autriche", "mx": "Mexique", "nz": "Nouvelle-Zélande", "sg": "Singapour", "za": "Afrique du Sud"}
 
 DEPARTEMENTS = {
     "01": "Ain", "02": "Aisne", "03": "Allier", "04": "Alpes-de-Haute-Provence", "05": "Hautes-Alpes",

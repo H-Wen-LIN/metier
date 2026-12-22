@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le marché bouge — les métiers du marketing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=26">
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <h1>Le marché bouge</h1>
+  <p class="sous" id="sous">Chargement des données…</p>
+
+  <div id="filtres-ici"></div>
+
+  <div class="grille" style="margin-top:24px">
+    <div class="carte"><h3>Offres actives à chaque extraction</h3><div class="zone"><canvas id="g-serie"></canvas></div>
+      <p class="note" id="note-serie"></p></div>
+    <div class="carte"><h3>Fraîcheur des annonces</h3><div class="zone"><canvas id="g-fraicheur"></canvas></div>
+      <p class="note">Plus une annonce est ancienne, plus elle risque d'être pourvue ou republiée en boucle par une agence.</p></div>
+  </div>
+
+  <h2 id="limites">Ce que ces chiffres n'autorisent pas à conclure</h2>
+  <div class="limites">
+    <div class="carte"><h3>Des sources qui ne disent pas la même chose</h3><ul><li><b>France Travail</b> (API) : la seule qui donne expérience, formation, qualification, secteur et compétences.</li><li><b>Adzuna</b> (API, France + 11 pays) : un agrégateur, qui reprend des annonces d'autres sites — certaines sont aussi sur France Travail.</li><li><b>Welcome to the Jungle</b> et les <b>sites étrangers lus par leur plan de site</b> : intitulé lu dans l'adresse de l'annonce, métier déduit des mots de l'intitulé.</li><li>APEC et LinkedIn restent hors champ.</li></ul></div>
+    <div class="carte"><h3>Des doublons</h3><ul><li>Une même annonce peut être sur plusieurs sites.</li><li>Le critère « Doublons probables » écarte même intitulé + même entreprise d'une autre source ; un intitulé écrit autrement passe au travers.</li></ul></div>
+    <div class="carte"><h3>Des salaires partiels</h3><ul><li>France uniquement : les offres étrangères n'ont pas de salaire chiffré comparable.</li><li>Moins d'un tiers des annonces françaises affichent un salaire : biais probable vers le bas et vers les PME.</li><li>Adzuna ne dit pas si un montant est annuel, mensuel ou horaire : la période est déduite du montant ; les tarifs journaliers de freelances sont écartés.</li><li>Net mensuel = brut × 0,78 / 12, avant impôt.</li></ul></div>
+    <div class="carte"><h3>Contrat et niveau : déduits</h3><ul><li>Contrat souvent absent hors France Travail : il est lu dans l'intitulé (« CDI », « stage », « alternance »…) ; « contract » d'Adzuna est rendu par CDD.</li><li>Le niveau (assistant·e, chargé·e, responsable, directeur·rice) est déduit de l'intitulé : un « chef de projet » n'encadre pas toujours.</li></ul></div>
+    <div class="carte"><h3>Diplôme et expérience : un petit sous-ensemble</h3><ul><li>Seules des offres France Travail les précisent, et le diplôme est très rarement renseigné : les pourcentages portent sur ce petit groupe, pas sur tout le marché.</li></ul></div>
+    <div class="carte"><h3>Des employeurs qui pèsent lourd</h3><ul><li>Agences d'intérim, cabinets et écoles publient beaucoup, parfois la même offre plusieurs fois.</li><li>Un seul annonceur peut fausser une colonne : lors d'une extraction précédente, près de 200 des 271 annonces « directeur·rice » venaient d'un même réseau de franchise au texte identique. Le filtre « Indépendant » permet de les écarter.</li></ul></div>
+    <div class="carte"><h3>Outils et IA</h3><ul><li>Les outils sont cherchés dans le texte disponible : description complète pour France Travail, extrait pour Adzuna, intitulé seul ailleurs — la part d'offres qui citent un outil est donc plus basse hors France Travail.</li><li>Une mention « IA » n'est pas une compétence exigée.</li><li>La grille d'outils est la nôtre (<code>scripts/resumer.py</code>).</li></ul></div>
+    <div class="carte"><h3>Dates, carte, filtres</h3><ul><li>La date d'une offre Welcome to the Jungle ou d'un plan de site est la dernière modification de sa page, pas forcément sa publication.</li><li>Un point au centre d'une commune ou d'un département n'est pas l'adresse de l'employeur.</li><li>Les critères « Qualité des annonces » décrivent les annonces complètes, pas le marché entier ; le filtre dit combien il en écarte.</li></ul></div>
+  </div>
+
+  <footer id="pied"></footer>
+</main>
+
+<script src="assets/espace.js?v=3"></script>
+<script src="donnees.js"></script>
+<script src="assets/commun.js?v=26"></script>
+<script>
+/* ============ Le marché bouge ============ */
+function rendre(offres, D) {
+  const f = Commun.f;
+
+  const serie = (D.serie || []).map(j => ({ date: j.date, total: [...f.metiers].reduce((s, c) => s + ((j.par_metier && j.par_metier[c]) || 0), 0) }));
+  dessiner("g-serie", "line",
+    { labels: serie.map(x => dateFr(x.date, true)), datasets: [{ data: serie.map(x => x.total), borderColor: couleur, backgroundColor: pale, fill: true, tension: .2, pointRadius: 4 }] },
+    { scales: { y: { beginAtZero: true } } });
+  document.getElementById("note-serie").textContent = serie.length < 2
+    ? "Une seule extraction pour l'instant : la tendance apparaîtra au fil des jours, l'Action GitHub relance la collecte chaque matin."
+    : `${serie.length} extractions France Travail, du ${dateFr(serie[0].date)} au ${dateFr(serie[serie.length - 1].date)}. Ce compte suit les métiers cochés, pas les autres filtres ; Adzuna et Welcome to the Jungle n'y sont pas, leur fichier n'a qu'une date.`;
+
+  const FRAIS = [["Moins de 7 jours", j => j < 7], ["7 à 30 jours", j => j >= 7 && j < 30], ["1 à 3 mois", j => j >= 30 && j < 90], ["Plus de 3 mois", j => j >= 90]];
+  const ages = offres.map(age).filter(j => j != null && j >= 0);
+  barres("g-fraicheur", FRAIS.map(x => x[0]), FRAIS.map(([, test]) => ages.filter(test).length), true, " offres");
+
+  const frais = ages.filter(j => j < 7).length;
+  const debut = serie[0], fin = serie[serie.length - 1];
+  essentiel([
+    ages.length ? `<b>${pct(frais, ages.length)} %</b> des offres datées ont moins de 7 jours (${frais.toLocaleString("fr-FR")}) : candidatez d'abord à celles-là.` : null,
+    serie.length >= 2 ? `France Travail, métiers cochés : <b>${debut.total.toLocaleString("fr-FR")}</b> offres actives le ${dateFr(debut.date)}, <b>${fin.total.toLocaleString("fr-FR")}</b> le ${dateFr(fin.date)}.` : null,
+    `Hors France Travail, les offres de plus de 45 jours sont retirées ; France Travail garde une offre tant qu'elle est active sur son site.`,
+  ]);
+}
+
+Commun.demarrer(rendre);
+</script>
+</body>
+</html>

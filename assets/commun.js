@@ -73,11 +73,13 @@ const CONTRATS = [["cdi", "CDI"], ["cdd", "CDD"], ["alt", "Alternance"], ["mis",
 const AURA = new Set(["01", "03", "07", "15", "26", "38", "42", "43", "63", "69", "73", "74"]);
 const IDF = new Set(["75", "77", "78", "91", "92", "93", "94", "95"]);
 // Les sources d'offres, fusionnées dans data/resume.json par scripts/resumer.py.
-const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "TanitJobs (Tunisie)", "eJobs (Roumanie)", "Naukri (Inde)", "Catho (Brésil)", "Bumeran (Argentine)", "ZonaJobs (Argentine)", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse", "Expresso Emprego (Portugal)"];
+const SOURCES = ["France Travail", "Adzuna", "Welcome to the Jungle", "Adzuna Royaume-Uni", "Adzuna États-Unis", "Adzuna Canada", "Adzuna Australie", "Adzuna Inde", "Adzuna Pologne", "Adzuna Brésil", "TanitJobs (Tunisie)", "eJobs (Roumanie)", "Naukri (Inde)", "Catho (Brésil)", "Bumeran (Argentine)", "ZonaJobs (Argentine)", "Adzuna Espagne", "Adzuna Allemagne", "Adzuna Belgique", "Adzuna Suisse", "Expresso Emprego (Portugal)", "Adzuna Pays-Bas", "Adzuna Italie", "Adzuna Autriche", "Adzuna Mexique", "Adzuna Nouvelle-Zélande", "Adzuna Singapour", "Adzuna Afrique du Sud", "VDAB (Belgique)", "ICTjob (Belgique)", "Laborum (Chili)", "Bumeran (Pérou)", "CV.lv (Lettonie)", "CV Keskus (Estonie)"];
 const srcOffre = o => o.source || "France Travail";
 // Pays d'une offre, déduit de sa source : « Adzuna Espagne » -> Espagne, « Catho (Brésil) » -> Brésil, sinon France.
 const paysOffre = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; };
-const DRAPEAUX = { "France": "🇫🇷", "Royaume-Uni": "🇬🇧", "États-Unis": "🇺🇸", "Canada": "🇨🇦", "Australie": "🇦🇺", "Inde": "🇮🇳", "Pologne": "🇵🇱", "Brésil": "🇧🇷", "Espagne": "🇪🇸", "Allemagne": "🇩🇪", "Belgique": "🇧🇪", "Suisse": "🇨🇭", "Tunisie": "🇹🇳", "Roumanie": "🇷🇴", "Argentine": "🇦🇷", "Portugal": "🇵🇹" };
+const DRAPEAUX = { "France": "🇫🇷", "Royaume-Uni": "🇬🇧", "États-Unis": "🇺🇸", "Canada": "🇨🇦", "Australie": "🇦🇺", "Inde": "🇮🇳", "Pologne": "🇵🇱", "Brésil": "🇧🇷", "Espagne": "🇪🇸", "Allemagne": "🇩🇪", "Belgique": "🇧🇪", "Suisse": "🇨🇭", "Tunisie": "🇹🇳", "Roumanie": "🇷🇴", "Argentine": "🇦🇷", "Portugal": "🇵🇹", "Pays-Bas": "🇳🇱", "Italie": "🇮🇹", "Autriche": "🇦🇹", "Mexique": "🇲🇽", "Nouvelle-Zélande": "🇳🇿", "Singapour": "🇸🇬", "Afrique du Sud": "🇿🇦", "Chili": "🇨🇱", "Pérou": "🇵🇪", "Lettonie": "🇱🇻", "Estonie": "🇪🇪" };
+/* Intitulé affiché : la traduction française quand l'offre est étrangère (scripts/traduire.py), sinon l'original. */
+const titreFr = o => o.titre_fr || o.intitule || "";
 const estFT = o => srcOffre(o) === "France Travail";
 /* Nom d'employeur nettoyé : « iSCOD », « ISCOD », « Iscod Alternance » -> un seul nom ; « Ltd », « Stage »… ne sont pas des employeurs. */
 const FAUX_NOMS = new Set(["ltd", "stage", "confidential", "confidencial", "confidencial empresa", "empresa confidencial", "confidentiel", "confidentielle", "n/a", "na", "-", "entreprise", "company", "anonyme", "private", "undisclosed"]);
@@ -334,13 +336,13 @@ function filtrer(f) {
    ============================================================ */
 const PAGES = [
   ["index.html", "Accueil"],
-  ["offres.html", "★ Les offres"],
-  ["salaires.html", "Ce que ça paie"],
-  ["exigences.html", "Ce qu'on vous demande"],
-  ["recruteurs.html", "Qui recrute"],
-  ["pays.html", "Par pays"],
-  ["mouvement.html", "Le marché bouge"],
-  ["analyse.html", "Le dossier"],
+  ["offres.html", "Offres"],
+  ["pays.html", "Pays"],
+  ["salaires.html", "Salaires"],
+  ["exigences.html", "Exigences"],
+  ["recruteurs.html", "Recruteurs"],
+  ["mouvement.html", "Tendances"],
+  ["analyse.html", "Étude"],
 ];
 
 // Chemins relatifs partout : le site vit dans un sous-dossier (/metier/) sur GitHub Pages.
@@ -412,7 +414,7 @@ function poserNavEtFiltres() {
 
   // Téléphone : barre d'onglets en bas de l'écran, à portée de pouce (masquée sur ordinateur par le CSS).
   if (!document.querySelector(".barre-bas")) document.body.insertAdjacentHTML("beforeend", `<nav class="barre-bas" aria-label="Raccourcis">`
-    + [["index.html", "✦", "Accueil"], ["offres.html", "⌕", "Offres"], ["offres.html#suivi", "★", "Suivi"], ["pays.html", "◍", "Pays"], ["exigences.html", "✓", "Exigences"]]
+    + [["index.html", "◦", "Accueil"], ["offres.html", "⌕", "Offres"], ["offres.html#suivi", "★", "Suivi"], ["pays.html", "◍", "Pays"], ["exigences.html", "✓", "Exigences"]]
       .map(([u, i, l]) => `<a href="${u}"${(u === PAGE_ICI && !(u === "offres.html" && location.hash === "#suivi")) || (u === "offres.html#suivi" && PAGE_ICI === "offres.html" && location.hash === "#suivi") ? ' class="ici"' : ""}><i>${i}</i>${l}</a>`).join("") + `</nav>`);
 }
 

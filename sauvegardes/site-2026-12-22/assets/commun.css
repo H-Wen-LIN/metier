@@ -1,0 +1,401 @@
+/* ============================================================
+   commun.css — le style des pages.
+   DA « espace » : fond du champ profond de James Webb + étoiles scintillantes, photo Webb en tête de chaque page,
+   cartes en verre dépoli, titres en dégradé, police d'affichage Bricolage Grotesque + Inter pour le texte.
+   Thème sombre par défaut, thème clair via le bouton ☀/☾ (data-theme sur <html>).
+   Mêmes classes qu'avant : aucune page n'a à changer.
+   ============================================================ */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap");
+
+:root {
+  --fond:#04050d; --fond-2:#0f1226; --carte:rgba(255,255,255,.045); --carte-pleine:#14172e; --trait:rgba(255,255,255,.09);
+  --encre:#eceefc; --gris:#9aa2c4; --accent:#a78bfa; --accent-2:#22d3ee; --accent-3:#f472b6; --accent-doux:rgba(167,139,250,.14);
+  --vert:#4ade80; --ombre:0 1px 0 rgba(255,255,255,.06) inset, 0 20px 50px -20px rgba(0,0,0,.6);
+  --halo-1:rgba(88,28,135,.42); --halo-2:rgba(14,116,144,.28); --halo-3:rgba(157,23,77,.22);
+  --rayon:20px; --flou:saturate(160%) blur(14px);
+  color-scheme:dark;
+}
+:root[data-theme="clair"] {
+  --fond:#f5f4ff; --fond-2:#ecebfb; --carte:rgba(255,255,255,.72); --carte-pleine:#fff; --trait:rgba(30,27,75,.10);
+  --encre:#16142e; --gris:#5c5a7a; --accent:#6d28d9; --accent-2:#0891b2; --accent-3:#db2777; --accent-doux:rgba(109,40,217,.09);
+  --vert:#15803d; --ombre:0 1px 0 rgba(255,255,255,.8) inset, 0 18px 40px -22px rgba(49,46,129,.35);
+  --halo-1:rgba(139,92,246,.22); --halo-2:rgba(34,211,238,.16); --halo-3:rgba(244,114,182,.14);
+  color-scheme:light;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font:16px/1.6 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--encre); background:var(--fond); -webkit-font-smoothing:antialiased; min-height:100vh; }
+
+/* ---- Fond : nébuleuses en dégradés qui dérivent lentement (transform seul) ; étoiles et planète : assets/espace.js ---- */
+body::before { content:""; position:fixed; inset:-20vmax; z-index:-1; pointer-events:none; will-change:transform;
+  background:
+    radial-gradient(30vmax 22vmax at 18% 22%, var(--halo-1), transparent 70%),
+    radial-gradient(26vmax 18vmax at 82% 18%, var(--halo-2), transparent 70%),
+    radial-gradient(34vmax 20vmax at 55% 90%, var(--halo-3), transparent 70%);
+  animation:derive 60s ease-in-out infinite alternate; }
+@keyframes derive { from { transform:translate3d(0,0,0) rotate(0deg) scale(1); } to { transform:translate3d(-3vmax,2vmax,0) rotate(6deg) scale(1.08); } }
+
+main { max-width:1180px; margin:0 auto; padding:0 22px 80px; }
+
+/* ---- Titres ---- */
+h1 { font-family:"Bricolage Grotesque", "Inter", sans-serif; font-size:clamp(2rem, 5.2vw, 3.6rem); font-weight:800; letter-spacing:-.035em; line-height:1.04; margin:44px 0 14px;
+     background:linear-gradient(100deg, var(--encre) 20%, var(--accent) 55%, var(--accent-2) 90%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h1 small { display:block; font-family:"Inter", sans-serif; font-weight:500; font-size:.34em; letter-spacing:0; margin-top:12px; -webkit-text-fill-color:var(--gris); color:var(--gris); }
+.sous { color:var(--gris); margin:0 0 28px; font-size:1rem; max-width:80ch; }
+.sous b { color:var(--encre); }
+h2 { font-family:"Bricolage Grotesque", "Inter", sans-serif; font-size:clamp(1.35rem, 2.4vw, 1.8rem); font-weight:800; letter-spacing:-.02em; margin:64px 0 18px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+h2::before { content:""; width:10px; height:10px; border-radius:50%; align-self:center; background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:0 0 16px var(--accent); }
+h2 small { font-family:"Inter", sans-serif; font-weight:500; color:var(--gris); font-size:.9rem; letter-spacing:0; }
+
+/* ---- Surfaces en verre ---- */
+.carte, .chiffre, .phrase, a.lien, .item, footer, details.carte {
+  background:var(--carte); border:1px solid var(--trait); border-radius:var(--rayon); box-shadow:var(--ombre);
+  -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou);
+}
+.carte { padding:22px 24px; }
+.carte h3 { margin:0 0 14px; font-size:1.02rem; font-weight:700; }
+.carte h3 small { font-weight:500; color:var(--gris); }
+.grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(440px,100%), 1fr)); gap:18px; }
+.large { grid-column:1 / -1; }
+.zone { position:relative; height:320px; }
+.zone.haute { height:500px; }
+.zone.geante { height:880px; }
+#map { height:600px; border-radius:14px; overflow:hidden; }
+:root:not([data-theme="clair"]) .leaflet-tile-pane { filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.9) saturate(.6); }
+.leaflet-container { background:var(--fond-2) !important; }
+
+/* ---- Chiffres clés : grands nombres lumineux ---- */
+.chiffres { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(230px,100%), 1fr)); gap:14px; }
+.chiffre { padding:20px 22px; position:relative; overflow:hidden; transition:transform .25s, border-color .25s; }
+.chiffre::before { content:""; position:absolute; inset:0 0 auto 0; height:3px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.chiffre:nth-child(3n+2)::before { background:linear-gradient(90deg, var(--accent-2), var(--accent-3)); }
+.chiffre:nth-child(3n+3)::before { background:linear-gradient(90deg, var(--accent-3), var(--accent)); }
+.chiffre:hover { transform:translateY(-3px); border-color:var(--accent); }
+.chiffre b { display:block; font-family:"Bricolage Grotesque", "Inter", sans-serif; font-size:2.1rem; font-weight:800; line-height:1.1; letter-spacing:-.03em; margin-bottom:6px; font-variant-numeric:tabular-nums; }
+.chiffre span { color:var(--gris); font-size:.88rem; }
+
+/* ---- Boutons : pilules ---- */
+.carte-outils { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 14px; }
+.carte-outils button, .boutons button, .plus, .outils-suivi button, .outils-suivi label.bouton {
+  font:inherit; font-size:.86rem; font-weight:500; padding:7px 15px; border:1px solid var(--trait); border-radius:99px;
+  background:var(--carte); color:var(--encre); cursor:pointer; transition:background .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+.carte-outils button:hover, .boutons button:hover, .plus:hover, .outils-suivi button:hover, .outils-suivi label.bouton:hover { border-color:var(--accent); color:var(--accent); box-shadow:0 0 0 4px var(--accent-doux); }
+.carte-outils button.actif { background:linear-gradient(135deg, var(--accent), var(--accent-2)); border-color:transparent; color:#fff; }
+.carte-outils .legende { margin-left:auto; font-size:.85rem; color:var(--gris); display:flex; gap:14px; flex-wrap:wrap; }
+.legende i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle; }
+.grappe { background:linear-gradient(135deg, #7c3aed, #06b6d4); color:#fff; border:2px solid rgba(255,255,255,.85); border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 12px "Inter", system-ui, sans-serif; box-shadow:0 0 0 4px rgba(124,58,237,.25), 0 4px 14px rgba(0,0,0,.4); }
+.grappe.moyenne { font-size:13px; } .grappe.grande { font-size:14px; }
+
+/* ---- Filtres ---- */
+.filtres { display:grid; grid-template-columns:1.7fr 1fr 1fr 1.1fr; gap:28px; align-items:start; }
+.filtres h3 { margin:0 0 10px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--gris); }
+.qualite h4, .metiers h4 { margin:10px 0 2px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gris); }
+.qualite h4:first-child { margin-top:0; }
+.metiers { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px,100%), 1fr)); gap:2px 24px; }
+.metiers h4 { grid-column:1 / -1; }
+.cases label, .metiers label { display:flex; align-items:center; gap:9px; font-size:.94rem; cursor:pointer; padding:3px 8px; margin:0 -8px; border-radius:10px; transition:background .15s; }
+.cases label:hover, .metiers label:hover { background:var(--accent-doux); }
+.cases label input, .metiers label input { accent-color:var(--accent); flex:none; width:16px; height:16px; }
+.cases label small, .metiers label small { color:var(--gris); margin-left:auto; padding-left:8px; font-variant-numeric:tabular-nums; }
+.pastille { width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; }
+.boutons { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.groupes { display:flex; gap:14px; align-items:center; margin-left:8px; font-size:.9rem; flex-wrap:wrap; }
+.groupes label { display:flex; align-items:center; gap:5px; cursor:pointer; }
+.compte { margin:16px 0 0; padding-top:14px; border-top:1px dashed var(--trait); font-size:.95rem; color:var(--gris); }
+.compte b { color:var(--encre); }
+.vide { background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.45); border-radius:var(--rayon); padding:14px 18px; margin:16px 0 0; font-size:.95rem; }
+
+details.carte { padding:0; overflow:hidden; }
+details.carte > summary { cursor:pointer; font-weight:600; font-size:.96rem; list-style:none; display:flex; align-items:center; gap:12px; padding:15px 22px; transition:background .2s; }
+details.carte > summary::-webkit-details-marker { display:none; }
+details.carte > summary::before { content:"⚙"; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; font-size:.95rem; }
+details.carte > summary::after { content:"Modifier ▾"; margin-left:auto; font-size:.85rem; color:var(--accent); }
+details.carte[open] > summary::after { content:"Replier ▴"; }
+details.carte > summary:hover { background:var(--accent-doux); }
+details.carte[open] > summary { border-bottom:1px solid var(--trait); }
+details.carte > :not(summary) { margin-left:22px; margin-right:22px; }
+details.carte > :last-child { margin-bottom:20px; }
+details.carte[open] > .filtres { margin-top:18px; }
+
+/* ---- Phrase de synthèse ---- */
+.phrase { padding:24px 26px; font-size:1.12rem; line-height:1.65; border-image:none; position:relative; }
+.phrase::before { content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; background:linear-gradient(120deg, var(--accent), var(--accent-2), var(--accent-3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; pointer-events:none; }
+.phrase b { color:var(--accent); white-space:nowrap; }
+
+/* ---- Listes d'offres ---- */
+.liste { display:grid; gap:10px; }
+.item { padding:14px 18px; transition:transform .2s, border-color .2s; }
+.item:hover { transform:translateY(-2px); border-color:var(--accent); }
+.item .titre { font-weight:600; font-size:1.02rem; }
+.item .titre a { color:var(--encre); }
+.item .titre a:hover { color:var(--accent); text-decoration:none; }
+.item .meta { color:var(--gris); font-size:.86rem; margin-top:4px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.etiq { display:inline-block; font-size:.72rem; font-weight:700; line-height:1.7; padding:0 10px; border-radius:99px; color:#111 !important; }
+.sal { color:var(--vert); font-weight:700; }
+
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+.note { color:var(--gris); font-size:.88rem; max-width:80ch; }
+.carte .note { margin-bottom:0; }
+code { font-size:.85em; background:var(--accent-doux); padding:1px 6px; border-radius:6px; }
+:focus-visible { outline:3px solid var(--accent-2); outline-offset:2px; border-radius:8px; }
+input[type=search], select, input[type=text], input[type=date] { color:var(--encre); background:var(--carte-pleine) !important; }
+
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background:var(--carte-pleine); color:var(--encre); border-radius:14px; }
+.leaflet-popup-content { font:13px/1.45 "Inter", system-ui, sans-serif; margin:10px 12px; }
+.leaflet-popup-content b { display:block; font-size:14px; margin-bottom:2px; }
+footer { margin-top:72px; color:var(--gris); font-size:.84rem; padding:22px 24px; }
+
+/* ---- Navigation : barre en verre collée en haut ---- */
+.nav { position:sticky; top:0; z-index:1000; display:flex; gap:4px; flex-wrap:wrap; align-items:center; margin:0 -22px; padding:12px 22px;
+  background:color-mix(in srgb, var(--fond) 70%, transparent); -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); border-bottom:1px solid var(--trait); }
+.nav a { padding:7px 15px; border-radius:99px; font-size:.9rem; font-weight:500; color:var(--gris); transition:color .2s, background .2s; }
+.nav a:hover { background:var(--accent-doux); color:var(--encre); text-decoration:none; }
+.nav a.ici { background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; font-weight:600; box-shadow:0 6px 20px -6px var(--accent); }
+.theme { margin-left:auto; width:38px; height:38px; border-radius:50%; border:1px solid var(--trait); background:var(--carte); color:var(--encre); font-size:1.05rem; cursor:pointer; display:grid; place-items:center; transition:transform .3s, border-color .2s; }
+.theme:hover { transform:rotate(25deg); border-color:var(--accent); }
+
+/* ---- Liens-cartes de l'accueil ---- */
+.liens { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(250px,100%), 1fr)); gap:14px; }
+a.lien { display:flex; flex-direction:column; padding:22px; color:var(--encre); transition:transform .25s, border-color .25s, box-shadow .25s; }
+a.lien:hover { border-color:var(--accent); transform:translateY(-4px); box-shadow:0 24px 50px -24px var(--accent); text-decoration:none; }
+a.lien b { display:block; font-family:"Bricolage Grotesque", "Inter", sans-serif; font-size:1.25rem; font-weight:800; letter-spacing:-.01em; margin-bottom:6px; }
+a.lien b::after { content:" →"; color:var(--accent); transition:margin .2s; }
+a.lien:hover b::after { margin-left:4px; }
+a.lien span { color:var(--gris); font-size:.9rem; }
+a.lien span i { display:block; font-style:normal; color:var(--accent-2); font-weight:700; font-size:1rem; margin-bottom:4px; }
+
+/* ---- Apparition au défilement (classe posée par commun.js) ---- */
+.revele { opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+.revele.vu { opacity:1; transform:none; }
+
+@media (max-width:880px) { .filtres { grid-template-columns:1fr; } }
+@media (max-width:480px) { main { padding:0 16px 56px; } .nav { margin:0 -16px; padding:10px 16px; } #map { height:420px; } .chiffre b { font-size:1.7rem; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } html { scroll-behavior:auto; } .revele { opacity:1; transform:none; } }
+
+/* ---- Détail des sources, replié sous le titre ---- */
+.detail-sources { margin-top:6px; font-size:.86rem; }
+.detail-sources summary { cursor:pointer; color:var(--accent); width:max-content; }
+.detail-sources[open] summary { margin-bottom:6px; }
+
+/* ---- Animation « le concept » de l'accueil (assets/concept.js) ---- */
+.concept { position:relative; padding:0; overflow:hidden; margin-bottom:8px; }
+.concept canvas { display:block; width:100%; height:360px; }
+.concept .legende-concept { position:absolute; left:0; right:0; bottom:18px; text-align:center; font-family:"Bricolage Grotesque","Inter",sans-serif; font-weight:800; font-size:clamp(1.05rem,2.2vw,1.45rem); letter-spacing:-.01em; transition:opacity .5s; padding:0 16px; }
+.concept .legende-concept small { display:block; font-family:"Inter",sans-serif; font-weight:500; font-size:.62em; color:var(--gris); letter-spacing:0; margin-top:2px; }
+.concept .etapes { position:absolute; top:14px; right:16px; display:flex; gap:6px; }
+.concept .etapes i { width:22px; height:4px; border-radius:2px; background:var(--trait); transition:background .4s; }
+.concept .etapes i.on { background:linear-gradient(90deg,var(--accent),var(--accent-2)); }
+@media (max-width:600px) { .concept canvas { height:300px; } }
+
+/* ---- Téléphone : le menu défile à l'horizontale au lieu de prendre trois lignes ---- */
+@media (max-width:700px) {
+  .nav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .nav::-webkit-scrollbar { display:none; }
+  .nav a { white-space:nowrap; flex:none; }
+  .theme { flex:none; }
+}
+
+/* ---- Fond spatial (assets/espace.js) : sous les nébuleuses, masqué en thème clair ---- */
+#espace { position:fixed; inset:0; z-index:-2; pointer-events:none; }
+:root[data-theme="clair"] #espace { display:none; }
+
+
+
+/* ============================================================
+   DA « ciel profond » : noir, argent, or pâle ; titres en Instrument Serif ;
+   traits d'un pixel ou moins, étoiles fines (✦) au lieu des pastilles.
+   Placé en dernier : remplace les réglages de la DA précédente.
+   ============================================================ */
+:root {
+  --fond:#020308; --fond-2:#0a0c16; --carte:rgba(10,12,24,.55); --carte-pleine:#0c0e1a; --trait:rgba(255,255,255,.08);
+  --encre:#f1eee6; --gris:#9b9fae; --accent:#e8d5a3; --accent-2:#b8cff5; --accent-3:#f0c6a8; --accent-doux:rgba(232,213,163,.10);
+  --vert:#9fe0b4; --ombre:0 30px 60px -30px rgba(0,0,0,.9);
+  --halo-1:rgba(70,60,140,.16); --halo-2:rgba(40,90,140,.12); --halo-3:rgba(140,80,60,.10);
+  --flou:saturate(120%) blur(10px);
+}
+:root[data-theme="clair"] { --accent:#8a6d2f; --accent-2:#3b5b8f; --accent-3:#9a5b3d; --accent-doux:rgba(138,109,47,.10); }
+body { font-weight:400; letter-spacing:.005em; }
+
+h1, h2, a.lien b, .chiffre b, .legende-concept em { font-family:"Instrument Serif", Georgia, serif; font-weight:400; }
+h1 { font-size:clamp(2.4rem, 6vw, 4.6rem); letter-spacing:-.015em; line-height:1.02; background:none; -webkit-background-clip:initial; background-clip:initial; color:var(--encre); }
+h1 small { font-family:"Inter", sans-serif; font-weight:300; font-size:.3em; letter-spacing:.02em; }
+h2 { font-size:clamp(1.6rem, 3vw, 2.3rem); letter-spacing:-.005em; }
+h2::before { content:"✦"; width:auto; height:auto; background:none; box-shadow:none; color:var(--accent); font-size:.55em; align-self:center; text-shadow:0 0 12px rgba(232,213,163,.6); }
+h2 small { font-weight:300; }
+
+.carte, .chiffre, .phrase, a.lien, .item, footer, details.carte { border:1px solid var(--trait); box-shadow:var(--ombre); }
+.chiffre::before, .chiffre:nth-child(3n+2)::before, .chiffre:nth-child(3n+3)::before { height:1px; background:linear-gradient(90deg, transparent, var(--accent), transparent); opacity:.7; }
+.chiffre b { font-size:2.6rem; letter-spacing:-.01em; line-height:1; }
+.chiffre:hover, a.lien:hover, .item:hover { border-color:rgba(232,213,163,.45); box-shadow:0 30px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(232,213,163,.15); }
+a.lien { padding-right:22px; }
+a.lien b { font-size:1.7rem; }
+a.lien b::after { content:" ↗"; font-family:"Inter", sans-serif; font-size:.6em; }
+a.lien span i { color:var(--accent); font-weight:500; }
+.phrase::before { background:linear-gradient(120deg, transparent, rgba(232,213,163,.6), transparent); }
+
+/* Pilules actives : fond or pâle, texte nuit (lisible) */
+.nav a.ici, .carte-outils button.actif { background:var(--accent); color:#0b0a08; box-shadow:0 0 24px -6px rgba(232,213,163,.6); }
+details.carte > summary::before { content:"✦"; background:transparent; border:1px solid rgba(232,213,163,.5); color:var(--accent); }
+.grappe { background:rgba(10,12,24,.85); color:var(--accent); border:1px solid rgba(232,213,163,.7); box-shadow:0 0 0 4px rgba(232,213,163,.08), 0 0 18px rgba(232,213,163,.25); }
+
+/* Animation du concept : légendes en italique, repères en traits fins */
+.concept canvas { height:380px; }
+.legende-concept em { display:block; font-style:italic; font-size:clamp(1.5rem, 3vw, 2.1rem); letter-spacing:0; }
+.legende-concept small { font-weight:300 !important; letter-spacing:.04em !important; }
+.concept .etapes i { height:1px; width:28px; }
+.concept .etapes i.on { background:var(--accent); }
+:root[data-theme="clair"] h2::before { text-shadow:none; }
+
+
+/* ============================================================
+   Refonte « lisible partout » (14/12) : rien de caché au chargement,
+   squelettes qui scintillent pendant le chargement, colonne de lecture,
+   barre d'onglets en bas sur téléphone.
+   ============================================================ */
+/* Les sections ne sont plus cachées en attendant le défilement : un simple fondu à l'arrivée des données. */
+.revele { opacity:1 !important; transform:none !important; }
+main > *:not(.nav) { animation:entree .5s ease both; }
+@keyframes entree { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* Chargement : des blocs qui scintillent à la place du vide */
+@keyframes lueur { 0% { background-position:-400px 0; } 100% { background-position:400px 0; } }
+.chiffres:empty, .liste:empty { min-height:240px; border-radius:var(--rayon);
+  background:linear-gradient(90deg, rgba(255,255,255,.03) 0, rgba(232,213,163,.08) 50%, rgba(255,255,255,.03) 100%) 0 0 / 800px 100%;
+  animation:lueur 1.4s linear infinite; }
+.sous:not(:has(b)) { color:var(--accent); }
+
+/* Les nombres en Instrument Serif : l'espace « 3 ans », « 7 % » était trop étroite */
+.chiffre b { word-spacing:.3em; }
+.chiffre { display:flex; flex-direction:column; justify-content:flex-start; }
+
+/* Titres et paragraphes : centrés dans une colonne lisible, jamais collés à un bord */
+h1 { max-width:22ch; text-wrap:balance; }
+.sous, .note, .phrase { text-wrap:pretty; }
+.carte h3 { text-wrap:balance; }
+
+/* ---- Barre d'onglets du téléphone ---- */
+.barre-bas { display:none; }
+@media (max-width:700px) {
+  .barre-bas { display:grid; grid-template-columns:repeat(5,1fr); position:fixed; left:0; right:0; bottom:0; z-index:1200;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--fond) 82%, transparent);
+    -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); border-top:1px solid var(--trait); }
+  .barre-bas a { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:.68rem; color:var(--gris); padding:4px 0; border-radius:12px; }
+  .barre-bas a i { font-style:normal; font-size:1.15rem; line-height:1; }
+  .barre-bas a.ici { color:var(--accent); background:var(--accent-doux); }
+  .barre-bas a:hover { text-decoration:none; }
+  main { padding-bottom:96px; }
+  h1 { margin-top:26px; }
+  h2 { margin-top:44px; }
+  .carte { padding:18px 16px; }
+  .chiffres { grid-template-columns:1fr 1fr; gap:10px; }
+  .chiffre { padding:14px; } .chiffre b { font-size:1.9rem; } .chiffre span { font-size:.8rem; }
+  .grille { gap:12px; }
+  .carte-outils .legende { margin-left:0; }
+}
+
+/* ---- Le film de l'accueil (assets/concept.js) : 4 plans, rapides, données réelles ---- */
+.concept { position:relative; padding:0; overflow:hidden; height:400px; margin:6px 0 22px; }
+.film { position:absolute; inset:0 0 92px 0; }
+.plan { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  opacity:0; transform:scale(.97); transition:opacity .55s ease, transform .8s cubic-bezier(.2,.7,.2,1); pointer-events:none; }
+.plan.on { opacity:1; transform:none; }
+/* plan 1 : rangées qui défilent */
+.p0 { justify-content:center; gap:10px; -webkit-mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.defile { width:100%; overflow:hidden; }
+.defile > div { display:flex; gap:10px; width:max-content; animation:glisse 38s linear infinite; }
+.defile.d1 > div { animation-duration:30s; animation-direction:reverse; }
+.defile.d2 > div { animation-duration:44s; }
+@keyframes glisse { to { transform:translateX(-50%); } }
+.puce-offre { white-space:nowrap; font-size:.86rem; padding:7px 14px; border-radius:99px; border:1px solid var(--trait); background:rgba(255,255,255,.035); color:var(--encre); }
+.pays-defile { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; max-width:900px; padding:8px 20px 0; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--gris); }
+.pays-defile b { color:var(--accent); font-weight:500; }
+/* plan 2 : le compteur */
+.noyau { text-align:center; }
+.noyau > b { display:block; font:400 clamp(3.4rem, 9vw, 6rem)/1 "Instrument Serif", Georgia, serif; color:var(--accent); text-shadow:0 0 40px rgba(232,213,163,.35); font-variant-numeric:tabular-nums; }
+.noyau > span { letter-spacing:.2em; text-transform:uppercase; font-size:.78rem; color:var(--gris); }
+.trio { display:flex; gap:26px; justify-content:center; margin-top:18px; font-size:.9rem; color:var(--gris); }
+.trio b { color:var(--encre); font-size:1.3rem; font-family:"Instrument Serif", Georgia, serif; font-weight:400; margin-right:4px; }
+/* plan 3 : filtres qui s'allument */
+.puces-filtres { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:0 16px; }
+.puce-filtre { padding:7px 16px; border-radius:99px; border:1px solid var(--trait); color:var(--gris); font-size:.9rem; transition:all .35s; }
+.puce-filtre.on { background:var(--accent); color:#0b0a08; border-color:var(--accent); box-shadow:0 0 24px -4px rgba(232,213,163,.6); transform:translateY(-2px); }
+.reste { text-align:center; } .reste b { font:400 3.2rem/1 "Instrument Serif", Georgia, serif; color:var(--encre); font-variant-numeric:tabular-nums; } .reste span { margin-left:8px; color:var(--gris); }
+.mini-liste { display:grid; gap:6px; width:min(560px, 92%); }
+.mini-liste div { padding:8px 14px; border:1px solid var(--trait); border-radius:12px; background:rgba(255,255,255,.03); font-size:.88rem; }
+.mini-liste small { display:block; color:var(--gris); font-size:.76rem; }
+/* plan 4 : une fiche d'offre réelle */
+.fiche-film { width:min(560px, 92%); padding:18px 20px; border-radius:18px; border:1px solid rgba(232,213,163,.35); background:rgba(12,14,26,.85); box-shadow:0 30px 60px -30px #000, 0 0 40px -20px rgba(232,213,163,.4); }
+.ff-tete b { display:block; font-size:1.02rem; } .ff-tete small { color:var(--gris); }
+.ff-tags { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.ff-tags span { font-size:.76rem; padding:2px 10px; border-radius:99px; border:1px solid var(--trait); }
+.ff-tags .ff-sal { color:var(--vert); border-color:rgba(159,224,180,.4); }
+.fiche-film ul { margin:0 0 12px; padding-left:18px; font-size:.84rem; color:var(--gris); }
+.ff-bouton { display:inline-block; font-size:.84rem; padding:6px 14px; border-radius:99px; background:var(--accent); color:#0b0a08; font-weight:600; }
+.p3.on .fiche-film { animation:monte .7s cubic-bezier(.2,.7,.2,1); }
+@keyframes monte { from { transform:translateY(24px); opacity:0; } }
+/* légende, barres de progression, pause */
+.legende-film { position:absolute; left:0; right:0; bottom:22px; text-align:center; padding:0 50px; }
+.legende-film em { display:block; font:italic 400 clamp(1.45rem, 3vw, 2rem)/1.15 "Instrument Serif", Georgia, serif; }
+.legende-film small { color:var(--gris); font-size:.86rem; }
+.legende-film.on { animation:entree .5s ease both; }
+.concept .etapes { position:absolute; top:14px; left:50%; transform:translateX(-50%); right:auto; display:flex; gap:6px; z-index:2; }
+.concept .etapes i { width:44px; height:2px; border-radius:2px; background:var(--trait); cursor:pointer; position:relative; overflow:hidden; }
+.concept .etapes i::after { content:""; position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:left; }
+.concept .etapes i.fait::after { transform:scaleX(1); }
+.concept .etapes i.on::after { animation:remplit var(--d) linear forwards; }
+.concept.en-pause .etapes i.on::after { animation-play-state:paused; }
+@keyframes remplit { to { transform:scaleX(1); } }
+.rejouer { position:absolute; top:6px; right:10px; z-index:2; width:32px; height:32px; border-radius:50%; border:1px solid var(--trait); background:transparent; color:var(--gris); font-size:.7rem; cursor:pointer; }
+.rejouer:hover { color:var(--accent); border-color:var(--accent); }
+.concept.en-pause .defile > div { animation-play-state:paused; }
+@media (max-width:600px) {
+  .concept { height:440px; } .film { bottom:100px; }
+  .trio { gap:14px; font-size:.8rem; } .puce-offre { font-size:.78rem; padding:6px 11px; }
+  .pays-defile { font-size:.68rem; gap:4px 10px; }
+  .fiche-film ul li:nth-child(n+3) { display:none; }
+  .legende-film { padding:0 16px; }
+}
+
+/* ---- Accueil : recherche directe + raccourcis ---- */
+.hero-recherche { display:flex; gap:8px; margin:4px 0 12px; max-width:860px; padding:6px; border-radius:99px; border:1px solid rgba(232,213,163,.35); background:rgba(10,12,24,.7); box-shadow:0 0 50px -20px rgba(232,213,163,.35); -webkit-backdrop-filter:var(--flou); backdrop-filter:var(--flou); }
+.hero-recherche input { flex:1; min-width:0; font:inherit; font-size:1.02rem; padding:10px 16px; border:0; background:transparent !important; color:var(--encre); outline:none; }
+.hero-recherche button { font:inherit; font-weight:600; padding:10px 22px; border:0; border-radius:99px; background:var(--accent); color:#0b0a08; cursor:pointer; }
+.hero-recherche button:hover { filter:brightness(1.08); }
+.raccourcis { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+.raccourcis a { font-size:.86rem; padding:6px 14px; border-radius:99px; border:1px solid var(--trait); color:var(--encre); background:rgba(255,255,255,.03); }
+.raccourcis a b { color:var(--accent); font-weight:600; margin-left:4px; }
+.raccourcis a:hover { border-color:var(--accent); text-decoration:none; }
+:root[data-theme="clair"] .hero-recherche { background:rgba(255,255,255,.8); }
+@media (max-width:700px) {
+  .hero-recherche { border-radius:18px; flex-direction:column; } .hero-recherche button { border-radius:12px; }
+  .raccourcis { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } .raccourcis::-webkit-scrollbar { display:none; } .raccourcis a { flex:none; }
+}
+/* Réglages après essai : le film a besoin d'air sous ses barres de progression */
+.concept { height:470px; } .film { inset:46px 0 100px 0; }
+.p2 { gap:12px; } .p2 .mini-liste div:nth-child(3) { display:none; }
+@media (min-width:701px) { .p2 .mini-liste div:nth-child(3) { display:block; } }
+@media (max-width:600px) { .concept { height:520px; } .film { inset:50px 0 108px 0; } .p2 .reste b { font-size:2.6rem; } }
+
+/* ---- « L'essentiel » : quelques phrases en points, en tête de chaque page d'analyse ---- */
+.essentiel { margin:16px 0 8px; border-color:rgba(232,213,163,.3); background:linear-gradient(135deg, rgba(232,213,163,.07), rgba(10,12,24,.55) 60%); }
+.essentiel h3 { font:italic 400 1.5rem/1.1 "Instrument Serif", Georgia, serif; margin:0 0 10px; color:var(--accent); }
+.essentiel ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
+.essentiel li { position:relative; padding-left:22px; line-height:1.5; max-width:95ch; }
+.essentiel li::before { content:"✦"; position:absolute; left:0; top:.05em; color:var(--accent); font-size:.8em; }
+.essentiel li:first-child { color:var(--gris); font-size:.9rem; }
+.essentiel b { color:var(--encre); font-weight:600; }
+ul.puces { padding-left:18px; } ul.puces li { margin:3px 0; }
+
+/* ---- Limites : des fiches courtes au lieu d'un pavé ---- */
+.limites { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(330px,100%),1fr)); gap:14px; }
+.limites .carte h3 { font:400 1.35rem/1.15 "Instrument Serif", Georgia, serif; margin-bottom:10px; }
+.limites ul { margin:0; padding-left:18px; font-size:.9rem; color:var(--gris); line-height:1.55; }
+.limites li { margin:5px 0; } .limites li b { color:var(--encre); }
+
+/* ---- Pied de page en trois colonnes ---- */
+.pied-grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr)); gap:18px 28px; }
+.pied-grille h4 { margin:0 0 6px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.pied-grille ul { margin:0; padding-left:16px; } .pied-grille li { margin:3px 0; }

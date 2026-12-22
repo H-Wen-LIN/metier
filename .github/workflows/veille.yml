@@ -61,6 +61,18 @@ jobs:
       - name: Refaire le résumé
         run: python scripts/resumer.py
 
+      # Traduction des intitulés étrangers (hors ligne, modèles Argos gardés en cache entre deux matins).
+      - uses: actions/cache@v4
+        with:
+          path: .modeles
+          key: modeles-argos-v1
+      - name: Traduire les intitulés étrangers
+        continue-on-error: true
+        run: |
+          pip install ctranslate2 sentencepiece sacremoses packaging
+          pip install --no-deps argostranslate
+          python scripts/traduire.py
+
       - name: Enregistrer la donnée du jour (commit + push)
         run: |
           git config user.name "veille-bot"

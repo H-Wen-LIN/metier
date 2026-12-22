@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les offres — les métiers du marketing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=26">
+<style>
+  /* Onglets : toutes les offres / mes candidatures */
+  .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
+  .onglets button { font:inherit; font-size:1rem; padding:10px 18px; border:0; background:none; color:var(--gris); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .onglets button[aria-selected=true] { color:var(--encre); border-bottom-color:var(--accent); }
+  .onglets button b { color:var(--accent); font-weight:600; }
+
+  .recherche { display:grid; grid-template-columns:minmax(0,1fr) 210px 190px; gap:10px; align-items:end; }
+  .recherche label { display:flex; flex-direction:column; gap:4px; font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gris); }
+  .recherche input[type=search], .recherche select { font:inherit; font-size:1rem; padding:11px 14px; border:1px solid var(--trait); border-radius:12px; color:var(--encre); text-transform:none; letter-spacing:0; width:100%; min-width:0; }
+  .recherche input[type=search]:focus, .recherche select:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-doux); }
+  .vite { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .vite button { font:inherit; font-size:.86rem; padding:6px 14px; border:1px solid var(--trait); border-radius:99px; background:transparent; color:var(--encre); cursor:pointer; transition:all .2s; }
+  .vite button small { color:var(--gris); margin-left:6px; font-variant-numeric:tabular-nums; }
+  .vite button[aria-pressed=true] { background:var(--accent); color:#0b0a08; border-color:var(--accent); }
+  .vite button[aria-pressed=true] small { color:#0b0a08; opacity:.7; }
+  .vite button:hover { border-color:var(--accent); }
+  .ligne-outils { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:14px; font-size:.86rem; color:var(--gris); }
+  .ligne-outils .lien-bouton { font:inherit; font-size:.86rem; background:none; border:0; color:var(--accent); cursor:pointer; padding:0; }
+  .enregistrees { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .enregistrees > span { display:inline-flex; align-items:center; gap:6px; font-size:.84rem; padding:5px 6px 5px 12px; border-radius:99px; border:1px dashed rgba(232,213,163,.45); }
+  .enregistrees button { font:inherit; background:none; border:0; color:var(--encre); cursor:pointer; padding:0; }
+  .enregistrees .nv { color:#0b0a08; background:var(--accent); border-radius:99px; padding:0 7px; font-size:.72rem; font-weight:700; }
+  .enregistrees .x { color:var(--gris); padding:0 6px; }
+  #filtres-ici + * , .vue-offres > details.carte { margin-top:12px; }
+
+  /* Cartes d'offre */
+  .offre { display:grid; grid-template-columns:auto 1fr auto; gap:6px 14px; align-items:start; padding:16px 18px; }
+  .offre .drapeau { font-size:1.5rem; line-height:1.2; }
+  .offre .titre { font-weight:600; font-size:1.03rem; line-height:1.35; }
+  .offre .titre a { color:var(--encre); }
+  .offre .titre a:hover { color:var(--accent); text-decoration:none; }
+  .offre .qui { color:var(--gris); font-size:.88rem; margin-top:2px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tags span { font-size:.74rem; padding:2px 10px; border-radius:99px; border:1px solid var(--trait); color:var(--encre); white-space:nowrap; }
+  .tags .t-sal { color:var(--vert); border-color:rgba(159,224,180,.4); font-weight:600; }
+  .tags .t-new { background:var(--accent); color:#0b0a08; border-color:var(--accent); font-weight:700; }
+  .tags .t-rel { background:#f0a8a0; color:#1a0d0b; border-color:#f0a8a0; font-weight:700; }
+  .tags .t-niv { color:#111; border-color:transparent; }
+  .tags .t-src { color:var(--gris); }
+  .droite { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+  .etoile { font-size:1.35rem; line-height:1; background:none; border:0; cursor:pointer; color:var(--gris); padding:2px; transition:transform .2s; }
+  .etoile:hover { transform:scale(1.15); }
+  .etoile[aria-pressed=true] { color:var(--accent); text-shadow:0 0 14px rgba(232,213,163,.6); }
+  .postuler { font-size:.82rem; padding:5px 12px; border-radius:99px; border:1px solid var(--accent); color:var(--accent); white-space:nowrap; }
+  .postuler:hover { background:var(--accent); color:#0b0a08; text-decoration:none; }
+  .offre details { grid-column:2 / -1; margin-top:4px; }
+  .offre details summary { cursor:pointer; color:var(--accent); font-size:.86rem; width:max-content; list-style:none; }
+  .offre details summary::-webkit-details-marker { display:none; }
+  .offre details summary::before { content:"▸ "; } .offre details[open] summary::before { content:"▾ "; }
+  .exig { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px,100%),1fr)); gap:12px 22px; margin-top:10px; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.025); border:1px solid var(--trait); font-size:.88rem; }
+  .exig h4 { margin:0 0 4px; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
+  .exig ul { margin:0; padding-left:16px; } .exig p { margin:0; }
+  .exig .vide-info { color:var(--gris); font-style:italic; }
+  .plus { display:block; margin:18px auto 0; }
+  #titre-liste { margin-top:36px; }
+
+  /* Vue « Mes candidatures » : tableau en colonnes */
+  .stats-suivi { grid-template-columns:repeat(5,1fr); margin-bottom:16px; }
+  .tableau { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:start; }
+  .colonne { border:1px solid var(--trait); border-radius:16px; padding:10px; background:rgba(255,255,255,.02); min-height:120px; }
+  .colonne > h3 { margin:2px 4px 10px; font-size:.76rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); display:flex; justify-content:space-between; }
+  .colonne > h3 b { color:var(--accent); }
+  .ticket { border:1px solid var(--trait); border-radius:12px; padding:10px 12px; margin-bottom:8px; background:var(--carte-pleine); font-size:.86rem; }
+  .ticket a { color:var(--encre); font-weight:600; }
+  .ticket small { display:block; color:var(--gris); margin:2px 0 6px; }
+  .ticket .actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .ticket .actions button { font:inherit; font-size:.78rem; padding:2px 10px; border-radius:99px; border:1px solid var(--trait); background:none; color:var(--encre); cursor:pointer; }
+  .ticket .actions button:hover { border-color:var(--accent); color:var(--accent); }
+  .ticket textarea { width:100%; margin-top:6px; font:inherit; font-size:.8rem; padding:6px 8px; border-radius:8px; border:1px solid var(--trait); background:var(--carte) !important; color:var(--encre); resize:vertical; min-height:34px; }
+  .ticket label { font-size:.76rem; color:var(--gris); display:flex; gap:6px; align-items:center; margin-top:6px; }
+  .ticket input[type=date] { font:inherit; font-size:.78rem; padding:2px 6px; border-radius:8px; border:1px solid var(--trait); }
+  .ticket.rel { border-color:#f0a8a0; }
+  .colonne .rien { color:var(--gris); font-size:.82rem; font-style:italic; padding:6px; margin:0; }
+  .outils-suivi { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+  @media (max-width:900px) { .tableau { grid-template-columns:1fr 1fr; } .stats-suivi { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:700px) {
+    .recherche { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .recherche label:first-child { grid-column:1 / -1; }
+    .offre { grid-template-columns:auto 1fr; padding:14px; } .droite { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; }
+    .offre details { grid-column:1 / -1; }
+    .vite { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } .vite::-webkit-scrollbar { display:none; } .vite button { flex:none; }
+    .tableau { grid-template-columns:1fr; } .stats-suivi { grid-template-columns:repeat(2,1fr); }
+    .onglets button { padding:10px 12px; font-size:.95rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <h1>Les offres <small>— chercher, voir ce qu'on demande, suivre ses candidatures</small></h1>
+  <p class="sous" id="sous">Chargement des données…</p>
+
+  <div class="onglets" role="tablist">
+    <button role="tab" id="tab-offres" aria-selected="true">Toutes les offres</button>
+    <button role="tab" id="tab-suivi" aria-selected="false">★ Mes candidatures <b id="nb-suivies"></b></button>
+  </div>
+
+  <!-- ============ VUE 1 : TOUTES LES OFFRES ============ -->
+  <section id="vue-offres" class="vue-offres">
+    <div class="carte">
+      <div class="recherche">
+        <label>Mots-clés <input type="search" id="q" placeholder="ex. stage SEO Madrid, CRM, community manager…  (raccourci : /)" autocomplete="off"></label>
+        <label>Pays <select id="pays"></select></label>
+        <label>Tri <select id="tri"><option value="date">Plus récentes</option><option value="salaire">Salaire le plus haut</option><option value="titre">Intitulé A→Z</option></select></label>
+      </div>
+      <div class="vite" id="vite" aria-label="Filtres rapides"></div>
+      <div class="ligne-outils">
+        <span id="info-nouveaux"></span>
+        <button class="lien-bouton" id="enregistrer" type="button">☆ Enregistrer cette recherche</button>
+        <button class="lien-bouton" id="effacer" type="button">Tout effacer</button>
+      </div>
+      <div class="enregistrees" id="enregistrees"></div>
+    </div>
+    <div id="filtres-ici"></div>
+
+    <h2 id="titre-liste">Offres</h2>
+    <div class="liste" id="liste"></div>
+    <button class="plus" id="plus" hidden>Afficher 40 offres de plus</button>
+  </section>
+
+  <!-- ============ VUE 2 : MES CANDIDATURES ============ -->
+  <section id="vue-suivi" hidden>
+    <div class="chiffres stats-suivi" id="stats-suivi"></div>
+    <div class="tableau" id="tableau"></div>
+    <div class="outils-suivi">
+      <button id="export-csv" type="button">Exporter (Excel)</button>
+      <button id="export-json" type="button">Sauvegarder (fichier)</button>
+      <label class="bouton">Restaurer une sauvegarde<input type="file" id="import-json" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="note" style="margin-top:14px">Le suivi est enregistré dans <b>ce navigateur</b> uniquement : rien n'est envoyé nulle part, et il ne suit pas sur un autre appareil. Une offre suivie reste ici même si elle disparaît du site. Pensez à « Sauvegarder » de temps en temps : vider les données du navigateur efface le suivi.</p>
+  </section>
+
+  <footer id="pied"></footer>
+</main>
+
+<script src="assets/espace.js?v=3"></script>
+<script src="donnees.js"></script>
+<script src="assets/commun.js?v=26"></script>
+<script>
+/* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
+const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
+const lire = (k, defaut) => { try { return JSON.parse(localStorage.getItem(k)) ?? defaut; } catch (e) { return defaut; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let suivies = lire("candidatures", {});          // clé -> { statut, intitule, entreprise, lieu, url, source, date, pays, note, relance }
+let recherches = lire("recherches", []);         // [{ q, pays, vite:[], le:"AAAA-MM-JJ" }]
+const aujourdhui = () => new Date().toISOString().slice(0, 10);
+const aRelancer = s => !!(s && s.relance && s.relance <= aujourdhui() && (s.statut === "postule" || s.statut === "regarder"));
+let offresSel = [], affichees = 40, visitePrec = null, seulNouveaux = false;
+
+const pays = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; };
+const sansAccent = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const cle = o => srcOffre(o) + "|" + o.id;
+const ilYa = o => { const a = age(o); if (a == null || a < 0) return ""; const j = Math.floor(a); return j === 0 ? "du jour" : j === 1 ? "hier" : j < 31 ? `il y a ${j} j` : `il y a ${Math.round(j / 30)} mois`; };
+
+/* Filtres rapides : un clic, combinables. Les contrats (stage / alternance / CDI) s'additionnent entre eux. */
+const VITE = [
+  ["stage", "Stage", estStage, "contrat"],
+  ["alt", "Alternance", o => familleContrat(o) === "alt", "contrat"],
+  ["cdi", "CDI", o => familleContrat(o) === "cdi", "contrat"],
+  ["debutant", "Débutant accepté", debutantAccepte],
+  ["salaire", "Salaire affiché", o => o.smin != null || !!o.salaire],
+  ["distance", "Télétravail", teletravail],
+  ["recent", "Moins de 7 jours", o => { const a = age(o); return a != null && a >= 0 && a < 7; }],
+];
+const viteActifs = new Set();
+function passeVite(o, actifs = viteActifs) {
+  const contrats = VITE.filter(v => v[3] === "contrat" && actifs.has(v[0]));
+  if (contrats.length && !contrats.some(v => v[2](o))) return false;
+  return VITE.filter(v => v[3] !== "contrat" && actifs.has(v[0])).every(v => v[2](o));
+}
+
+function rendre(offres, D) {
+  offresSel = offres.map(o => Object.assign(o, { pays: pays(o), _cle: cle(o) }));
+  if (visitePrec === null) { visitePrec = lire("derniere-visite", ""); ecrire("derniere-visite", D.date); }
+  const sel = document.getElementById("pays"), avant = sel.value || sel.dataset.voulu || "";
+  const parPays = compter(offres, pays);
+  sel.innerHTML = `<option value="">Tous les pays (${offres.length.toLocaleString("fr-FR")})</option>` + parPays.map(([p, k]) => `<option value="${esc(p)}">${DRAPEAUX[p] || ""} ${esc(p)} (${k.toLocaleString("fr-FR")})</option>`).join("");
+  sel.value = parPays.some(([p]) => p === avant) ? avant : "";
+  delete sel.dataset.voulu;
+  afficher();
+}
+
+const motsDe = q => sansAccent(q).split(/\s+/).filter(Boolean);
+const texteDe = o => o._txt || (o._txt = sansAccent([o.intitule, o.entreprise, o.lieu, o.pays, o.source, libContratOffre(o), estStage(o) ? "stage" : "", (o.competences || []).join(" "), (o.outils || []).join(" ")].join(" ")));
+const estNouveau = o => !!visitePrec && (o.date || "") > visitePrec;
+function selection(q, p, actifs, nouveaux) {
+  const mots = motsDe(q);
+  return offresSel.filter(o => (!p || o.pays === p) && passeVite(o, actifs) && (!nouveaux || estNouveau(o)) && mots.every(m => texteDe(o).includes(m)));
+}
+
+function afficher(garderNombre) {
+  if (!garderNombre) affichees = 40;
+  const q = document.getElementById("q").value, p = document.getElementById("pays").value;
+  const liste = selection(q, p, viteActifs, seulNouveaux);
+  const tri = document.getElementById("tri").value;
+  liste.sort(tri === "titre" ? (a, b) => (a.intitule || "").localeCompare(b.intitule || "", "fr")
+    : tri === "salaire" ? (a, b) => (b.smax ?? b.smin ?? -1) - (a.smax ?? a.smin ?? -1)
+    : (a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  // Compteur de chaque filtre rapide : combien il en resterait en l'ajoutant.
+  const base = selection(q, p, new Set(), seulNouveaux);
+  document.getElementById("vite").innerHTML = VITE.map(([k, l]) => {
+    const essai = new Set(viteActifs); essai.add(k);
+    const n = viteActifs.has(k) ? liste.length : base.filter(o => passeVite(o, essai)).length;
+    return `<button type="button" data-vite="${k}" aria-pressed="${viteActifs.has(k)}">${l}<small>${n.toLocaleString("fr-FR")}</small></button>`;
+  }).join("") + `<button type="button" id="b-nouveaux" aria-pressed="${seulNouveaux}">✦ Nouvelles depuis ma visite<small>${visitePrec ? offresSel.filter(estNouveau).length.toLocaleString("fr-FR") : "—"}</small></button>`;
+  document.getElementById("info-nouveaux").textContent = visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.";
+
+  majEnregistrees();
+  document.getElementById("titre-liste").innerHTML = `${liste.length.toLocaleString("fr-FR")} offre${liste.length > 1 ? "s" : ""} <small>— ${tri === "salaire" ? "salaire le plus haut d'abord" : tri === "titre" ? "par intitulé" : "les plus récentes d'abord"}</small>`;
+  document.getElementById("liste").innerHTML = liste.length ? liste.slice(0, affichees).map(carte).join("")
+    : `<p class="vide">Aucune offre ne correspond. Retirez un filtre rapide ou un mot, ou changez de pays.</p>`;
+  document.getElementById("plus").hidden = liste.length <= affichees;
+  document.getElementById("nb-suivies").textContent = Object.keys(suivies).length || "";
+}
+
+/* « Ce qu'on demande » : uniquement ce que la source transmet ; sinon on le dit. */
+function exigences(o) {
+  const exp = o.exp_ans != null || o.exp_exige ? trancheExp(o) : null;
+  const conditions = [o.temps === "partiel" ? "Temps partiel" : o.temps ? "Temps plein" : "", teletravail(o) ? "Télétravail possible" : "",
+    o.secteur ? secteurCourt(o.secteur) : "", o.postes > 1 ? `${o.postes} postes` : ""].filter(Boolean).map(esc).join(" · ");
+  const blocs = [
+    ["Expérience", exp && `<p>${esc(exp)}</p>`],
+    ["Formation", o.formation && `<p>${esc(o.formation)}${o.qualification ? ` · ${esc(o.qualification)}` : ""}</p>`],
+    ["Compétences demandées", o.competences && o.competences.length && `<ul>${o.competences.slice(0, 6).map(c => `<li>${esc(c)}</li>`).join("")}</ul>`],
+    ["Outils cités", o.outils && o.outils.length && `<p>${o.outils.map(esc).join(" · ")}</p>`],
+    ["Conditions", conditions && `<p>${conditions}</p>`],
+  ].filter(b => b[1]);
+  if (!blocs.length) return `<div class="exig"><p class="vide-info">${esc(srcOffre(o))} ne transmet pas le détail des exigences : il est dans l'annonce d'origine (bouton « Voir l'annonce »).</p></div>`;
+  return `<div class="exig">${blocs.map(([t, h]) => `<div><h4>${t}</h4>${h}</div>`).join("")}</div>`;
+}
+
+function carte(o) {
+  const s = suivies[o._cle], k = niv(o), sal = salaireCourt(o), quand = ilYa(o);
+  const contrat = estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o);
+  return `<article class="item offre" data-cle="${esc(o._cle)}">
+    <div class="drapeau" title="${esc(o.pays)}">${DRAPEAUX[o.pays] || "🌐"}</div>
+    <div>
+      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.intitule)}</a>` : esc(o.intitule)}</div>
+      <div class="qui">${esc(o.entreprise || "Employeur non précisé")} · ${esc(o.lieu || o.pays)}</div>
+      <div class="tags">${estNouveau(o) ? `<span class="t-new">nouveau</span>` : ""}${aRelancer(s) ? `<span class="t-rel">à relancer</span>` : ""}<span>${esc(contrat)}</span>${sal ? `<span class="t-sal">${esc(sal)}</span>` : ""}<span class="t-niv" style="background:${COUL_NIV[k]}">${libNiv(k)}</span>${debutantAccepte(o) ? `<span>Débutant accepté</span>` : ""}${teletravail(o) ? `<span>Télétravail</span>` : ""}${quand ? `<span title="publiée le ${dateFr(o.date)}">${quand}</span>` : ""}<span class="t-src" title="Site d'origine">${esc(srcOffre(o))}</span></div>
+    </div>
+    <div class="droite">
+      <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}" title="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}">${s ? "★" : "☆"}</button>
+      ${o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>` : ""}
+    </div>
+    <details><summary>Ce qu'on demande</summary>${exigences(o)}</details>
+  </article>`;
+}
+
+/* ---- Recherches enregistrées : une alerte sans e-mail — « +n » = publiées après l'enregistrement ---- */
+function majEnregistrees() {
+  document.getElementById("enregistrees").innerHTML = recherches.map((r, i) => {
+    const tout = selection(r.q, r.pays, new Set(r.vite), false);
+    const nv = tout.filter(o => (o.date || "") > r.le).length;
+    const nom = [r.q && `« ${r.q} »`, r.pays, ...r.vite.map(k => (VITE.find(v => v[0] === k) || [, k])[1])].filter(Boolean).join(" · ") || "toutes les offres";
+    return `<span><button type="button" data-ouvrir="${i}" title="Relancer cette recherche">${esc(nom)} <small class="note">${tout.length}</small></button>${nv ? `<b class="nv" title="publiées après l'enregistrement">+${nv}</b>` : ""}<button type="button" class="x" data-suppr="${i}" aria-label="Supprimer cette recherche">×</button></span>`;
+  }).join("");
+}
+document.getElementById("enregistrer").addEventListener("click", () => {
+  const r = { q: document.getElementById("q").value.trim(), pays: document.getElementById("pays").value, vite: [...viteActifs], le: (Commun.D && Commun.D.date) || aujourdhui() };
+  if (!recherches.some(x => JSON.stringify([x.q, x.pays, x.vite]) === JSON.stringify([r.q, r.pays, r.vite]))) { recherches.push(r); ecrire("recherches", recherches); }
+  majEnregistrees();
+});
+document.getElementById("enregistrees").addEventListener("click", e => {
+  const o = e.target.closest("[data-ouvrir]"), x = e.target.closest("[data-suppr]");
+  if (x) { recherches.splice(+x.dataset.suppr, 1); ecrire("recherches", recherches); majEnregistrees(); return; }
+  if (!o) return;
+  const r = recherches[+o.dataset.ouvrir];
+  document.getElementById("q").value = r.q; document.getElementById("pays").value = r.pays;
+  viteActifs.clear(); r.vite.forEach(k => viteActifs.add(k)); afficher();
+});
+document.getElementById("effacer").addEventListener("click", () => {
+  document.getElementById("q").value = ""; document.getElementById("pays").value = ""; viteActifs.clear(); seulNouveaux = false; afficher();
+});
+document.getElementById("vite").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "b-nouveaux") seulNouveaux = !seulNouveaux;
+  else { const k = b.dataset.vite; viteActifs.has(k) ? viteActifs.delete(k) : viteActifs.add(k); }
+  afficher();
+});
+
+/* ---- Suivre / ne plus suivre ---- */
+function basculerSuivi(k) {
+  if (suivies[k]) delete suivies[k];
+  else {
+    const o = offresSel.find(x => x._cle === k); if (!o) return;
+    suivies[k] = { statut: "regarder", intitule: o.intitule, entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
+                   date: o.date, pays: o.pays, niveau: o.niveau, contrat: o.contrat, alternance: o.alternance, nature: o.nature,
+                   salaire: o.salaire, smin: o.smin, smax: o.smax, ajoute: aujourdhui() };
+  }
+  ecrire("candidatures", suivies);
+}
+document.getElementById("liste").addEventListener("click", e => {
+  const b = e.target.closest(".etoile"); if (!b) return;
+  basculerSuivi(b.closest(".offre").dataset.cle); afficher(true);
+});
+
+/* ---- Vue « Mes candidatures » : 4 colonnes, on fait avancer chaque offre d'un clic ---- */
+function tableau() {
+  const tout = Object.entries(suivies);
+  const n = s => tout.filter(([, v]) => v.statut === s).length, envoyees = n("postule") + n("entretien") + n("refuse");
+  document.getElementById("stats-suivi").innerHTML = [[tout.length, "offres suivies"], [envoyees, "candidatures envoyées"], [n("entretien"), "entretiens"],
+    [tout.filter(([, v]) => aRelancer(v)).length, "à relancer aujourd'hui"], [envoyees ? pct(n("entretien"), envoyees) + " %" : "—", "des candidatures mènent à un entretien"]]
+    .map(([v, l]) => `<div class="chiffre"><b>${v}</b><span>${l}</span></div>`).join("");
+  document.getElementById("tableau").innerHTML = STATUTS.map(([s, l], i) => {
+    const lot = tout.filter(([, v]) => v.statut === s).sort((a, b) => (aRelancer(b[1]) - aRelancer(a[1])) || (b[1].ajoute || b[1].date || "").localeCompare(a[1].ajoute || a[1].date || ""));
+    return `<div class="colonne"><h3>${l} <b>${lot.length}</b></h3>${lot.length ? lot.map(([k, v]) => `
+      <div class="ticket${aRelancer(v) ? " rel" : ""}" data-cle="${esc(k)}">
+        ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.intitule)}</a>` : `<b>${esc(v.intitule)}</b>`}
+        <small>${DRAPEAUX[v.pays] || ""} ${esc(v.entreprise || "employeur non précisé")} · ${esc(v.lieu || v.pays || "")}${aRelancer(v) ? ` · <b style="color:#f0a8a0">à relancer</b>` : ""}</small>
+        <div class="actions">${i > 0 ? `<button data-vers="${STATUTS[i - 1][0]}" title="Revenir à « ${STATUTS[i - 1][1]} »">←</button>` : ""}${i < STATUTS.length - 1 ? `<button data-vers="${STATUTS[i + 1][0]}">${STATUTS[i + 1][1]} →</button>` : ""}<button data-retirer title="Ne plus suivre">×</button></div>
+        <textarea data-champ="note" placeholder="Note : contact, lettre envoyée le…" aria-label="Note">${esc(v.note || "")}</textarea>
+        <label>Relancer le <input type="date" data-champ="relance" value="${esc(v.relance || "")}"></label>
+      </div>`).join("") : `<p class="rien">${i === 0 ? "Cliquez sur ☆ d'une offre pour la mettre ici." : "Rien pour l'instant."}</p>`}</div>`;
+  }).join("");
+  document.getElementById("nb-suivies").textContent = tout.length || "";
+}
+document.getElementById("tableau").addEventListener("click", e => {
+  const t = e.target.closest(".ticket"), b = e.target.closest("button"); if (!t || !b) return;
+  const k = t.dataset.cle;
+  if (b.dataset.vers) suivies[k].statut = b.dataset.vers;
+  if (b.hasAttribute("data-retirer")) { if (!confirm("Ne plus suivre cette offre ?")) return; delete suivies[k]; }
+  ecrire("candidatures", suivies); tableau();
+});
+document.getElementById("tableau").addEventListener("change", e => {
+  const c = e.target.dataset.champ; if (!c) return;
+  const k = e.target.closest(".ticket").dataset.cle;
+  suivies[k][c] = e.target.value; ecrire("candidatures", suivies);
+  if (c === "relance") tableau();
+});
+
+/* ---- Onglets ---- */
+function vue(suivi) {
+  document.getElementById("vue-offres").hidden = suivi; document.getElementById("vue-suivi").hidden = !suivi;
+  document.getElementById("tab-offres").setAttribute("aria-selected", !suivi); document.getElementById("tab-suivi").setAttribute("aria-selected", suivi);
+  if (suivi) tableau(); else if (Commun.D) afficher(true);
+  if ((location.hash === "#suivi") !== suivi) history.replaceState(null, "", suivi ? "#suivi" : location.pathname + location.search);
+  document.querySelectorAll(".barre-bas a").forEach(a => a.classList.toggle("ici", a.getAttribute("href") === (suivi ? "offres.html#suivi" : "offres.html")));
+}
+document.getElementById("tab-offres").addEventListener("click", () => vue(false));
+document.getElementById("tab-suivi").addEventListener("click", () => vue(true));
+window.addEventListener("hashchange", () => vue(location.hash === "#suivi"));
+
+let minuterie;
+document.getElementById("q").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(() => afficher(), 200); });
+["pays", "tri"].forEach(id => document.getElementById(id).addEventListener("change", () => afficher()));
+document.getElementById("plus").addEventListener("click", () => { affichees += 40; afficher(true); });
+// « / » place le curseur dans la recherche.
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); vue(false); document.getElementById("q").focus(); } });
+
+/* ---- Export / import ---- */
+function telecharger(nom, contenu, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenu], { type }));
+  a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById("export-json").addEventListener("click", () =>
+  telecharger(`candidatures-${aujourdhui()}.json`, JSON.stringify(suivies, null, 1), "application/json"));
+document.getElementById("export-csv").addEventListener("click", () => {
+  const lib = Object.fromEntries(STATUTS);
+  const cellule = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lignes = [["Statut", "Intitulé", "Entreprise", "Lieu", "Pays", "Source", "Publiée le", "Relancer le", "Note", "Lien"]]
+    .concat(Object.values(suivies).map(v => [lib[v.statut], v.intitule, v.entreprise, v.lieu, v.pays, v.source, v.date, v.relance, v.note, v.url]));
+  // « ; » et BOM UTF-8 : Excel en français l'ouvre directement, accents compris.
+  telecharger(`candidatures-${aujourdhui()}.csv`, "﻿" + lignes.map(l => l.map(cellule).join(";")).join("\r\n"), "text/csv");
+});
+document.getElementById("import-json").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const lu = JSON.parse(await f.text());
+    if (!lu || typeof lu !== "object" || Array.isArray(lu) || !Object.values(lu).every(v => v && typeof v.intitule === "string" && STATUTS.some(([k]) => k === v.statut)))
+      throw new Error("ce fichier n'est pas une sauvegarde de candidatures");
+    const n = Object.keys(lu).filter(k => !suivies[k]).length;
+    if (!confirm(`Ajouter ${n} candidature(s) de la sauvegarde ? Celles déjà suivies ici sont remplacées par la version du fichier.`)) return;
+    Object.assign(suivies, lu); ecrire("candidatures", suivies); tableau();
+  } catch (err) { alert("Restauration impossible : " + err.message); }
+  e.target.value = "";
+});
+
+/* ---- Paramètres venus de l'accueil : ?q=…, ?pays=…, ?vite=alt,stage, ?nouveaux=1, #suivi ---- */
+const P = new URLSearchParams(location.search);
+if (P.get("q")) document.getElementById("q").value = P.get("q");
+if (P.get("pays")) document.getElementById("pays").dataset.voulu = P.get("pays");
+(P.get("vite") || "").split(",").filter(k => VITE.some(v => v[0] === k)).forEach(k => viteActifs.add(k));
+if (P.get("nouveaux")) seulNouveaux = true;
+if (location.hash === "#suivi") vue(true);
+
+Commun.demarrer(rendre);
+</script>
+</body>
+</html>
