@@ -78,10 +78,10 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=28"></script>
+<script src="assets/commun.js?v=29"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js"></script>
-<script src="assets/globe.js?v=4"></script>
+<script src="assets/globe.js?v=5"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -200,6 +200,22 @@ const FONDS = {
 carte = L.map("map", { scrollWheelZoom: false, zoomSnap: .5, zoomControl: true, minZoom: 2, worldCopyJump: false,
                        maxBounds: [[-75, -180], [85, 180]], maxBoundsViscosity: 1 }).setView(...VUES.france);
 FONDS.gris.addTo(carte);
+// Contours des pays dessinés depuis un fichier du site : la carte reste lisible même si les tuiles ne chargent pas.
+fetch("assets/countries-110m.json").then(r => r.json()).then(m => {
+  // Les morceaux qui traversent la ligne de changement de date (Russie, Fidji) tracent un trait sur toute la carte : on les retire.
+  // On rabat ces points sur le bord le plus proche (±180°) au lieu de les relier à travers le monde.
+  const rabattre = poly => poly.map(anneau => { const x = anneau.map(p => p[0]);
+    if (Math.max(...x) - Math.min(...x) < 180) return anneau;
+    const est = x.filter(v => v > 0).length >= x.length / 2;
+    return anneau.map(([lo, la]) => [est ? (lo < 0 ? 180 : lo) : (lo > 0 ? -180 : lo), la]); });
+  const sansTrait = f => { const g = f.geometry; if (!g) return f;
+    if (g.type === "Polygon") return { ...f, geometry: { type: "Polygon", coordinates: rabattre(g.coordinates) } };
+    if (g.type === "MultiPolygon") return { ...f, geometry: { type: "MultiPolygon", coordinates: g.coordinates.map(rabattre) } };
+    return f; };
+  const pays = topojson.feature(m, m.objects.countries).features.filter(f => f.properties.name !== "Antarctica").map(sansTrait).filter(Boolean);
+  L.geoJSON({ type: "FeatureCollection", features: pays }, { interactive: false,
+    style: { color: "#9db8e8", weight: .7, opacity: .55, fillColor: "#1a2238", fillOpacity: .55 } }).addTo(carte).bringToBack();
+}).catch(() => {});
 // Grappes : un chiffre par zone tant qu'on est loin, les points individuels dès qu'on zoome.
 calque = L.markerClusterGroup({
   maxClusterRadius: 45, disableClusteringAtZoom: 12, spiderfyOnMaxZoom: true, showCoverageOnHover: false, chunkedLoading: true,

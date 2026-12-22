@@ -64,15 +64,27 @@ SITES = {
                         [f"https://wuzzuf.net/sitemap-job-{i}.xml" for i in range(1, 6)]),
     "Wuzzuf (Arabie saoudite)": ("wuzzuf.net", r"wuzzuf\.net/saudi/jobs/p/[a-z0-9]+-(.+)-saudi-arabia$",
                                  [f"https://wuzzuf.net/sitemap-saudi-job-{i}.xml" for i in range(1, 4)]),
-    "Rozee (Pakistan)": ("www.rozee.pk", r"rozee\.pk/(.+)-jobs-\d+$", ["https://www.rozee.pk/sitemap/jobs.xml"]),
     "VietnamWorks (Vietnam)": ("www.vietnamworks.com", r"vietnamworks\.com/(.+)-\d{15,}-\d+-jv$", ["https://www.vietnamworks.com/sitemap/jobs.xml"]),
+    "Magneto (Colombie)": ("www.magneto365.com", r"magneto365\.com/co/empleos/(.+)-\d+$", ["https://sitemaps.magneto365.com/sitemap-jobs.xml"]),
+    "Posao.hr (Croatie)": ("www.posao.hr", r"posao\.hr/oglasi/([^/]+)/\d+/?$", ["https://www.posao.hr/sitemaps-main.xml.gz"]),
+    "Zaplata (Bulgarie)": ("www.zaplata.bg", r"zaplata\.bg/[^/]+/[^/]+/\d+/([^/]+)/?$",
+                           [f"https://www.zaplata.bg/sitemaps/sitemap-ads-{i}.xml" for i in range(1, 4)]),
+    "Maukerja (Malaisie)": ("www.maukerja.my", r"maukerja\.my/job/[A-Za-z0-9]{10}-(.+)$",
+                            ["https://www.maukerja.my/mk_job1.xml", "https://www.maukerja.my/mk_job2.xml"]),
+    "Trabajando (Chili)": ("www.trabajando.cl", r"trabajando\.cl/trabajo/\d+-(.+)$"),
+    "JustJoin.it (Pologne)": ("justjoin.it", r"justjoin\.it/job-offer/(.+)$"),
+    "EmploiDakar (Sénégal)": ("www.emploidakar.com", r"emploidakar\.com/offre-demploi/([^/]+)/?$",
+                              ["https://www.emploidakar.com/job_listing-sitemap.xml"]),
+    "Merojob (Népal)": ("merojob.com", r"merojob\.com/([a-z0-9-]+)-\d+/?$"),
+    "Alfred (Islande)": ("alfred.is", r"alfred\.is/starf/(.+)$"),
+    "Vrabotuvanje (Macédoine du Nord)": ("www.vrabotuvanje.com.mk", r"vrabotuvanje\.com\.mk/rabota/[0-9a-f-]{36}/(.+)$"),
     "Jobbird (Pays-Bas)": ("www.jobbird.com", r"jobbird\.com/nl/vacature/\d+-(.+)$",
                            [f"https://www.jobbird.com/nl/sitemaps/jobs.xml?page={i}" for i in range(1, 30)]),
 }
 # Faux amis : le mot « marketing » est dans le nom de l'entreprise, pas dans le poste.
 EXCLURE = re.compile(r"call-center|telemarketing|marketing-services|geobpo|logistiek|magazijn|chauffeur|chofer|vendedor|promotor-a?-de-ventas|"
                      r"guardia|ejecutivo-a?-de-ventas|asesor-a?-de-ventas|agente-de-venta|operario|preventie|developer|ingenier|"
-                     r"lärare|larare|saljare|säljare|doktorand|engineer|tehnoloog|teenindaja|keukenmedewerker|leerkracht|distributeur|software-engineer|full-stack|conductor|repartidor|cajero|almacen|mozo|limpieza|seguridad", re.I)
+                     r"lärare|larare|saljare|säljare|doktorand|engineer|tehnoloog|teenindaja|moderator|architect|entwickler|keukenmedewerker|leerkracht|distributeur|software-engineer|full-stack|conductor|repartidor|cajero|almacen|mozo|limpieza|seguridad", re.I)
 SOUS_SITEMAP = re.compile(r"job|offre|emploi|vacanc|oferta|vaga|empleo|locuri|listing|aviso", re.I)
 
 # Intitulé (minuscules, tirets) -> code ROME du site ; le premier motif qui correspond gagne.
@@ -92,7 +104,7 @@ ROME = [
      r"performance-marketing|\bgrowth\b", "M1718"),
     (r"\bkommunikat|\bcomunicaci|\bcomunicaç|\bcommunication|\bcommunicatie|\bkommunikation|\bkomunik|\bpresse\b|"
      r"relations-publiques|public-relations|relaciones-publicas", "E1112"),
-    (r"(?<!tele)marketing|mercadeo|marketeur|marketeer|turundus|marknadsf|marknads", "M1705"),
+    (r"(?<!tele)marketing|mercadeo|marketeur|marketeer|turundus|marknadsf|marknads|markadss|маркетинг|marketinga|marketingu", "M1705"),
 ]
 ROME = [(re.compile(m), c) for m, c in ROME]
 

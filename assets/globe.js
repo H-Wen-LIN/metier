@@ -13,6 +13,7 @@ const Globe3D = (() => {
     "Afrique du Sud": ["South Africa", -29, 24], "Chili": ["Chile", -33, -71], "Pérou": ["Peru", -9.2, -75], "Lettonie": ["Latvia", 56.9, 24.6],
     "Estonie": ["Estonia", 58.6, 25],
     "Lituanie": ["Lithuania", 55.2, 23.9], "Équateur": ["Ecuador", -1.5, -78.4], "Panama": ["Panama", 8.6, -80.1], "Venezuela": ["Venezuela", 7, -66], "Serbie": ["Serbia", 44, 20.9], "Hongrie": ["Hungary", 47.2, 19.4], "Nigeria": ["Nigeria", 9.1, 8.7], "Ghana": ["Ghana", 7.9, -1], "Kenya": ["Kenya", 0.2, 37.9], "Ouganda": ["Uganda", 1.4, 32.3], "Égypte": ["Egypt", 26.8, 30.8], "Arabie saoudite": ["Saudi Arabia", 23.9, 45.1], "Pakistan": ["Pakistan", 30.4, 69.3], "Vietnam": ["Vietnam", 14.1, 108.3], "Suède": ["Sweden", 62, 15],
+    "Colombie": ["Colombia", 4.6, -74.1], "Croatie": ["Croatia", 45.1, 15.2], "Bulgarie": ["Bulgaria", 42.7, 25.5], "Malaisie": ["Malaysia", 4.2, 101.9], "Sénégal": ["Senegal", 14.5, -14.5], "Népal": ["Nepal", 28.4, 84.1], "Islande": ["Iceland", 64.9, -19], "Macédoine du Nord": ["Macedonia", 41.6, 21.7],
   };
   const fr = s => s.toLocaleString("fr-FR");
 
@@ -40,7 +41,7 @@ const Globe3D = (() => {
       boite.classList.add("sans-globe");
     } else {
       let monde;
-      try { monde = await (await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")).json(); }
+      try { monde = await (await fetch("assets/countries-110m.json")).json(); }
       catch (e) { boite.classList.add("sans-globe"); }
       if (monde) {
         const terres = topojson.feature(monde, monde.objects.countries).features.filter(f => f.properties.name !== "Antarctica");
