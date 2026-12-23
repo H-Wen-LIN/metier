@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=29">
+<link rel="stylesheet" href="assets/commun.css?v=30">
 </head>
 <body>
 <main>
@@ -32,6 +32,18 @@
 
   <!-- ============ COMMENT ÇA MARCHE : trois temps, vrais chiffres ============ -->
   <ol class="trois" id="trois"></ol>
+
+  <!-- ============ CARTE DU SITE : un besoin → une page ============ -->
+  <h2>Par où commencer <small>— choisis ce que tu veux faire</small></h2>
+  <div class="carte-site">
+    <div class="cs-centre">Trouver un poste en marketing</div>
+    <div class="cs-branches">
+      <div class="cs-b"><b>1 · Chercher</b><a href="offres.html#selection">Ma sélection <small>les offres pour mon profil</small></a><a href="offres.html">Toutes les offres <small>mots-clés, pays, filtres</small></a></div>
+      <div class="cs-b"><b>2 · Comparer</b><a href="pays.html">Les pays <small>continents, fiches</small></a><a href="salaires.html">Les salaires</a><a href="recruteurs.html">Qui recrute</a></div>
+      <div class="cs-b"><b>3 · Préparer</b><a href="exigences.html">Ce qu'on demande</a><a href="cv.html">Adapter mon CV <small>à une offre et à un pays</small></a></div>
+      <div class="cs-b"><b>4 · Postuler et suivre</b><a href="offres.html#suivi">Mes candidatures <small>relances, export</small></a></div>
+    </div>
+  </div>
 
   <!-- ============ 1. FILTRES (posés par commun.js) ============ -->
   <div id="filtres-ici"></div>
@@ -78,7 +90,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=31"></script>
+<script src="assets/commun.js?v=32"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js"></script>
 <script src="assets/globe.js?v=6"></script>

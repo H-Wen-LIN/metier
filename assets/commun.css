@@ -487,3 +487,15 @@ a { color:var(--accent); }
 .haut-page { position:fixed; right:18px; bottom:86px; z-index:50; width:44px; height:44px; border-radius:50%; border:1px solid var(--trait); background:var(--carte-pleine); color:var(--accent); font-size:1.2rem; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .25s; }
 .haut-page.vu { opacity:1; pointer-events:auto; }
 @media (min-width:900px) { .haut-page { bottom:24px; } }
+/* Carte du site (mind map) : un centre, quatre branches = quatre étapes */
+.carte-site { margin-bottom:28px; display:grid; grid-template-columns:200px 1fr; gap:0 28px; align-items:center; }
+.cs-centre { font-family:"Instrument Serif",serif; font-size:1.5rem; line-height:1.15; color:var(--accent); padding:18px; border:1px solid var(--accent); border-radius:16px; text-align:center; position:relative; }
+.cs-centre::after { content:""; position:absolute; right:-28px; top:50%; width:28px; border-top:1px solid var(--accent); }
+.cs-branches { display:grid; gap:10px; border-left:1px solid var(--accent); padding-left:20px; }
+.cs-b { display:flex; flex-wrap:wrap; gap:8px; align-items:center; position:relative; }
+.cs-b::before { content:""; position:absolute; left:-20px; top:50%; width:14px; border-top:1px solid var(--accent); }
+.cs-b > b { min-width:150px; font-weight:600; font-size:.92rem; }
+.cs-b a { font-size:.88rem; padding:6px 12px; border:1px solid var(--trait); border-radius:99px; color:var(--encre); }
+.cs-b a:hover { border-color:var(--accent); text-decoration:none; }
+.cs-b a small { color:var(--gris); margin-left:4px; }
+@media (max-width:700px) { .carte-site { grid-template-columns:1fr; gap:14px; } .cs-centre::after { display:none; } .cs-b > b { width:100%; } }
