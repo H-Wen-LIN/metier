@@ -24,14 +24,14 @@ const Globe3D = (() => {
     const force = k => Math.pow(Math.log(1 + k) / Math.log(1 + max), 1.2);       // 0..1, échelle log : la France n'écrase pas tout
     const teinte = k => `rgba(232, 213, 163, ${0.18 + 0.6 * force(k)})`;
 
-    liste.innerHTML = comptes.map(([p, k]) =>
-      `<button type="button" data-pays="${p}"><span>${DRAPEAUX[p] || "🌐"} ${p}</span><b>${fr(k)}</b></button>`).join("");
+    liste.innerHTML = parContinent(comptes).map(([c, l]) => `<p class="continent">${c} <small>· ${fr(l.reduce((t, x) => t + x[1], 0))} offres</small></p>` +
+      l.map(([p, k]) => `<button type="button" data-pays="${p}"><span>${drapeau(p)} ${p}</span><b>${fr(k)}</b></button>`).join("")).join("");
     const fiche = document.createElement("div");
     fiche.className = "globe-fiche";
     boite.appendChild(fiche);
     const montrer = p => {
       const k = (comptes.find(c => c[0] === p) || [, 0])[1];
-      fiche.innerHTML = `<span class="globe-pays">${DRAPEAUX[p] || "🌐"} ${p}</span><b>${fr(k)}</b> offres, tous métiers
+      fiche.innerHTML = `<span class="globe-pays">${drapeau(p)} ${p}</span><b>${fr(k)}</b> offres, tous métiers
         <a href="offres.html?pays=${encodeURIComponent(p)}">Voir les offres</a> <a href="pays.html#${encodeURIComponent(p)}" class="discret">La fiche du pays</a>`;
       fiche.classList.add("vue");
       liste.querySelectorAll("button").forEach(b => b.classList.toggle("actif", b.dataset.pays === p));
@@ -59,7 +59,7 @@ const Globe3D = (() => {
           .polygonStrokeColor(f => parNom.has(f.properties.name) ? "rgba(255, 240, 200, 0.9)" : "rgba(170, 190, 235, 0.35)")
           .polygonLabel(f => {
             const c = parNom.get(f.properties.name);
-            return c ? `<div class="globe-bulle">${DRAPEAUX[c[0]] || ""} <b>${c[0]}</b><br>${fr(c[1])} offres — cliquer pour les voir</div>` : "";
+            return c ? `<div class="globe-bulle">${drapeau(c[0])} <b>${c[0]}</b><br>${fr(c[1])} offres — cliquer pour les voir</div>` : "";
           })
           .onPolygonClick(f => { const c = parNom.get(f.properties.name); if (c) aller(c[0]); })
           .onPolygonHover(f => { zone.style.cursor = f && parNom.has(f.properties.name) ? "pointer" : ""; })
@@ -67,7 +67,7 @@ const Globe3D = (() => {
           // Singapour est trop petit pour la carte au 1:110 m : un point le remplace.
           .pointsData(comptes.filter(([p]) => p === "Singapour").map(([p, k]) => ({ p, k, lat: 1.35, lng: 103.8 })))
           .pointColor(() => "#e8d5a3").pointAltitude(0.02).pointRadius(0.7)
-          .pointLabel(d => `<div class="globe-bulle">${DRAPEAUX[d.p]} <b>${d.p}</b><br>${fr(d.k)} offres</div>`)
+          .pointLabel(d => `<div class="globe-bulle">${drapeau(d.p)} <b>${d.p}</b><br>${fr(d.k)} offres</div>`)
           .onPointClick(d => aller(d.p));
         const mat = g.globeMaterial();
         mat.color.set("#0b1226"); mat.emissive && mat.emissive.set("#060a18"); mat.shininess = 4;

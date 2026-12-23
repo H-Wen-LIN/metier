@@ -80,6 +80,15 @@ const paysOffre = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s
 const DRAPEAUX = { "France": "🇫🇷", "Royaume-Uni": "🇬🇧", "États-Unis": "🇺🇸", "Canada": "🇨🇦", "Australie": "🇦🇺", "Inde": "🇮🇳", "Pologne": "🇵🇱", "Brésil": "🇧🇷", "Espagne": "🇪🇸", "Allemagne": "🇩🇪", "Belgique": "🇧🇪", "Suisse": "🇨🇭", "Tunisie": "🇹🇳", "Roumanie": "🇷🇴", "Argentine": "🇦🇷", "Portugal": "🇵🇹", "Pays-Bas": "🇳🇱", "Italie": "🇮🇹", "Autriche": "🇦🇹", "Mexique": "🇲🇽", "Nouvelle-Zélande": "🇳🇿", "Singapour": "🇸🇬", "Afrique du Sud": "🇿🇦", "Chili": "🇨🇱", "Pérou": "🇵🇪", "Lettonie": "🇱🇻", "Estonie": "🇪🇪", "Lituanie": "🇱🇹", "Équateur": "🇪🇨", "Panama": "🇵🇦", "Venezuela": "🇻🇪", "Serbie": "🇷🇸", "Hongrie": "🇭🇺", "Nigeria": "🇳🇬", "Ghana": "🇬🇭", "Kenya": "🇰🇪", "Ouganda": "🇺🇬", "Égypte": "🇪🇬", "Arabie saoudite": "🇸🇦", "Pakistan": "🇵🇰", "Vietnam": "🇻🇳", "Suède": "🇸🇪", "Colombie": "🇨🇴", "Croatie": "🇭🇷", "Bulgarie": "🇧🇬", "Malaisie": "🇲🇾", "Sénégal": "🇸🇳", "Népal": "🇳🇵", "Islande": "🇮🇸", "Macédoine du Nord": "🇲🇰" };
 /* Intitulé affiché : la traduction française quand l'offre est étrangère (scripts/traduire.py), sinon l'original. */
 const titreFr = o => o.titre_fr || o.intitule || "";
+/* Pays : code ISO (pour le drapeau en image, lisible partout, Windows compris) et continent. */
+const PAYS_INFO = {"France": ["fr", "Europe"], "Royaume-Uni": ["gb", "Europe"], "États-Unis": ["us", "Amérique du Nord"], "Canada": ["ca", "Amérique du Nord"], "Australie": ["au", "Océanie"], "Inde": ["in", "Asie"], "Pologne": ["pl", "Europe"], "Brésil": ["br", "Amérique latine"], "Espagne": ["es", "Europe"], "Allemagne": ["de", "Europe"], "Belgique": ["be", "Europe"], "Suisse": ["ch", "Europe"], "Tunisie": ["tn", "Afrique"], "Roumanie": ["ro", "Europe"], "Argentine": ["ar", "Amérique latine"], "Portugal": ["pt", "Europe"], "Pays-Bas": ["nl", "Europe"], "Italie": ["it", "Europe"], "Autriche": ["at", "Europe"], "Mexique": ["mx", "Amérique latine"], "Nouvelle-Zélande": ["nz", "Océanie"], "Singapour": ["sg", "Asie"], "Afrique du Sud": ["za", "Afrique"], "Chili": ["cl", "Amérique latine"], "Pérou": ["pe", "Amérique latine"], "Lettonie": ["lv", "Europe"], "Estonie": ["ee", "Europe"], "Lituanie": ["lt", "Europe"], "Équateur": ["ec", "Amérique latine"], "Panama": ["pa", "Amérique latine"], "Venezuela": ["ve", "Amérique latine"], "Serbie": ["rs", "Europe"], "Hongrie": ["hu", "Europe"], "Nigeria": ["ng", "Afrique"], "Ghana": ["gh", "Afrique"], "Kenya": ["ke", "Afrique"], "Ouganda": ["ug", "Afrique"], "Égypte": ["eg", "Afrique"], "Arabie saoudite": ["sa", "Moyen-Orient"], "Pakistan": ["pk", "Asie"], "Vietnam": ["vn", "Asie"], "Suède": ["se", "Europe"], "Colombie": ["co", "Amérique latine"], "Croatie": ["hr", "Europe"], "Bulgarie": ["bg", "Europe"], "Malaisie": ["my", "Asie"], "Sénégal": ["sn", "Afrique"], "Népal": ["np", "Asie"], "Islande": ["is", "Europe"], "Macédoine du Nord": ["mk", "Europe"]};
+const CONTINENTS = ["Europe", "Amérique du Nord", "Amérique latine", "Afrique", "Moyen-Orient", "Asie", "Océanie", "Autre"];
+const continentDe = p => (PAYS_INFO[p] || [, "Autre"])[1];
+const drapeau = p => PAYS_INFO[p] ? `<span class="fi fi-${PAYS_INFO[p][0]}" role="img" aria-label="${p}"></span>` : `<span class="fi fi-xx"></span>`;
+/* [[continent, [[pays, n], …]], …] dans l'ordre de CONTINENTS, pays du plus grand au plus petit. */
+const parContinent = comptes => CONTINENTS.map(c => [c, comptes.filter(([p]) => continentDe(p) === c)]).filter(([, l]) => l.length);
+(() => { const l = document.createElement("link"); l.rel = "stylesheet";
+  l.href = "https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"; document.head.appendChild(l); })();
 const estFT = o => srcOffre(o) === "France Travail";
 /* Nom d'employeur nettoyé : « iSCOD », « ISCOD », « Iscod Alternance » -> un seul nom ; « Ltd », « Stage »… ne sont pas des employeurs. */
 const FAUX_NOMS = new Set(["ltd", "stage", "confidential", "confidencial", "confidencial empresa", "empresa confidencial", "confidentiel", "confidentielle", "n/a", "na", "-", "entreprise", "company", "anonyme", "private", "undisclosed"]);
@@ -550,3 +559,12 @@ const Commun = {
     }).catch(e => { const s = document.getElementById("sous"); if (s) s.textContent = "Impossible de lire data/resume.json : " + e; });
   },
 };
+
+/* Ergonomie : bouton « haut de page » sur les longues pages. */
+(() => {
+  const b = document.createElement("button");
+  b.className = "haut-page"; b.type = "button"; b.setAttribute("aria-label", "Revenir en haut de la page"); b.textContent = "↑";
+  b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b));
+  window.addEventListener("scroll", () => b.classList.toggle("vu", scrollY > 900), { passive: true });
+})();

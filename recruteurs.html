@@ -5,7 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qui recrute — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=27">
+<link rel="stylesheet" href="assets/commun.css?v=29">
+<style>
+  .zones { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .zone-groupe { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .zones button { font:inherit; font-size:.82rem; padding:4px 11px; border:1px solid var(--trait); border-radius:99px; background:none; color:var(--encre); cursor:pointer; }
+  .zones button.cont-btn { font-weight:600; border-color:transparent; color:var(--accent); padding-left:4px; }
+  .zones button[aria-pressed=true] { background:var(--accent); color:#0b0a08; border-color:var(--accent); }
+  .annu-ligne { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+  #q-emp { flex:1; min-width:min(320px,100%); font:inherit; padding:10px 14px; border:1px solid var(--trait); border-radius:10px; background:transparent; color:var(--encre); }
+  .case { display:flex; gap:8px; align-items:center; font-size:.88rem; color:var(--gris); cursor:pointer; } .case input { accent-color:var(--accent); }
+  .annu { width:100%; border-collapse:collapse; font-size:.9rem; }
+  .annu th { text-align:left; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--trait); }
+  .annu td { padding:9px 10px; border-bottom:1px solid var(--trait); vertical-align:middle; }
+  .annu tr:hover td { background:rgba(255,255,255,.025); }
+  .pastille { display:inline-block; min-width:1.8em; text-align:center; padding:1px 8px; border-radius:99px; background:var(--accent-doux); color:var(--accent); font-weight:600; }
+  .voir { white-space:nowrap; font-size:.84rem; }
+  @media (max-width:700px) { .annu th:nth-child(1), .annu td:nth-child(1), .annu th:nth-child(6), .annu td:nth-child(6), .annu th:nth-child(7), .annu td:nth-child(7) { display:none; } }
+</style>
 </head>
 <body>
 <main>
@@ -15,81 +32,91 @@
 
   <div id="filtres-ici"></div>
 
-  <div class="grille" style="margin-top:24px">
-    <div class="carte"><h3>Entreprises qui publient le plus</h3><div class="zone"><canvas id="g-entreprises"></canvas></div></div>
-    <div class="carte"><h3>Secteurs d'activité <small>— offres France Travail, la seule source qui le précise</small></h3><div class="zone"><canvas id="g-secteurs"></canvas></div></div>
-    <div class="carte large"><h3>Qui recrute des débutants ? <small id="sous-juniors">— les employeurs qui publient le plus d'offres ouvertes à quelqu'un sans expérience</small></h3><div class="zone haute"><canvas id="g-juniors"></canvas></div>
-      <p class="note">Une offre est comptée ici si elle est en alternance, ou si l'annonce indique « débutant accepté ». Ce sont les premiers noms à qui écrire quand on sort de formation — en gardant en tête que certains de ces publieurs sont des écoles ou des agences qui recrutent pour le compte d'autres entreprises.</p></div>
+  <!-- Annuaire : où, puis qui -->
+  <div class="carte annu-outils">
+    <div class="zones" id="zones" aria-label="Choisir une zone"></div>
+    <div class="annu-ligne">
+      <input type="search" id="q-emp" placeholder="Chercher un employeur (ex. L'Oréal, Decathlon, agence…)" autocomplete="off" aria-label="Chercher un employeur">
+      <label class="case"><input type="checkbox" id="seul-deb"> Seulement ceux qui prennent des débutants ou des alternants</label>
+    </div>
   </div>
 
-  <h2>Les dernières offres <small id="nb-offres"></small></h2>
-  <div class="liste" id="liste-offres"></div>
-  <p class="note" style="margin-top:10px">Les six plus récentes de votre sélection ; toutes sont sur la page « Les offres ».</p>
+  <h2 id="titre-annu">Les employeurs</h2>
+  <div class="carte defil"><table class="annu" id="annu"></table></div>
+  <button class="plus" id="plus-emp" hidden>Afficher 30 employeurs de plus</button>
+  <p class="note">« Débutants » : offres en alternance ou marquées « débutant accepté » (cette précision n'existe que pour France Travail). Certains publieurs sont des écoles ou des cabinets qui recrutent pour d'autres entreprises. Les offres qui ne nomment pas l'employeur ne sont pas dans ce tableau.</p>
+
+  <h2>Secteurs qui recrutent <small>— France seulement : seul France Travail donne le secteur</small></h2>
+  <div class="carte"><div class="zone"><canvas id="g-secteurs"></canvas></div></div>
 
   <footer id="pied"></footer>
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=29"></script>
+<script src="assets/commun.js?v=31"></script>
 <script>
 /* ============ Qui recrute ============ */
-function rendre(offres, D) {
-  const lib = Commun.lib;
-  const n = offres.length;
+let zone = "", vus = 30, OFFRES = [];
+const nommee = o => { const k = cleEmployeur(o.entreprise); return k && !FAUX_NOMS.has(k); };
+const pourDebutant = o => o.alternance || familleContrat(o) === "alt" || debutantAccepte(o) || estStage(o);
 
-  const tousEmp = employeurs(offres), ent = tousEmp.slice(0, 10);
-  zoneSelonBarres("g-entreprises", ent.length, 34);
-  barres("g-entreprises", ent.map(x => enLignes(x[0], 26)), ent.map(x => x[1]), true, " offres");
+function rendre(offres, D) {
+  OFFRES = offres;
+  const n = offres.length;
+  // Zones : tout, puis chaque continent, puis ses pays (ceux qui ont des employeurs nommés).
+  const comptes = compter(offres.filter(nommee), paysOffre);
+  document.getElementById("zones").innerHTML = `<button type="button" data-zone="">Tous les pays</button>` +
+    parContinent(comptes).map(([c, l]) => `<span class="zone-groupe"><button type="button" data-zone="c:${c}" class="cont-btn">${c}</button>` +
+      l.map(([p]) => `<button type="button" data-zone="p:${esc(p)}">${drapeau(p)} ${esc(p)}</button>`).join("") + `</span>`).join("");
+  annuaire();
+
   const sec = compter(offres.filter(estFT), o => secteurCourt(o.secteur)).slice(0, 8);
   barres("g-secteurs", sec.map(x => enLignes(x[0], 26)), sec.map(x => x[1]), true, " offres");
-  /* Qui recrute des débutants : les employeurs nommés, classés par nombre d'offres ouvertes
-     à quelqu'un sans expérience (alternance, ou « débutant accepté »). Deux barres distinctes :
-     postuler à une alternance et postuler à un CDI junior ne sont pas la même démarche. */
-  const juniors = offres.filter(o => o.alternance || debutantAccepte(o));
-  const ouvertes = juniors.filter(o => { const k = cleEmployeur(o.entreprise); return k && !FAUX_NOMS.has(k); });   // les autres ne nomment pas l'employeur
-  const topJuniors = employeurs(ouvertes).slice(0, 12);
-  zoneSelonBarres("g-juniors", topJuniors.length, 40);
-  const lots = topJuniors.map(([, , k]) => ouvertes.filter(o => cleEmployeur(o.entreprise) === k));
-  dessiner("g-juniors", "bar",
-    { labels: topJuniors.map(x => enLignes(x[0], 30)),
-      datasets: [
-        { label: "Alternance", backgroundColor: COUL_NIV.assistant, borderRadius: 3,
-          data: lots.map(l => l.filter(o => o.alternance).length) },
-        { label: "Débutant accepté", backgroundColor: COUL_NIV.charge, borderRadius: 3,
-          data: lots.map(l => l.filter(o => !o.alternance).length) },
-      ].filter(d => d.data.some(v => v > 0)) },
-    { indexAxis: "y",
-      plugins: { legend: { display: true, position: "bottom", labels: { boxWidth: 12, boxHeight: 12, padding: 12 } },
-                 tooltip: { callbacks: { label: c => `${c.dataset.label} : ${c.parsed.x} offre${c.parsed.x > 1 ? "s" : ""}` } } },
-      scales: { x: { stacked: true, beginAtZero: true, title: { display: true, text: "nombre d'offres" } },
-                y: { stacked: true, grid: { display: true } } } });
-  document.getElementById("sous-juniors").textContent =
-    `— ${juniors.length} offres de votre sélection sont ouvertes à quelqu'un sans expérience ; ${ouvertes.length} nomment leur employeur, voici ceux qui en publient le plus`;
 
-  /* ---- Dernières offres ---- */
-  const recentes = [...offres].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
-  document.getElementById("nb-offres").innerHTML = n ? `— les 6 plus récentes sur ${n.toLocaleString("fr-FR")} · <a href="offres.html">toutes les offres →</a>` : "";
-  document.getElementById("liste-offres").innerHTML = recentes.length ? recentes.map(o => {
-    const k = niv(o);
-    return `<div class="item">
-      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}</div>
-      <div class="meta"><span>${esc(o.entreprise || "employeur non précisé")}</span><span>·</span><span>${esc(o.lieu || "lieu non précisé")}</span>
-        <span>·</span><span>${libContratOffre(o)}</span>
-        ${salaireCourt(o) ? `<span>·</span><span class="sal">${esc(salaireCourt(o))}</span>` : ""}
-        <span>·</span><span>${srcOffre(o)}</span>
-        <span class="etiq" style="background:${COUL_NIV[k]}${ENCRE_FONCEE.has(k) ? ";color:#1d1d1f" : ""}">${libNiv(k)}</span>
-        <span>·</span><span>publiée le ${dateFr(o.date)}</span></div>
-    </div>`;
-  }).join("") : `<p class="note">Aucune offre dans cette sélection.</p>`;
-
-  const nommees = offres.filter(o => { const k = cleEmployeur(o.entreprise); return k && !FAUX_NOMS.has(k); }).length;
+  const tous = employeurs(offres.filter(nommee));
+  const deb = employeurs(offres.filter(o => nommee(o) && pourDebutant(o)));
   essentiel([
-    `<b>${tousEmp.length.toLocaleString("fr-FR")}</b> employeurs différents ; ${pct(n - nommees, n)} % des offres ne nomment pas l'employeur (surtout les sites étrangers lus par leur plan de site).`,
-    tousEmp.length ? `Ceux qui publient le plus : <b>${tousEmp.slice(0, 3).map(x => esc(x[0])).join(", ")}</b>.` : null,
-    topJuniors.length ? `Pour un premier poste ou une alternance : <b>${topJuniors.slice(0, 3).map(x => esc(x[0])).join(", ")}</b> — certains sont des écoles ou des cabinets qui recrutent pour d'autres.` : null,
-    `Les secteurs ne sont connus que pour les offres France Travail.`,
+    `<b>${tous.length.toLocaleString("fr-FR")}</b> employeurs nommés ; ${pct(offres.filter(o => !nommee(o)).length, n)} % des offres ne disent pas qui recrute (surtout les sites étrangers).`,
+    tous.length ? `Ceux qui publient le plus : <b>${tous.slice(0, 3).map(x => esc(x[0])).join(", ")}</b>.` : null,
+    deb.length ? `Pour un stage, une alternance ou un premier poste : <b>${deb.slice(0, 3).map(x => esc(x[0])).join(", ")}</b>.` : null,
+    `Choisis un continent ou un pays ci-dessous, puis clique « Voir ses offres » pour ouvrir la liste de l'employeur.`,
   ]);
 }
+
+function annuaire(garder) {
+  if (!garder) vus = 30;
+  const q = sansAccentR(document.getElementById("q-emp").value.trim()), deb = document.getElementById("seul-deb").checked;
+  const dansZone = o => !zone || (zone.startsWith("c:") ? continentDe(paysOffre(o)) === zone.slice(2) : paysOffre(o) === zone.slice(2));
+  const lot = OFFRES.filter(o => nommee(o) && dansZone(o) && (!deb || pourDebutant(o)));
+  const groupes = new Map();
+  for (const o of lot) { const k = cleEmployeur(o.entreprise); if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(o); }
+  let lignes = employeurs(lot).map(([nom, nb, k]) => {
+    const l = groupes.get(k) || [], pays = compter(l, paysOffre);
+    return { nom, nb, pays, deb: l.filter(pourDebutant).length, der: l.reduce((m, o) => (o.date || "") > m ? o.date : m, ""),
+             metier: (compter(l, o => (Commun.lib[o.rome] || {}).libelle || null)[0] || [""])[0] };
+  });
+  if (q) lignes = lignes.filter(x => sansAccentR(x.nom).includes(q));
+  document.querySelectorAll("#zones button").forEach(b => b.setAttribute("aria-pressed", b.dataset.zone === zone));
+  const libZone = !zone ? "dans le monde" : zone.startsWith("c:") ? `en ${zone.slice(2)}` : `· ${zone.slice(2)}`;
+  document.getElementById("titre-annu").innerHTML = `${lignes.length.toLocaleString("fr-FR")} employeur${lignes.length > 1 ? "s" : ""} ${esc(libZone)} <small>— ${lot.length.toLocaleString("fr-FR")} offres, du plus actif au moins actif</small>`;
+  document.getElementById("annu").innerHTML = `<thead><tr><th>#</th><th>Employeur</th><th>Où</th><th>Offres</th><th>Débutants</th><th>Surtout</th><th>Dernière</th><th></th></tr></thead><tbody>` +
+    (lignes.length ? lignes.slice(0, vus).map((x, i) => `<tr>
+      <td class="note">${i + 1}</td>
+      <td><b>${esc(x.nom)}</b></td>
+      <td>${x.pays.slice(0, 3).map(([p]) => drapeau(p)).join(" ")}${x.pays.length > 3 ? ` <small class="note">+${x.pays.length - 3}</small>` : ""} <small class="note">${x.pays.length === 1 ? esc(x.pays[0][0]) : ""}</small></td>
+      <td><b>${x.nb}</b></td>
+      <td>${x.deb ? `<span class="pastille">${x.deb}</span>` : `<span class="note">—</span>`}</td>
+      <td class="note">${esc(x.metier)}</td>
+      <td class="note">${x.der ? dateFr(x.der, true) : ""}</td>
+      <td><a class="voir" href="offres.html?q=${encodeURIComponent(x.nom)}">Voir ses offres →</a></td></tr>`).join("")
+    : `<tr><td colspan="8" class="note">Aucun employeur ne correspond.</td></tr>`) + "</tbody>";
+  document.getElementById("plus-emp").hidden = lignes.length <= vus;
+}
+const sansAccentR = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+document.getElementById("zones").addEventListener("click", e => { const b = e.target.closest("button[data-zone]"); if (!b) return; zone = b.dataset.zone; annuaire(); });
+let tempo; document.getElementById("q-emp").addEventListener("input", () => { clearTimeout(tempo); tempo = setTimeout(() => annuaire(), 200); });
+document.getElementById("seul-deb").addEventListener("change", () => annuaire());
+document.getElementById("plus-emp").addEventListener("click", () => { vus += 30; annuaire(true); });
 
 Commun.demarrer(rendre);
 </script>
