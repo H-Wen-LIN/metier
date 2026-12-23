@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.min.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=27">
+<link rel="stylesheet" href="assets/commun.css?v=29">
 </head>
 <body>
 <main>
@@ -70,7 +70,7 @@
     <div class="carte"><h3>Par département <small>— les 15 premiers</small></h3><div class="zone"><canvas id="g-departements"></canvas></div></div>
     <div class="carte"><h3>Par type de contrat</h3><div class="zone"><canvas id="g-contrats"></canvas></div>
       <p class="note">« Franchise », « Profession libérale » et « Profession commerciale » ne sont pas des emplois salariés : il s'agit de travailler à son compte. Le filtre « Indépendant », en haut, les regroupe. Adzuna et Welcome to the Jungle ne donnent pas toujours le contrat : il est alors lu dans l'intitulé (« CDI », « stage », « alternance »…), sinon « Non précisé ».</p></div>
-    <div class="carte large"><h3>Par source <small>— les offres de chaque site, découpées par niveau de poste</small></h3><div class="zone" style="height:320px"><canvas id="g-sources"></canvas></div>
+    <div class="carte large"><h3>Par source <small>— les sites d'où viennent les offres, par continent</small></h3><div class="sources-liste" id="sources-liste"></div>
       <p class="note" id="note-sources"></p></div>
   </div>
 
@@ -78,10 +78,10 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=29"></script>
+<script src="assets/commun.js?v=31"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js"></script>
-<script src="assets/globe.js?v=5"></script>
+<script src="assets/globe.js?v=6"></script>
 <script>
 /* ============ Accueil : chiffres, carte, départements, contrats ============ */
 let carte, calque;
@@ -135,8 +135,12 @@ function rendre(offres, D) {
   // ce graphique dit alors la même chose que le filtre, en un peu plus précis.
   const contrats = compter(offres, libContratOffre);
   barres("g-contrats", contrats.map(x => x[0]), contrats.map(x => x[1]), true, " offres");
-  const parSource = SOURCES.map(k => offres.filter(o => srcOffre(o) === k));
-  empilees("g-sources", SOURCES, parSource, true);
+  // Sources groupées par continent, de la plus grosse à la plus petite : une ligne lisible par site.
+  const parSrc = compter(offres, srcOffre), maxSrc = Math.max(1, ...parSrc.map(x => x[1]));
+  const nomSrc = k => k.replace(/\s*\([^)]*\)$/, "").replace(/^Adzuna .+/, "Adzuna");
+  document.getElementById("sources-liste").innerHTML = parContinent(parSrc.map(([k, n]) => [paysOffre({ source: k }), n, k]))
+    .map(([c, l]) => `<div class="src-bloc"><p class="continent">${c} <small>· ${l.reduce((t, x) => t + x[1], 0).toLocaleString("fr-FR")} offres</small></p>`
+      + l.map(([p, n, k]) => `<div class="src-ligne"><span class="src-nom">${drapeau(p)} ${esc(nomSrc(k))} <small>${esc(p)}</small></span><span class="src-barre"><i style="width:${Math.max(1, 100 * n / maxSrc)}%"></i></span><b>${n.toLocaleString("fr-FR")}</b></div>`).join("") + `</div>`).join("");
   const doublons = offres.filter(o => o.doublon).length;
   document.getElementById("note-sources").textContent =
     `Une même annonce peut être publiée sur plusieurs sites : ${doublons} offre${doublons > 1 ? "s" : ""} de votre sélection ont le même intitulé et la même entreprise qu'une offre d'une autre source. Le critère « Doublons probables » du panneau de filtres les écarte.`;

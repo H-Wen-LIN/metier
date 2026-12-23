@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Par pays — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=27">
+<link rel="stylesheet" href="assets/commun.css?v=29">
 <style>
   .compare { width:100%; border-collapse:collapse; font-size:.9rem; }
   .compare th, .compare td { padding:9px 10px; border-bottom:1px solid var(--trait); text-align:right; white-space:nowrap; }
@@ -36,8 +36,16 @@
   .fiche .aller:hover { background:var(--accent); color:#0b0a08; text-decoration:none; }
   .sauts { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
   .sauts a { font-size:.84rem; padding:4px 12px; border-radius:99px; border:1px solid var(--trait); color:var(--encre); }
+  .conts { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px,100%),1fr)); gap:14px; }
+  .cont h3 { font-family:"Instrument Serif", serif; font-weight:400; font-size:1.6rem; margin:0; }
+  .cont-n { color:var(--gris); margin:2px 0 12px; font-size:.9rem; } .cont-n b { color:var(--encre); }
+  .cont-pays { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0; align-items:center; }
+  .cont-pays a { font-size:.82rem; padding:3px 10px; border:1px solid var(--trait); border-radius:99px; color:var(--encre); }
+  .cont-pays a small { color:var(--gris); }
+  .titre-continent { grid-column:1 / -1; font-family:"Instrument Serif", serif; font-weight:400; font-size:1.5rem; margin:22px 0 4px; color:var(--accent); }
+  .sauts .continent { margin:8px 0 2px; }
   .sauts a:hover { border-color:var(--accent); text-decoration:none; }
-  @media (max-width:700px) { .listes { grid-template-columns:1fr; } .sauts { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .sauts a { flex:none; } }
+  @media (max-width:700px) { .listes { grid-template-columns:1fr; } .sauts { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .sauts a, .sauts .continent { flex:none; width:auto; } }
 </style>
 </head>
 <body>
@@ -47,7 +55,10 @@
   <p class="sous" id="sous">Chargement des données…</p>
   <div id="filtres-ici"></div>
 
-  <h2>Le comparatif <small>— cliquez un en-tête pour trier</small></h2>
+  <h2>Par continent <small>— le marché vu de loin</small></h2>
+  <div class="conts" id="conts"></div>
+
+  <h2>Le comparatif pays par pays <small>— cliquez un en-tête pour trier</small></h2>
   <div class="carte defil"><table class="compare" id="compare"></table></div>
   <ul class="note puces" style="margin-top:10px">
     <li>Tout est calculé sur les offres collectées ici, pas sur le marché entier de chaque pays : un pays avec peu d'offres n'est pas un pays sans emploi, c'est un pays où nous lisons peu de sites.</li>
@@ -63,7 +74,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=29"></script>
+<script src="assets/commun.js?v=31"></script>
 <script>
 /* ============ Par pays : un comparatif + une micro-fiche par pays, tout tiré des offres ============ */
 let tri = { col: "n", sens: -1 }, lignes = [];
@@ -98,13 +109,34 @@ function rendre(offres, D) {
   });
   tableau();
 
+  /* Comparatif par continent : chiffres calculés sur toutes les offres du continent (pas une moyenne des pays). */
+  const total = lignes.reduce((t, l) => t + l.n, 0);
+  document.getElementById("conts").innerHTML = CONTINENTS.map(c => {
+    const ls = lignes.filter(l => continentDe(l.p) === c); if (!ls.length) return "";
+    const lot = ls.flatMap(l => l.lot), n = lot.length;
+    const top = [...ls].sort((a, b) => b.n - a.n).slice(0, 4);
+    return `<article class="carte cont"><h3>${c}</h3><p class="cont-n"><b>${nb(n)}</b> offres · ${ls.length} pays · ${pct(n, total)} % du total</p>
+      <div class="mini">
+        <div><b>${pct(lot.filter(recente).length, n)} %</b><span>de moins de 7 jours</span></div>
+        <div><b>${pct(lot.filter(estStage).length, n)} %</b><span>de stages</span></div>
+        <div><b>${pct(lot.filter(o => niv(o) === "assistant").length, n)} %</b><span>junior / assistant</span></div>
+      </div>
+      <p class="cont-pays">${top.map(l => `<a href="#pays-${encodeURIComponent(l.p)}">${drapeau(l.p)} ${esc(l.p)} <small>${nb(l.n)}</small></a>`).join("")}${ls.length > 4 ? `<span class="note">+ ${ls.length - 4} autres</span>` : ""}</p>
+    </article>`;
+  }).join("");
+
   const max = Math.max(...lignes.map(l => l.n));
-  document.getElementById("sauts").innerHTML = [...lignes].sort((a, b) => b.n - a.n).map(l => `<a href="#pays-${encodeURIComponent(l.p)}">${DRAPEAUX[l.p] || "🌐"} ${esc(l.p)}</a>`).join("");
-  document.getElementById("fiches").innerHTML = [...lignes].sort((a, b) => b.n - a.n).map(l => {
+  const groupes = parContinent([...lignes].sort((a, b) => b.n - a.n).map(l => [l.p, l.n]));
+  document.getElementById("sauts").innerHTML = groupes.map(([c, l]) => `<p class="continent">${c}</p>` +
+    l.map(([p]) => `<a href="#pays-${encodeURIComponent(p)}">${drapeau(p)} ${esc(p)}</a>`).join("")).join("");
+  const ordre = new Map(groupes.flatMap(([, l]) => l).map(([p], i) => [p, i]));
+  let contPrec = "";
+  document.getElementById("fiches").innerHTML = [...lignes].sort((a, b) => ordre.get(a.p) - ordre.get(b.p)).map(l => {
+    const titreCont = continentDe(l.p) !== contPrec ? `<h3 class="titre-continent">${contPrec = continentDe(l.p)}</h3>` : "";
     const niveaux = NIVEAUX.map(([k, lb]) => [k, lb, l.lot.filter(o => niv(o) === k).length]).filter(x => x[2]);
     const liste = (titre, items, fmt) => `<div><h4>${titre}</h4>${items.length ? `<ol>${items.map(fmt).join("")}</ol>` : `<p class="rien">non transmis par ces sources</p>`}</div>`;
-    return `<article class="carte fiche" id="pays-${esc(encodeURIComponent(l.p))}">
-      <header><span class="dr">${DRAPEAUX[l.p] || "🌐"}</span><div><h3>${esc(l.p)}</h3><small>${nb(l.n)} offres · ${l.sources.map(s => esc(s[0])).join(", ")}</small></div></header>
+    return titreCont + `<article class="carte fiche" id="pays-${esc(encodeURIComponent(l.p))}">
+      <header><span class="dr">${drapeau(l.p)}</span><div><h3>${esc(l.p)}</h3><small>${nb(l.n)} offres · ${l.sources.map(s => esc(s[0])).join(", ")}</small></div></header>
       <div class="mini">
         <div><b>${l.frais} %</b><span>de moins de 7 jours</span></div>
         <div><b>${l.stage} %</b><span>de stages${l.p === "France" ? ` · ${l.alt} % d'alternance` : ""}</span></div>
@@ -126,22 +158,22 @@ function rendre(offres, D) {
   const stageMax = [...lignes].filter(l => l.n >= 50).sort((a, b) => b.stage - a.stage)[0];
   const fraisMax = [...lignes].filter(l => l.n >= 50).sort((a, b) => b.frais - a.frais)[0];
   essentiel([
-    `<b>${lignes.length}</b> pays ; le plus d'offres : ${top.slice(0, 3).map(l => `${DRAPEAUX[l.p] || ""} ${esc(l.p)} (${nb(l.n)})`).join(", ")}.`,
-    stageMax ? `Le plus de stages repérés : ${DRAPEAUX[stageMax.p] || ""} <b>${esc(stageMax.p)}</b> (${stageMax.stage} % des offres, pays d'au moins 50 offres).` : null,
-    fraisMax ? `Le plus d'offres fraîches : ${DRAPEAUX[fraisMax.p] || ""} <b>${esc(fraisMax.p)}</b> (${fraisMax.frais} % de moins de 7 jours).` : null,
+    `<b>${lignes.length}</b> pays ; le plus d'offres : ${top.slice(0, 3).map(l => `${drapeau(l.p)} ${esc(l.p)} (${nb(l.n)})`).join(", ")}.`,
+    stageMax ? `Le plus de stages repérés : ${drapeau(stageMax.p)} <b>${esc(stageMax.p)}</b> (${stageMax.stage} % des offres, pays d'au moins 50 offres).` : null,
+    fraisMax ? `Le plus d'offres fraîches : ${drapeau(fraisMax.p)} <b>${esc(fraisMax.p)}</b> (${fraisMax.frais} % de moins de 7 jours).` : null,
   ]);
 }
 
-const COLS = [["p", "Pays"], ["n", "Offres"], ["frais", "< 7 jours"], ["stage", "Stages"], ["junior", "Junior"], ["nomme", "Employeur nommé"]];
+const COLS = [["p", "Pays"], ["cont", "Continent"], ["n", "Offres"], ["frais", "< 7 jours"], ["stage", "Stages"], ["junior", "Junior"], ["nomme", "Employeur nommé"]];
 function tableau() {
-  const t = [...lignes].sort((a, b) => tri.col === "p" ? tri.sens * a.p.localeCompare(b.p, "fr") : tri.sens * (a[tri.col] - b[tri.col]));
+  const t = [...lignes].sort((a, b) => tri.col === "p" ? tri.sens * a.p.localeCompare(b.p, "fr") : tri.col === "cont" ? tri.sens * (CONTINENTS.indexOf(continentDe(a.p)) - CONTINENTS.indexOf(continentDe(b.p)) || b.n - a.n) : tri.sens * (a[tri.col] - b[tri.col]));
   const max = Math.max(...lignes.map(l => l.n));
   document.getElementById("compare").innerHTML = `<thead><tr>${COLS.map(([k, l]) => `<th data-col="${k}"${tri.col === k ? ` aria-sort="${tri.sens > 0 ? "ascending" : "descending"}"` : ""}>${l}${tri.col === k ? (tri.sens > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}</tr></thead><tbody>`
-    + t.map(l => `<tr><td><a href="#pays-${encodeURIComponent(l.p)}">${DRAPEAUX[l.p] || "🌐"} ${esc(l.p)}</a></td><td>${nb(l.n)}<span class="barre" style="width:${Math.max(2, 60 * l.n / max)}px"></span></td><td>${l.frais} %</td><td>${l.stage} %</td><td>${l.junior} %</td><td>${l.nomme} %</td></tr>`).join("") + "</tbody>";
+    + t.map(l => `<tr><td><a href="#pays-${encodeURIComponent(l.p)}">${drapeau(l.p)} ${esc(l.p)}</a></td><td class="note">${continentDe(l.p)}</td><td>${nb(l.n)}<span class="barre" style="width:${Math.max(2, 60 * l.n / max)}px"></span></td><td>${l.frais} %</td><td>${l.stage} %</td><td>${l.junior} %</td><td>${l.nomme} %</td></tr>`).join("") + "</tbody>";
 }
 document.getElementById("compare").addEventListener("click", e => {
   const th = e.target.closest("th"); if (!th) return;
-  const c = th.dataset.col; tri = { col: c, sens: tri.col === c ? -tri.sens : (c === "p" ? 1 : -1) }; tableau();
+  const c = th.dataset.col; tri = { col: c, sens: tri.col === c ? -tri.sens : (c === "p" || c === "cont" ? 1 : -1) }; tableau();
 });
 
 Commun.demarrer(rendre);

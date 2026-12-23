@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=27">
+<link rel="stylesheet" href="assets/commun.css?v=29">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -13,7 +13,7 @@
   .onglets button[aria-selected=true] { color:var(--encre); border-bottom-color:var(--accent); }
   .onglets button b { color:var(--accent); font-weight:600; }
 
-  .recherche { display:grid; grid-template-columns:minmax(0,1fr) 210px 190px; gap:10px; align-items:end; }
+  .recherche { display:grid; grid-template-columns:minmax(0,1fr) 200px 150px 170px; gap:10px; align-items:end; }
   .recherche label { display:flex; flex-direction:column; gap:4px; font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gris); }
   .recherche input[type=search], .recherche select { font:inherit; font-size:1rem; padding:11px 14px; border:1px solid var(--trait); border-radius:12px; color:var(--encre); text-transform:none; letter-spacing:0; width:100%; min-width:0; }
   .recherche input[type=search]:focus, .recherche select:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-doux); }
@@ -63,6 +63,17 @@
   .plus { display:block; margin:18px auto 0; }
   #titre-liste { margin-top:36px; }
 
+  .profil h4 { margin:14px 0 6px; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
+  .profil h4 small { text-transform:none; letter-spacing:0; font-weight:400; }
+  .choix { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .choix .continent { margin:6px 0 0; }
+  .choix label { display:inline-flex; gap:6px; align-items:center; font-size:.84rem; padding:4px 10px; border:1px solid var(--trait); border-radius:99px; cursor:pointer; }
+  .choix input { accent-color:var(--accent); margin:0; }
+  .choix label:has(input:checked) { border-color:var(--accent); }
+  #p-mots { font:inherit; width:100%; padding:10px 14px; border:1px solid var(--trait); border-radius:10px; color:var(--encre); background:transparent; }
+  .ecarter { font:inherit; font-size:.78rem; background:none; border:0; color:var(--gris); cursor:pointer; padding:2px; }
+  .ecarter:hover { color:#f0a8a0; }
+  .offre.ecartee { opacity:.55; }
   /* Vue « Mes candidatures » : tableau en colonnes */
   .stats-suivi { grid-template-columns:repeat(5,1fr); margin-bottom:16px; }
   .tableau { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:start; }
@@ -100,6 +111,7 @@
 
   <div class="onglets" role="tablist">
     <button role="tab" id="tab-offres" aria-selected="true">Toutes les offres</button>
+    <button role="tab" id="tab-selection" aria-selected="false">Ma sélection <b id="nb-selection"></b></button>
     <button role="tab" id="tab-suivi" aria-selected="false">★ Mes candidatures <b id="nb-suivies"></b></button>
   </div>
 
@@ -109,6 +121,7 @@
       <div class="recherche">
         <label>Mots-clés <input type="search" id="q" placeholder="ex. stage SEO Madrid, CRM, community manager…  (raccourci : /)" autocomplete="off"></label>
         <label>Pays <select id="pays"></select></label>
+        <label>Langue <select id="langue"><option value="">Toutes</option><option value="fr">Français</option><option value="en">Anglais</option><option value="autre">Autre langue</option></select></label>
         <label>Tri <select id="tri"><option value="date">Plus récentes</option><option value="salaire">Salaire le plus haut</option><option value="titre">Intitulé A→Z</option></select></label>
       </div>
       <div class="vite" id="vite" aria-label="Filtres rapides"></div>
@@ -116,6 +129,7 @@
         <span id="info-nouveaux"></span>
         <button class="lien-bouton" id="enregistrer" type="button">☆ Enregistrer cette recherche</button>
         <button class="lien-bouton" id="effacer" type="button">Tout effacer</button>
+        <button class="lien-bouton" id="voir-ecartees" type="button"></button>
       </div>
       <div class="enregistrees" id="enregistrees"></div>
     </div>
@@ -124,6 +138,22 @@
     <h2 id="titre-liste">Offres</h2>
     <div class="liste" id="liste"></div>
     <button class="plus" id="plus" hidden>Afficher 40 offres de plus</button>
+  </section>
+
+  <!-- ============ VUE 1b : MA SÉLECTION (profil enregistré dans ce navigateur) ============ -->
+  <section id="vue-selection" hidden>
+    <div class="carte profil">
+      <p class="note" style="margin-top:0">Décris une fois ce que tu cherches : tu retrouveras ici, à chaque visite, les offres qui correspondent, les nouvelles en premier. Enregistré dans ce navigateur seulement.</p>
+      <h4>Pays <small>(aucun coché = tous)</small></h4><div class="choix" id="p-pays"></div>
+      <h4>Type de poste <small>(aucun = tous)</small></h4><div class="choix" id="p-vite"></div>
+      <h4>Langue de l'annonce</h4><div class="choix" id="p-langue"></div>
+      <h4>Mots-clés <small>(au moins un ; séparés par des virgules)</small></h4>
+      <input type="search" id="p-mots" placeholder="ex. SEO, social media, brand, CRM" autocomplete="off">
+      <div class="ligne-outils"><button type="button" id="p-enregistrer">Enregistrer mon profil</button><span id="p-etat"></span></div>
+    </div>
+    <h2 id="titre-selection">Ma sélection</h2>
+    <div class="liste" id="liste-selection"></div>
+    <button class="plus" id="plus-selection" hidden>Afficher 40 offres de plus</button>
   </section>
 
   <!-- ============ VUE 2 : MES CANDIDATURES ============ -->
@@ -142,7 +172,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=29"></script>
+<script src="assets/commun.js?v=31"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -152,7 +182,25 @@ let suivies = lire("candidatures", {});          // clé -> { statut, intitule, 
 let recherches = lire("recherches", []);         // [{ q, pays, vite:[], le:"AAAA-MM-JJ" }]
 const aujourdhui = () => new Date().toISOString().slice(0, 10);
 const aRelancer = s => !!(s && s.relance && s.relance <= aujourdhui() && (s.statut === "postule" || s.statut === "regarder"));
-let offresSel = [], affichees = 40, visitePrec = null, seulNouveaux = false;
+let offresSel = [], affichees = 40, visitePrec = null, seulNouveaux = false, voirEcartees = false, afficheesSel = 40;
+let ecartees = lire("ecartees", {});             // clé -> date où l'offre a été écartée (« pas pour moi »)
+let profil = lire("profil", null);               // { pays:[], vite:[], langue:[], mots:"" }
+
+/* Langue de l'intitulé d'origine, estimée : marqueurs français, sinon anglais, sinon « autre ». */
+const PAYS_EN = new Set(["Royaume-Uni", "États-Unis", "Australie", "Nouvelle-Zélande", "Inde", "Singapour", "Afrique du Sud", "Nigeria", "Ghana", "Kenya", "Ouganda", "Malaisie", "Népal", "Égypte", "Arabie saoudite", "Pakistan"]);
+const RE_FR = /[éèêàçù]|\b(charg[ée]e?|responsable|stagiaire|stage|alternance|alternant|chef de|assistante|commercial[e]?|h\/f|f\/h|d[ée]veloppeur|conseill[eè]re?|du|des|de la)\b/i;
+const RE_EN = /\b(manager|specialist|executive|intern|internship|coordinator|officer|lead|head|senior|junior|associate|director|analyst|assistant|social media|content|growth|brand|marketing|digital|strategist|creator|writer|planner)\b/i;
+const RE_AUTRE = /\b(de|del|para|und|für|voor|van|het|em|com|na|ze|dla|și|pentru|och|för|és|za|i)\b|ção|ción|[ăşţőűøåäöñ]/i;
+function langueOffre(o) {
+  if (o._lg) return o._lg;
+  const t = o.intitule || "";
+  return o._lg = RE_FR.test(t) && !RE_AUTRE.test(t.replace(/\b(de|des|du|la)\b/gi, "")) ? "fr"
+    : PAYS_EN.has(o.pays) || (RE_EN.test(t) && !RE_AUTRE.test(t)) ? "en"
+    : o.pays === "France" ? "fr" : "autre";
+}
+const LANGUES = [["fr", "Français"], ["en", "Anglais"], ["autre", "Autre langue"]];
+/* Une annonce republiée ailleurs (même intitulé, même employeur nommé, même lieu) n'est montrée qu'une fois. */
+const doublonCache = o => o._doublon && !!o.entreprise;
 
 const pays = o => { const s = srcOffre(o), m = s.match(/\(([^)]+)\)$/) || s.match(/^Adzuna (.+)$/); return m ? m[1] : "France"; };
 const sansAccent = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -181,18 +229,20 @@ function rendre(offres, D) {
   if (visitePrec === null) { visitePrec = lire("derniere-visite", ""); ecrire("derniere-visite", D.date); }
   const sel = document.getElementById("pays"), avant = sel.value || sel.dataset.voulu || "";
   const parPays = compter(offres, pays);
-  sel.innerHTML = `<option value="">Tous les pays (${offres.length.toLocaleString("fr-FR")})</option>` + parPays.map(([p, k]) => `<option value="${esc(p)}">${DRAPEAUX[p] || ""} ${esc(p)} (${k.toLocaleString("fr-FR")})</option>`).join("");
+  sel.innerHTML = `<option value="">Tous les pays (${offres.length.toLocaleString("fr-FR")})</option>` + parContinent(parPays).map(([c, l]) => `<optgroup label="${c}">` + l.map(([p, k]) => `<option value="${esc(p)}">${esc(p)} (${k.toLocaleString("fr-FR")})</option>`).join("") + `</optgroup>`).join("");
   sel.value = parPays.some(([p]) => p === avant) ? avant : "";
   delete sel.dataset.voulu;
   afficher();
+  if (location.hash === "#selection") vue("selection"); else afficherSelection();
 }
 
 const motsDe = q => sansAccent(q).split(/\s+/).filter(Boolean);
 const texteDe = o => o._txt || (o._txt = sansAccent([o.intitule, o.titre_fr, o.entreprise, o.lieu, o.pays, o.source, libContratOffre(o), estStage(o) ? "stage" : "", (o.competences || []).join(" "), (o.outils || []).join(" ")].join(" ")));
 const estNouveau = o => !!visitePrec && (o.date || "") > visitePrec;
-function selection(q, p, actifs, nouveaux) {
+function selection(q, p, actifs, nouveaux, lg = document.getElementById("langue").value) {
   const mots = motsDe(q);
-  return offresSel.filter(o => (!p || o.pays === p) && passeVite(o, actifs) && (!nouveaux || estNouveau(o)) && mots.every(m => texteDe(o).includes(m)));
+  return offresSel.filter(o => !doublonCache(o) && (voirEcartees ? !!ecartees[o._cle] : !ecartees[o._cle])
+    && (!p || o.pays === p) && (!lg || langueOffre(o) === lg) && passeVite(o, actifs) && (!nouveaux || estNouveau(o)) && mots.every(m => texteDe(o).includes(m)));
 }
 
 function afficher(garderNombre) {
@@ -214,6 +264,9 @@ function afficher(garderNombre) {
   document.getElementById("info-nouveaux").textContent = visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.";
 
   majEnregistrees();
+  const ne = Object.keys(ecartees).length, nd = offresSel.filter(doublonCache).length;
+  document.getElementById("voir-ecartees").textContent = voirEcartees ? "← Revenir aux offres" : ne ? `Voir les ${ne} offre${ne > 1 ? "s" : ""} écartée${ne > 1 ? "s" : ""}` : "";
+  document.getElementById("info-nouveaux").textContent = (visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.") + (nd ? ` ${nd} doublon${nd > 1 ? "s" : ""} masqué${nd > 1 ? "s" : ""}.` : "");
   document.getElementById("titre-liste").innerHTML = `${liste.length.toLocaleString("fr-FR")} offre${liste.length > 1 ? "s" : ""} <small>— ${tri === "salaire" ? "salaire le plus haut d'abord" : tri === "titre" ? "par intitulé" : "les plus récentes d'abord"}</small>`;
   document.getElementById("liste").innerHTML = liste.length ? liste.slice(0, affichees).map(carte).join("")
     : `<p class="vide">Aucune offre ne correspond. Retirez un filtre rapide ou un mot, ou changez de pays.</p>`;
@@ -240,8 +293,8 @@ function exigences(o) {
 function carte(o) {
   const s = suivies[o._cle], k = niv(o), sal = salaireCourt(o), quand = ilYa(o);
   const contrat = estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o);
-  return `<article class="item offre" data-cle="${esc(o._cle)}">
-    <div class="drapeau" title="${esc(o.pays)}">${DRAPEAUX[o.pays] || "🌐"}</div>
+  return `<article class="item offre${ecartees[o._cle] ? " ecartee" : ""}" data-cle="${esc(o._cle)}">
+    <div class="drapeau" title="${esc(o.pays)}">${drapeau(o.pays)}</div>
     <div>
       <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}</div>
       ${o.titre_fr ? `<div class="vo" title="Intitulé d'origine ; traduction automatique au-dessus">${esc(o.intitule)}</div>` : ""}
@@ -251,6 +304,7 @@ function carte(o) {
     <div class="droite">
       <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}" title="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}">${s ? "★" : "☆"}</button>
       ${o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>` : ""}
+      <button class="ecarter" data-ecarter type="button" title="${ecartees[o._cle] ? "Remettre cette offre dans la liste" : "Masquer cette offre : elle ne s'affichera plus"}">${ecartees[o._cle] ? "↺ Remettre" : "✕ Pas pour moi"}</button>
     </div>
     <details><summary>Ce qu'on demande</summary>${exigences(o)}</details>
   </article>`;
@@ -288,6 +342,62 @@ document.getElementById("vite").addEventListener("click", e => {
   afficher();
 });
 
+/* ---- « Pas pour moi » : masquer une offre, ou la remettre ---- */
+function basculerEcart(k) {
+  if (ecartees[k]) delete ecartees[k]; else ecartees[k] = aujourdhui();
+  ecrire("ecartees", ecartees);
+  const el = document.querySelector(`.offre[data-cle="${CSS.escape(k)}"]`);
+  if (el) { el.style.transition = "opacity .25s"; el.style.opacity = 0; }
+  setTimeout(() => { afficher(true); if (!document.getElementById("vue-selection").hidden) afficherSelection(true); }, 250);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ecarter]"); if (!b) return;
+  basculerEcart(b.closest(".offre").dataset.cle);
+});
+document.getElementById("voir-ecartees").addEventListener("click", () => { voirEcartees = !voirEcartees; afficher(); });
+document.getElementById("langue").addEventListener("change", () => afficher());
+
+/* ---- Ma sélection : un profil enregistré, les offres qui y correspondent ---- */
+const coches = id => [...document.querySelectorAll(`#${id} input:checked`)].map(i => i.value);
+function formProfil() {
+  const pr = profil || { pays: [], vite: [], langue: [], mots: "" };
+  const box = (nom, v, lib, on) => `<label><input type="checkbox" value="${esc(v)}"${on ? " checked" : ""}> ${lib}</label>`;
+  document.getElementById("p-pays").innerHTML = parContinent(compter(offresSel, o => o.pays)).map(([c, l]) =>
+    `<p class="continent">${c}</p>` + l.map(([p, k]) => box("pays", p, `${drapeau(p)} ${esc(p)} <small class="note">${k}</small>`, pr.pays.includes(p))).join("")).join("");
+  document.getElementById("p-vite").innerHTML = VITE.filter(v => v[0] !== "recent").map(([k, l]) => box("vite", k, l, pr.vite.includes(k))).join("");
+  document.getElementById("p-langue").innerHTML = LANGUES.map(([k, l]) => box("langue", k, l, pr.langue.includes(k))).join("");
+  document.getElementById("p-mots").value = pr.mots || "";
+}
+function selectionProfil() {
+  if (!profil) return [];
+  const mots = (profil.mots || "").split(",").map(m => sansAccent(m.trim())).filter(Boolean);
+  const vite = new Set(profil.vite);
+  return offresSel.filter(o => !doublonCache(o) && !ecartees[o._cle]
+    && (!profil.pays.length || profil.pays.includes(o.pays))
+    && (!profil.langue.length || profil.langue.includes(langueOffre(o)))
+    && passeVite(o, vite) && (!mots.length || mots.some(m => texteDe(o).includes(m))))
+    .sort((a, b) => (estNouveau(b) - estNouveau(a)) || (b.date || "").localeCompare(a.date || ""));
+}
+function afficherSelection(garder) {
+  if (!garder) afficheesSel = 40;
+  const l = selectionProfil(), nv = l.filter(estNouveau).length;
+  document.getElementById("nb-selection").textContent = profil && nv ? `+${nv}` : "";
+  document.getElementById("titre-selection").innerHTML = profil
+    ? `${l.length.toLocaleString("fr-FR")} offre${l.length > 1 ? "s" : ""} pour toi <small>— ${nv ? `${nv} nouvelle${nv > 1 ? "s" : ""} depuis ta dernière visite, en premier` : "les plus récentes d'abord"}</small>`
+    : "Ma sélection <small>— enregistre ton profil ci-dessus</small>";
+  document.getElementById("liste-selection").innerHTML = !profil ? "" : l.length ? l.slice(0, afficheesSel).map(carte).join("")
+    : `<p class="vide">Aucune offre ne correspond à ce profil. Coche plus de pays ou retire un mot-clé.</p>`;
+  document.getElementById("plus-selection").hidden = l.length <= afficheesSel;
+}
+document.getElementById("p-enregistrer").addEventListener("click", () => {
+  profil = { pays: coches("p-pays"), vite: coches("p-vite"), langue: coches("p-langue"), mots: document.getElementById("p-mots").value.trim() };
+  ecrire("profil", profil);
+  document.getElementById("p-etat").textContent = "Profil enregistré ✓";
+  setTimeout(() => document.getElementById("p-etat").textContent = "", 2500);
+  afficherSelection();
+});
+document.getElementById("plus-selection").addEventListener("click", () => { afficheesSel += 40; afficherSelection(true); });
+
 /* ---- Suivre / ne plus suivre ---- */
 function basculerSuivi(k) {
   if (suivies[k]) delete suivies[k];
@@ -316,7 +426,7 @@ function tableau() {
     return `<div class="colonne"><h3>${l} <b>${lot.length}</b></h3>${lot.length ? lot.map(([k, v]) => `
       <div class="ticket${aRelancer(v) ? " rel" : ""}" data-cle="${esc(k)}">
         ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.intitule)}</a>` : `<b>${esc(v.intitule)}</b>`}
-        <small>${DRAPEAUX[v.pays] || ""} ${esc(v.entreprise || "employeur non précisé")} · ${esc(v.lieu || v.pays || "")}${aRelancer(v) ? ` · <b style="color:#f0a8a0">à relancer</b>` : ""}</small>
+        <small>${drapeau(v.pays)} ${esc(v.entreprise || "employeur non précisé")} · ${esc(v.lieu || v.pays || "")}${aRelancer(v) ? ` · <b style="color:#f0a8a0">à relancer</b>` : ""}</small>
         <div class="actions">${i > 0 ? `<button data-vers="${STATUTS[i - 1][0]}" title="Revenir à « ${STATUTS[i - 1][1]} »">←</button>` : ""}${i < STATUTS.length - 1 ? `<button data-vers="${STATUTS[i + 1][0]}">${STATUTS[i + 1][1]} →</button>` : ""}<button data-retirer title="Ne plus suivre">×</button></div>
         <textarea data-champ="note" placeholder="Note : contact, lettre envoyée le…" aria-label="Note">${esc(v.note || "")}</textarea>
         <label>Relancer le <input type="date" data-champ="relance" value="${esc(v.relance || "")}"></label>
@@ -339,23 +449,29 @@ document.getElementById("tableau").addEventListener("change", e => {
 });
 
 /* ---- Onglets ---- */
-function vue(suivi) {
-  document.getElementById("vue-offres").hidden = suivi; document.getElementById("vue-suivi").hidden = !suivi;
-  document.getElementById("tab-offres").setAttribute("aria-selected", !suivi); document.getElementById("tab-suivi").setAttribute("aria-selected", suivi);
-  if (suivi) tableau(); else if (Commun.D) afficher(true);
-  if ((location.hash === "#suivi") !== suivi) history.replaceState(null, "", suivi ? "#suivi" : location.pathname + location.search);
+function vue(quoi) {
+  if (quoi === true) quoi = "suivi"; if (!quoi) quoi = "offres";
+  const suivi = quoi === "suivi";
+  ["offres", "selection", "suivi"].forEach(v => {
+    document.getElementById("vue-" + v).hidden = v !== quoi;
+    document.getElementById("tab-" + v).setAttribute("aria-selected", v === quoi);
+  });
+  if (suivi) tableau(); else if (quoi === "selection") { if (Commun.D) { formProfil(); afficherSelection(); } } else if (Commun.D) afficher(true);
+  const h = quoi === "offres" ? "" : "#" + quoi;
+  if (location.hash !== h) history.replaceState(null, "", h || location.pathname + location.search);
   document.querySelectorAll(".barre-bas a").forEach(a => a.classList.toggle("ici", a.getAttribute("href") === (suivi ? "offres.html#suivi" : "offres.html")));
 }
-document.getElementById("tab-offres").addEventListener("click", () => vue(false));
-document.getElementById("tab-suivi").addEventListener("click", () => vue(true));
-window.addEventListener("hashchange", () => vue(location.hash === "#suivi"));
+document.getElementById("tab-offres").addEventListener("click", () => vue("offres"));
+document.getElementById("tab-selection").addEventListener("click", () => vue("selection"));
+document.getElementById("tab-suivi").addEventListener("click", () => vue("suivi"));
+window.addEventListener("hashchange", () => vue(location.hash.slice(1) || "offres"));
 
 let minuterie;
 document.getElementById("q").addEventListener("input", () => { clearTimeout(minuterie); minuterie = setTimeout(() => afficher(), 200); });
 ["pays", "tri"].forEach(id => document.getElementById(id).addEventListener("change", () => afficher()));
 document.getElementById("plus").addEventListener("click", () => { affichees += 40; afficher(true); });
 // « / » place le curseur dans la recherche.
-document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); vue(false); document.getElementById("q").focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); vue("offres"); document.getElementById("q").focus(); } });
 
 /* ---- Export / import ---- */
 function telecharger(nom, contenu, type) {
@@ -392,7 +508,7 @@ if (P.get("q")) document.getElementById("q").value = P.get("q");
 if (P.get("pays")) document.getElementById("pays").dataset.voulu = P.get("pays");
 (P.get("vite") || "").split(",").filter(k => VITE.some(v => v[0] === k)).forEach(k => viteActifs.add(k));
 if (P.get("nouveaux")) seulNouveaux = true;
-if (location.hash === "#suivi") vue(true);
+if (location.hash === "#suivi") vue("suivi");
 
 Commun.demarrer(rendre);
 </script>

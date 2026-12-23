@@ -470,3 +470,20 @@ a { color:var(--accent); }
 .hero-recherche:focus-within { border-color:var(--accent); }
 .hero-recherche button { border-radius:7px; }
 .raccourcis a { background:transparent; }
+/* Drapeaux en image (flag-icons) : même rendu sur Windows, Mac, téléphone */
+.fi { width:1.33em; height:1em; border-radius:2px; box-shadow:0 0 0 1px rgba(255,255,255,.12); vertical-align:-.12em; background-size:cover; display:inline-block; }
+.fi-xx { background:var(--trait); }
+.offre .drapeau .fi { width:1.6em; height:1.2em; }
+.continent { font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gris); margin:12px 0 6px; width:100%; }
+/* Accueil : sources groupées par continent */
+.sources-liste { columns:2 360px; column-gap:32px; }
+.src-bloc { break-inside:avoid; margin-bottom:14px; }
+.src-ligne { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 4.5em; gap:10px; align-items:center; font-size:.86rem; padding:3px 0; border-bottom:1px solid var(--trait); }
+.src-nom { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.src-nom small { color:var(--gris); }
+.src-barre { height:6px; background:var(--trait); border-radius:3px; overflow:hidden; }
+.src-barre i { display:block; height:100%; background:var(--accent); border-radius:3px; }
+.src-ligne b { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+.haut-page { position:fixed; right:18px; bottom:86px; z-index:50; width:44px; height:44px; border-radius:50%; border:1px solid var(--trait); background:var(--carte-pleine); color:var(--accent); font-size:1.2rem; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .25s; }
+.haut-page.vu { opacity:1; pointer-events:auto; }
+@media (min-width:900px) { .haut-page { bottom:24px; } }
