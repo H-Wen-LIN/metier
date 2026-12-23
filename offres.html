@@ -74,6 +74,26 @@
   .ecarter { font:inherit; font-size:.78rem; background:none; border:0; color:var(--gris); cursor:pointer; padding:2px; }
   .ecarter:hover { color:#f0a8a0; }
   .offre.ecartee { opacity:.55; }
+  .filtres-actifs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .filtres-actifs button { font:inherit; font-size:.82rem; min-height:28px; padding:3px 10px; border-radius:99px; border:1px solid var(--accent); background:var(--accent-doux); color:var(--encre); cursor:pointer; }
+  .filtres-actifs button.tout { background:none; border-color:var(--trait); color:var(--gris); }
+  .tags .t-toi { background:var(--vert); color:#0b1a10; border-color:var(--vert); font-weight:700; }
+  .pos-sal { grid-column:2 / -1; display:flex; align-items:center; gap:10px; margin-top:6px; }
+  .pos-sal small { color:var(--gris); font-size:.78rem; }
+  .pos-barre { position:relative; width:120px; height:6px; border-radius:3px; background:var(--trait); flex:none; }
+  .pos-iqr { position:absolute; top:0; bottom:0; background:rgba(232,213,163,.35); border-radius:3px; }
+  .pos-barre b { position:absolute; top:-3px; width:3px; height:12px; margin-left:-1px; background:var(--accent); border-radius:2px; }
+  .vue-double { display:block; }
+  .detail { display:none; }
+  @media (min-width:1180px) {
+    .vue-double { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; align-items:start; }
+    .detail { display:block; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:20px; border:1px solid var(--trait); border-radius:16px; background:var(--carte-pleine); }
+    .detail h3 { margin:8px 0 4px; font-size:1.25rem; } .detail h4 { margin:16px 0 0; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+    .detail .pos-sal { margin:8px 0; }
+    .detail-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+    #liste .offre { cursor:pointer; } #liste .offre.active { border-color:var(--accent); }
+  }
+  .ecarter { min-height:24px; display:inline-flex; align-items:center; }
   /* Vue « Mes candidatures » : tableau en colonnes */
   .stats-suivi { grid-template-columns:repeat(5,1fr); margin-bottom:16px; }
   .tableau { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; align-items:start; }
@@ -136,7 +156,11 @@
     <div id="filtres-ici"></div>
 
     <h2 id="titre-liste">Offres</h2>
-    <div class="liste" id="liste"></div>
+    <div class="filtres-actifs" id="filtres-actifs" aria-label="Filtres actifs"></div>
+    <div class="vue-double">
+      <div class="liste" id="liste"></div>
+      <aside class="detail" id="detail" aria-live="polite"><p class="note">Clique sur une offre pour voir ici le détail, sans quitter la liste.</p></aside>
+    </div>
     <button class="plus" id="plus" hidden>Afficher 40 offres de plus</button>
   </section>
 
@@ -263,7 +287,7 @@ function afficher(garderNombre) {
   }).join("") + `<button type="button" id="b-nouveaux" aria-pressed="${seulNouveaux}">Nouvelles depuis ma visite<small>${visitePrec ? offresSel.filter(estNouveau).length.toLocaleString("fr-FR") : "—"}</small></button>`;
   document.getElementById("info-nouveaux").textContent = visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.";
 
-  majEnregistrees();
+  majEnregistrees(); majPourToi(); majFiltresActifs();
   const ne = Object.keys(ecartees).length, nd = offresSel.filter(doublonCache).length;
   document.getElementById("voir-ecartees").textContent = voirEcartees ? "← Revenir aux offres" : ne ? `Voir les ${ne} offre${ne > 1 ? "s" : ""} écartée${ne > 1 ? "s" : ""}` : "";
   document.getElementById("info-nouveaux").textContent = (visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.") + (nd ? ` ${nd} doublon${nd > 1 ? "s" : ""} masqué${nd > 1 ? "s" : ""}.` : "");
@@ -290,6 +314,65 @@ function exigences(o) {
   return `<div class="exig">${blocs.map(([t, h]) => `<div><h4>${t}</h4>${h}</div>`).join("")}</div>`;
 }
 
+/* Profil « Ma sélection » appliqué à toute la liste : un repère sur chaque carte (idée WTTJ / Otta : le score de correspondance). */
+let pourToi = new Set();
+const majPourToi = () => { pourToi = new Set(selectionProfil().map(o => o._cle)); };
+
+/* Où se situe le salaire affiché, par rapport aux offres françaises du même niveau (idée Levels.fyi : situer un chiffre). */
+let MED_NIV = null;
+function positionSalaire(o) {
+  if (o.pays !== "France" || o.smin == null) return "";
+  if (!MED_NIV) {
+    MED_NIV = {};
+    const parNiv = {};
+    offresSel.filter(x => x.pays === "France" && x.smin != null).forEach(x => (parNiv[niv(x)] = parNiv[niv(x)] || []).push(x.smax != null ? (x.smin + x.smax) / 2 : x.smin));
+    for (const [k, l] of Object.entries(parNiv)) if (l.length >= 30) MED_NIV[k] = [quantile(l, .25), quantile(l, .5), quantile(l, .75), l.length];
+  }
+  const m = MED_NIV[niv(o)]; if (!m) return "";
+  const v = o.smax != null ? (o.smin + o.smax) / 2 : o.smin;
+  const lib = v < m[0] ? "dans le quart le plus bas" : v > m[2] ? "dans le quart le plus haut" : v >= m[1] ? "au-dessus de la médiane" : "sous la médiane";
+  const pos = Math.max(0, Math.min(100, 100 * (v - m[0] * .6) / (m[2] * 1.4 - m[0] * .6)));
+  return `<div class="pos-sal" title="Comparé à ${m[3]} offres françaises de niveau « ${libNiv(niv(o))} » qui affichent un salaire"><span class="pos-barre"><i class="pos-iqr" style="left:${100 * (m[0] - m[0] * .6) / (m[2] * 1.4 - m[0] * .6)}%;right:${100 - 100 * (m[2] - m[0] * .6) / (m[2] * 1.4 - m[0] * .6)}%"></i><b style="left:${pos}%"></b></span><small>Salaire ${lib} des offres ${esc(libNiv(niv(o)).toLowerCase())}</small></div>`;
+}
+
+/* Filtres actifs, retirables d'un clic (idée Google for Jobs / Indeed : on voit toujours ce qui filtre la liste). */
+function majFiltresActifs() {
+  const q = document.getElementById("q").value.trim(), p = document.getElementById("pays").value, lg = document.getElementById("langue").value;
+  const puces = [
+    q && ["q", `« ${q} »`], p && ["pays", `${drapeau(p)} ${esc(p)}`], lg && ["langue", (LANGUES.find(x => x[0] === lg) || [, lg])[1]],
+    ...[...viteActifs].map(k => ["vite:" + k, (VITE.find(v => v[0] === k) || [, k])[1]]),
+    seulNouveaux && ["nouveaux", "Nouvelles depuis ma visite"], voirEcartees && ["ecartees", "Offres écartées"],
+  ].filter(Boolean);
+  document.getElementById("filtres-actifs").innerHTML = puces.length ? puces.map(([k, l]) => `<button type="button" data-retirer-filtre="${esc(k)}" aria-label="Retirer le filtre">${l} <span aria-hidden="true">×</span></button>`).join("") + (puces.length > 1 ? `<button type="button" class="tout" data-retirer-filtre="*">Tout retirer</button>` : "") : "";
+}
+document.getElementById("filtres-actifs").addEventListener("click", e => {
+  const b = e.target.closest("[data-retirer-filtre]"); if (!b) return;
+  const k = b.dataset.retirerFiltre;
+  if (k === "*") { document.getElementById("effacer").click(); voirEcartees = false; document.getElementById("langue").value = ""; afficher(); return; }
+  if (k === "q") document.getElementById("q").value = "";
+  else if (k === "pays") document.getElementById("pays").value = "";
+  else if (k === "langue") document.getElementById("langue").value = "";
+  else if (k === "nouveaux") seulNouveaux = false;
+  else if (k === "ecartees") voirEcartees = false;
+  else if (k.startsWith("vite:")) viteActifs.delete(k.slice(5));
+  afficher();
+});
+
+/* Vue double sur grand écran (idée Indeed / Glassdoor) : un clic sur une carte affiche son détail à côté. */
+document.getElementById("liste").addEventListener("click", e => {
+  if (e.target.closest("a, button, details, summary") || !matchMedia("(min-width: 1180px)").matches) return;
+  const el = e.target.closest(".offre"); if (!el) return;
+  const o = offresSel.find(x => x._cle === el.dataset.cle); if (!o) return;
+  document.querySelectorAll("#liste .offre.active").forEach(x => x.classList.remove("active")); el.classList.add("active");
+  document.getElementById("detail").innerHTML = `<div class="detail-tete">${drapeau(o.pays)} <span class="note">${esc(o.pays)} · ${esc(srcOffre(o))}</span></div>
+    <h3>${esc(titreFr(o))}</h3>${o.titre_fr ? `<p class="vo">${esc(o.intitule)}</p>` : ""}
+    <p class="qui">${esc(o.entreprise || "Employeur non précisé")} · ${esc(o.lieu || o.pays)}</p>
+    <p>${esc(estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o))}${salaireCourt(o) ? ` · <b class="sal">${esc(salaireCourt(o))}</b>` : ""} · ${ilYa(o) || ""}</p>
+    ${positionSalaire(o)}
+    <h4>Ce qu'on demande</h4>${exigences(o)}
+    <div class="detail-actions">${o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce et postuler ↗</a>` : ""}<a class="postuler" href="cv.html?offre=${encodeURIComponent(o._cle)}">✎ Adapter mon CV</a></div>`;
+});
+
 function carte(o) {
   const s = suivies[o._cle], k = niv(o), sal = salaireCourt(o), quand = ilYa(o);
   const contrat = estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o);
@@ -299,7 +382,7 @@ function carte(o) {
       <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}</div>
       ${o.titre_fr ? `<div class="vo" title="Intitulé d'origine ; traduction automatique au-dessus">${esc(o.intitule)}</div>` : ""}
       <div class="qui">${esc(o.entreprise || "Employeur non précisé")} · ${esc(o.lieu || o.pays)}</div>
-      <div class="tags">${estNouveau(o) ? `<span class="t-new">nouveau</span>` : ""}${aRelancer(s) ? `<span class="t-rel">à relancer</span>` : ""}<span>${esc(contrat)}</span>${sal ? `<span class="t-sal">${esc(sal)}</span>` : ""}<span class="t-niv" style="background:${COUL_NIV[k]}">${libNiv(k)}</span>${debutantAccepte(o) ? `<span>Débutant accepté</span>` : ""}${teletravail(o) ? `<span>Télétravail</span>` : ""}${quand ? `<span title="publiée le ${dateFr(o.date)}">${quand}</span>` : ""}<span class="t-src" title="Site d'origine">${esc(srcOffre(o))}</span></div>
+      <div class="tags">${pourToi.has(o._cle) ? `<span class="t-toi" title="Correspond au profil enregistré dans « Ma sélection »">pour ton profil</span>` : ""}${estNouveau(o) ? `<span class="t-new">nouveau</span>` : ""}${aRelancer(s) ? `<span class="t-rel">à relancer</span>` : ""}<span>${esc(contrat)}</span>${sal ? `<span class="t-sal">${esc(sal)}</span>` : ""}<span class="t-niv" style="background:${COUL_NIV[k]}">${libNiv(k)}</span>${debutantAccepte(o) ? `<span>Débutant accepté</span>` : ""}${teletravail(o) ? `<span>Télétravail</span>` : ""}${quand ? `<span title="publiée le ${dateFr(o.date)}">${quand}</span>` : ""}<span class="t-src" title="Site d'origine">${esc(srcOffre(o))}</span></div>
     </div>
     <div class="droite">
       <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}" title="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}">${s ? "★" : "☆"}</button>
@@ -307,6 +390,7 @@ function carte(o) {
       <a class="ecarter" href="cv.html?offre=${encodeURIComponent(o._cle)}" title="Comparer mon CV à cette offre">✎ Adapter mon CV</a>
       <button class="ecarter" data-ecarter type="button" title="${ecartees[o._cle] ? "Remettre cette offre dans la liste" : "Masquer cette offre : elle ne s'affichera plus"}">${ecartees[o._cle] ? "↺ Remettre" : "✕ Pas pour moi"}</button>
     </div>
+    ${positionSalaire(o)}
     <details><summary>Ce qu'on demande</summary>${exigences(o)}</details>
   </article>`;
 }
@@ -392,7 +476,7 @@ function afficherSelection(garder) {
 }
 document.getElementById("p-enregistrer").addEventListener("click", () => {
   profil = { pays: coches("p-pays"), vite: coches("p-vite"), langue: coches("p-langue"), mots: document.getElementById("p-mots").value.trim() };
-  ecrire("profil", profil);
+  ecrire("profil", profil); majPourToi();
   document.getElementById("p-etat").textContent = "Profil enregistré ✓";
   setTimeout(() => document.getElementById("p-etat").textContent = "", 2500);
   afficherSelection();
