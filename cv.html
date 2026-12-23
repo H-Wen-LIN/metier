@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adapter mon CV — les métiers du marketing</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/commun.css?v=30">
+<style>
+  .etapes-cv { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  .etapes-cv h3 { margin-top:0; }
+  .num { display:inline-grid; place-items:center; width:1.7em; height:1.7em; border-radius:50%; border:1px solid var(--accent); color:var(--accent); font-size:.85rem; margin-right:8px; }
+  textarea#cv { width:100%; min-height:300px; font:inherit; font-size:.9rem; padding:12px; border:1px solid var(--trait); border-radius:12px; background:transparent; color:var(--encre); resize:vertical; }
+  #q-offre { width:100%; font:inherit; padding:10px 14px; border:1px solid var(--trait); border-radius:10px; background:transparent; color:var(--encre); }
+  .choix-offres { max-height:260px; overflow:auto; margin-top:8px; display:grid; gap:4px; }
+  .choix-offres button { text-align:left; font:inherit; font-size:.86rem; padding:8px 10px; border:1px solid var(--trait); border-radius:10px; background:none; color:var(--encre); cursor:pointer; }
+  .choix-offres button:hover, .choix-offres button[aria-pressed=true] { border-color:var(--accent); }
+  .choix-offres small { color:var(--gris); }
+  .offre-choisie { padding:12px 14px; border:1px solid var(--accent); border-radius:12px; margin-top:10px; font-size:.9rem; }
+  .score { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .score .grand { font:400 3rem/1 "Instrument Serif", serif; color:var(--accent); }
+  .jauge { flex:1; min-width:200px; height:10px; border-radius:5px; background:var(--trait); overflow:hidden; }
+  .jauge i { display:block; height:100%; background:var(--accent); }
+  .mots { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; }
+  .mots span { font-size:.82rem; padding:3px 10px; border-radius:99px; border:1px solid var(--trait); }
+  .mots .ok { border-color:rgba(159,224,180,.5); color:var(--vert); }
+  .mots .ko { border-color:rgba(240,168,160,.5); color:#f0a8a0; }
+  .res-grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(300px,100%),1fr)); gap:14px; }
+  .res-grille ul { margin:6px 0 0; padding-left:18px; } .res-grille li { margin:4px 0; }
+  pre#brouillon { white-space:pre-wrap; font:inherit; font-size:.88rem; padding:14px; border:1px solid var(--trait); border-radius:12px; max-height:480px; overflow:auto; }
+  .src { font-size:.78rem; color:var(--gris); }
+  @media (max-width:800px) { .etapes-cv { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="nav-ici"></div>
+  <h1>Adapter mon CV <small>— à une offre et à son pays</small></h1>
+  <p class="sous" id="sous">Chargement des données…</p>
+
+  <div class="carte" style="margin-bottom:16px">
+    <p style="margin:0"><b>Comment ça marche.</b> Colle ton CV, choisis une offre : l'outil compare les deux et te dit quels mots de l'annonce sont déjà dans ton CV, lesquels manquent, et ce qu'on attend d'un CV dans le pays de l'offre. Il prépare ensuite un brouillon réorganisé.</p>
+    <p class="note" style="margin-bottom:0">Ce que l'outil ne fait pas : il n'invente rien et ne réécrit pas tes phrases. N'ajoute un mot manquant que s'il est vrai pour toi. Tout reste dans ton navigateur : ton CV n'est envoyé nulle part.</p>
+  </div>
+
+  <div id="filtres-ici" hidden></div>
+  <div class="etapes-cv">
+    <div class="carte">
+      <h3><span class="num">1</span>Ton CV</h3>
+      <textarea id="cv" placeholder="Colle ici le texte de ton CV (depuis Word ou PDF : Ctrl+A, Ctrl+C, puis Ctrl+V ici)."></textarea>
+      <div class="ligne-outils" style="margin-top:8px"><label class="bouton">Ouvrir un fichier .txt ou .pdf<input type="file" id="fichier" accept=".txt,.pdf,text/plain,application/pdf" hidden></label><span class="note" id="etat-cv"></span></div>
+    </div>
+    <div class="carte">
+      <h3><span class="num">2</span>L'offre visée</h3>
+      <input type="search" id="q-offre" placeholder="Chercher une offre : intitulé, entreprise, pays…" autocomplete="off">
+      <div class="choix-offres" id="choix-offres"></div>
+      <div id="offre-choisie"></div>
+    </div>
+  </div>
+
+  <section id="resultat" hidden>
+    <h2><span class="num">3</span>Le résultat</h2>
+    <div class="carte">
+      <div class="score"><span class="grand" id="score-n"></span><div style="flex:1"><div class="jauge"><i id="score-j"></i></div><p class="note" id="score-txt" style="margin:6px 0 0"></p></div></div>
+      <div class="res-grille" style="margin-top:14px">
+        <div><h4>Déjà dans ton CV</h4><div class="mots" id="mots-ok"></div></div>
+        <div><h4>Dans l'annonce, absents de ton CV</h4><div class="mots" id="mots-ko"></div><p class="note">Ajoute-les seulement si tu as vraiment la compétence, avec un exemple concret.</p></div>
+      </div>
+    </div>
+    <div class="res-grille" style="margin-top:14px">
+      <div class="carte"><h3>À faire pour cette offre</h3><ul id="a-faire"></ul></div>
+      <div class="carte"><h3>Le CV dans ce pays</h3><ul id="pays-regles"></ul></div>
+    </div>
+    <h2>Brouillon réorganisé <small>— à relire et corriger avant envoi</small></h2>
+    <pre id="brouillon"></pre>
+    <div class="ligne-outils"><button type="button" id="copier">Copier</button><button type="button" id="telecharger">Télécharger (.txt)</button></div>
+  </section>
+
+  <footer id="pied"></footer>
+</main>
+
+<script src="assets/espace.js?v=3"></script>
+<script src="assets/commun.js?v=32"></script>
+<script>
+/* ============ Adapter mon CV : comparaison mots de l'offre / mots du CV, conseils pays sourcés ============ */
+const norm = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const VIDES = new Set("de du des la le les un une et ou en a au aux pour par sur dans avec h f hf fh m w d of the and for in to with at on an as or (m/f/d) stage stagiaire internship intern cdi cdd alternance junior senior temps plein partiel".split(" "));
+const SOURCES_CV = {
+  europass: ["Europass (Commission européenne) — Create your Europass CV", "https://europa.eu/europass/en/create-europass-cv"],
+  ncs: ["National Careers Service (gouvernement britannique) — CV sections", "https://nationalcareers.service.gov.uk/careers-advice/cv-sections"],
+};
+const UE = new Set(["France","Belgique","Allemagne","Espagne","Portugal","Pays-Bas","Italie","Autriche","Pologne","Roumanie","Hongrie","Suède","Lettonie","Estonie","Lituanie","Croatie","Bulgarie"]);
+const EN = new Set(["Royaume-Uni","États-Unis","Canada","Australie","Nouvelle-Zélande","Inde","Singapour","Afrique du Sud","Nigeria","Ghana","Kenya","Ouganda","Malaisie","Népal"]);
+const LANGUE_PAYS = { "France":"français","Belgique":"français ou néerlandais selon la région","Suisse":"français, allemand ou italien selon le canton","Allemagne":"allemand","Autriche":"allemand","Espagne":"espagnol","Mexique":"espagnol","Argentine":"espagnol","Chili":"espagnol","Pérou":"espagnol","Colombie":"espagnol","Équateur":"espagnol","Panama":"espagnol","Venezuela":"espagnol","Portugal":"portugais","Brésil":"portugais","Pays-Bas":"néerlandais","Italie":"italien","Pologne":"polonais","Roumanie":"roumain","Hongrie":"hongrois","Suède":"suédois","Sénégal":"français","Tunisie":"français ou arabe" };
+const lien = k => `<span class="src">Source : <a href="${SOURCES_CV[k][1]}" target="_blank" rel="noopener">${SOURCES_CV[k][0]}</a></span>`;
+
+let offre = null;
+const cvEl = document.getElementById("cv");
+cvEl.value = localStorage.getItem("cv-texte") || "";
+cvEl.addEventListener("input", () => { localStorage.setItem("cv-texte", cvEl.value); analyser(); });
+
+document.getElementById("fichier").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const etat = document.getElementById("etat-cv");
+  try {
+    if (/\.pdf$/i.test(f.name)) {
+      etat.textContent = "Lecture du PDF…";
+      const pdfjs = await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs");
+      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs";
+      const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+      let t = "";
+      for (let i = 1; i <= doc.numPages; i++) {
+        const c = await (await doc.getPage(i)).getTextContent();
+        let y = null;
+        for (const it of c.items) { if (y !== null && Math.abs(it.transform[5] - y) > 2) t += "\n"; t += it.str + " "; y = it.transform[5]; }
+        t += "\n";
+      }
+      cvEl.value = t.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    } else cvEl.value = await f.text();
+    localStorage.setItem("cv-texte", cvEl.value); etat.textContent = "CV chargé ✓"; analyser();
+  } catch (err) { etat.textContent = "Lecture impossible : copie-colle le texte à la place."; }
+  e.target.value = "";
+});
+
+/* Mots-clés de l'offre : compétences et outils transmis par la source, puis les mots de l'intitulé. */
+function motsOffre(o) {
+  const l = [...(o.competences || []), ...(o.outils || [])].map(x => x.trim()).filter(Boolean);
+  const titre = (o.titre_fr || o.intitule || "").replace(/[()\/,–\-|:]/g, " ").split(/\s+/).filter(m => m.length > 2 && !VIDES.has(norm(m)));
+  const vus = new Set(), res = [];
+  for (const m of [...l, ...titre]) { const k = norm(m); if (!vus.has(k)) { vus.add(k); res.push(m); } }
+  return res.slice(0, 24);
+}
+const present = (cvN, mot) => {
+  const k = norm(mot);
+  if (cvN.includes(k)) return true;
+  // Pour une compétence en plusieurs mots, on accepte si tous ses mots importants sont dans le CV.
+  const parts = k.split(/\s+/).filter(p => p.length > 3 && !VIDES.has(p));
+  return parts.length > 1 && parts.every(p => cvN.includes(p));
+};
+
+function reglesPays(p) {
+  const r = [];
+  const lg = LANGUE_PAYS[p] || (EN.has(p) ? "anglais" : null);
+  if (lg) r.push(`Langue : écris le CV en <b>${lg}</b>, comme l'annonce, sauf si elle est rédigée en anglais.`);
+  else r.push(`Langue : écris le CV dans la langue de l'annonce.`);
+  if (UE.has(p)) r.push(`Le format <b>Europass</b> est reconnu dans toute l'Union européenne. Europass conseille : expériences de la plus récente à la plus ancienne, adresse e-mail professionnelle, relecture orthographique, photo professionnelle. ${lien("europass")}`);
+  if (p === "Royaume-Uni") r.push(`N'indique ni ton âge, ni ta date de naissance, ni ta situation familiale, ni ta nationalité. ${lien("ncs")}`);
+  if (EN.has(p) && p !== "Royaume-Uni") r.push(`Pour ce pays, je n'ai pas trouvé de guide officiel en ligne que je pouvais vérifier : renseigne-toi sur l'usage local (photo, âge, longueur) avant d'envoyer.`);
+  r.push(`Logiciels de tri (ATS) : une mise en page simple, sans tableaux, zones de texte ni images ; reprends les mots-clés de l'annonce ; garde des titres de rubrique classiques. ${lien("ncs")}`);
+  return r;
+}
+
+function analyser() {
+  const res = document.getElementById("resultat");
+  const cv = cvEl.value.trim();
+  if (!cv || !offre) { res.hidden = true; return; }
+  res.hidden = false;
+  const cvN = norm(cv), mots = motsOffre(offre);
+  const ok = mots.filter(m => present(cvN, m)), ko = mots.filter(m => !present(cvN, m));
+  const sc = mots.length ? Math.round(100 * ok.length / mots.length) : 0;
+  document.getElementById("score-n").textContent = sc + " %";
+  document.getElementById("score-j").style.width = sc + "%";
+  document.getElementById("score-txt").textContent = `${ok.length} mots-clés de l'annonce sur ${mots.length} figurent dans ton CV. C'est un repère simple, pas une note d'un recruteur.`;
+  document.getElementById("mots-ok").innerHTML = ok.map(m => `<span class="ok">✓ ${esc(m)}</span>`).join("") || `<span class="note">aucun</span>`;
+  document.getElementById("mots-ko").innerHTML = ko.map(m => `<span class="ko">${esc(m)}</span>`).join("") || `<span class="note">aucun : tout y est</span>`;
+  const titre = titreFr(offre);
+  const faire = [
+    `Mets l'intitulé exact du poste en haut du CV : « ${esc(titre)} ».`,
+    ko.length ? `Parmi les mots absents, ajoute ceux qui sont vrais pour toi, dans une expérience concrète plutôt que dans une liste : ${ko.slice(0, 6).map(esc).join(", ")}.` : `Tous les mots-clés repérés sont déjà là : vérifie qu'ils apparaissent dans tes expériences, pas seulement dans une liste.`,
+    ok.length ? `Fais remonter en haut de chaque rubrique les lignes qui citent : ${ok.slice(0, 6).map(esc).join(", ")}. Le brouillon ci-dessous le fait pour toi.` : null,
+    offre.exp_ans != null ? `L'annonce demande environ ${offre.exp_ans} an(s) d'expérience : additionne stages et alternances et indique les durées.` : null,
+  ].filter(Boolean);
+  document.getElementById("a-faire").innerHTML = faire.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("pays-regles").innerHTML = reglesPays(offre.pays).map(x => `<li>${x}</li>`).join("");
+
+  // Brouillon : intitulé en tête, mots-clés présents, puis chaque bloc du CV avec ses lignes pertinentes remontées.
+  const blocs = cv.split(/\n\s*\n/);
+  const poids = l => ok.filter(m => present(norm(l), m)).length;
+  const corps = blocs.map(b => {
+    const lignes = b.split("\n"); const tete = lignes.shift();
+    return [tete, ...lignes.map((l, i) => [l, poids(l), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0])].join("\n");
+  }).join("\n\n");
+  document.getElementById("brouillon").textContent =
+    `${titre.toUpperCase()}\n` +
+    (ok.length ? `Compétences clés : ${ok.join(" · ")}\n` : "") +
+    `\n${corps}\n\n` +
+    (ko.length ? `— À AJOUTER SEULEMENT SI C'EST VRAI (puis supprimer cette ligne) : ${ko.join(", ")}\n` : "");
+}
+document.getElementById("copier").addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("brouillon").textContent));
+document.getElementById("telecharger").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([document.getElementById("brouillon").textContent], { type: "text/plain" }));
+  a.download = "cv-adapte.txt"; a.click();
+});
+
+/* ---- Choix de l'offre ---- */
+let TOUTES = [];
+function choisir(o) {
+  offre = o;
+  localStorage.setItem("cv-offre", o._cle);
+  document.getElementById("offre-choisie").innerHTML = `<div class="offre-choisie">${drapeau(o.pays)} <b>${esc(titreFr(o))}</b><br><span class="note">${esc(o.entreprise || "employeur non précisé")} · ${esc(o.lieu || o.pays)}</span>${o.url ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">voir l'annonce ↗</a>` : ""}</div>`;
+  listeOffres();
+  analyser();
+}
+function listeOffres() {
+  const q = norm(document.getElementById("q-offre").value).split(/\s+/).filter(Boolean);
+  const l = q.length ? TOUTES.filter(o => q.every(m => o._t.includes(m))).slice(0, 30) : [];
+  document.getElementById("choix-offres").innerHTML = l.map(o => `<button type="button" data-cle="${esc(o._cle)}" aria-pressed="${offre === o}">${drapeau(o.pays)} ${esc(titreFr(o))} <small>· ${esc(o.entreprise || "")} · ${esc(o.pays)}</small></button>`).join("")
+    || (q.length ? `<p class="note">Aucune offre ne correspond.</p>` : `<p class="note">Tape un mot pour chercher, ou clique « ✎ Adapter mon CV » sur une offre de la page Offres.</p>`);
+}
+document.getElementById("q-offre").addEventListener("input", listeOffres);
+document.getElementById("choix-offres").addEventListener("click", e => {
+  const b = e.target.closest("[data-cle]"); if (b) choisir(TOUTES.find(o => o._cle === b.dataset.cle));
+});
+
+Commun.demarrer(() => {
+  if (TOUTES.length) return;
+  TOUTES = Commun.D.offres.map(o => Object.assign(o, { pays: paysOffre(o), _cle: srcOffre(o) + "|" + o.id }));
+  TOUTES.forEach(o => o._t = norm([o.intitule, o.titre_fr, o.entreprise, o.lieu, paysOffre(o)].join(" ")));
+  const voulu = new URLSearchParams(location.search).get("offre") || localStorage.getItem("cv-offre");
+  const o = voulu && TOUTES.find(x => x._cle === voulu);
+  if (o) choisir(o); else listeOffres();
+});
+</script>
+</body>
+</html>

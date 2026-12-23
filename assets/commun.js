@@ -350,6 +350,7 @@ const PAGES = [
   ["salaires.html", "Salaires"],
   ["exigences.html", "Exigences"],
   ["recruteurs.html", "Recruteurs"],
+  ["cv.html", "Mon CV"],
   ["mouvement.html", "Tendances"],
   ["analyse.html", "Étude"],
 ];

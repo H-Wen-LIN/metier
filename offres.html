@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<link rel="stylesheet" href="assets/commun.css?v=29">
+<link rel="stylesheet" href="assets/commun.css?v=30">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -172,7 +172,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=31"></script>
+<script src="assets/commun.js?v=32"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -304,6 +304,7 @@ function carte(o) {
     <div class="droite">
       <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}" title="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}">${s ? "★" : "☆"}</button>
       ${o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>` : ""}
+      <a class="ecarter" href="cv.html?offre=${encodeURIComponent(o._cle)}" title="Comparer mon CV à cette offre">✎ Adapter mon CV</a>
       <button class="ecarter" data-ecarter type="button" title="${ecartees[o._cle] ? "Remettre cette offre dans la liste" : "Masquer cette offre : elle ne s'affichera plus"}">${ecartees[o._cle] ? "↺ Remettre" : "✕ Pas pour moi"}</button>
     </div>
     <details><summary>Ce qu'on demande</summary>${exigences(o)}</details>
