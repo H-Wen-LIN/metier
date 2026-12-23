@@ -138,6 +138,29 @@ def nettoyer(original, fr):
     return fr[0].upper() + fr[1:]
 
 
+# Géorgie : HR.ge écrit ses adresses en géorgien translittéré, sans modèle de traduction disponible.
+# Glossaire des mots du métier ; le géorgien place le complément avant le nom (« marketingis menejeri »
+# = « responsable du marketing »), d'où l'ordre inversé. Un mot inconnu : pas de traduction du tout.
+GLOSSAIRE_KA = {"marketingis": "marketing", "marketingi": "marketing", "menejeri": "responsable", "menejers": "responsable",
+    "brendis": "de marque", "brend": "de marque", "brendsefi": "chef de marque", "cifruli": "digital", "specialisti": "spécialiste",
+    "asistenti": "assistant", "ufrosi": "senior", "umcrosi": "junior", "konsultanti": "conseiller", "ambasadori": "ambassadeur",
+    "smm": "SMM", "seo": "SEO", "kontentis": "de contenu", "kontent": "de contenu", "menejeri-": "responsable", "da": "et",
+    "komunikaciebis": "communication", "pr": "RP", "reklamis": "publicité", "gayidvebis": "commercial", "produqtis": "produit",
+    "analitikosi": "analyste", "koordinatori": "coordinateur", "xelmZRvaneli": "directeur", "xelmzRvaneli": "directeur",
+    "dizaineri": "designer", "komunikaciis": "communication", "menejeris": "du responsable", "proeqtis": "de projet",
+    "junior": "junior", "senior": "senior", "crm": "CRM", "operatori": "opérateur", "marketingisa": "marketing", "produqtebis": "produits",
+    "ganvitarebis": "développement", "monacemta": "données", "samedicino": "médical", "warmomadgeneli": "délégué", "onlain": "en ligne",
+    "kontent": "de contenu", "ai": "IA", "grafikuli": "graphique", "socialuri": "réseaux sociaux", "mediis": "médias", "stajiori": "stagiaire"}
+
+def georgien(t):
+    mots = [m for m in re.split(r"[\s-]+", t.strip()) if m]
+    if not mots or any(m.lower() not in {k.lower() for k in GLOSSAIRE_KA} for m in mots):
+        return None
+    bas = {k.lower(): v for k, v in GLOSSAIRE_KA.items()}
+    fr = " ".join(bas[m.lower()] for m in reversed(mots))
+    return fr[:1].upper() + fr[1:]
+
+
 def main():
     resume = json.loads(RESUME.read_text(encoding="utf-8"))
     cache = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() else {}
@@ -163,6 +186,8 @@ def main():
     n = 0
     for o in resume["offres"]:
         f = cache.get((o.get("intitule") or "").strip()) if langue(o) else None
+        if not f and paysOffre(o) == "Géorgie":
+            f = georgien(o.get("intitule") or "")
         if f:
             o["titre_fr"] = f
             n += 1

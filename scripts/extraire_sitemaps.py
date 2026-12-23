@@ -77,6 +77,7 @@ SITES = {
                               ["https://www.emploidakar.com/job_listing-sitemap.xml"]),
     "Merojob (Népal)": ("merojob.com", r"merojob\.com/([a-z0-9-]+)-\d+/?$"),
     "Alfred (Islande)": ("alfred.is", r"alfred\.is/starf/(.+)$"),
+    "HR.ge (Géorgie)": ("www.hr.ge", r"hr\.ge/announcement/\d+/(.+)$", ["https://api.p.hr.ge/public-portal/tenant/1/api/v3/seo/sitemap"]),
     "Vrabotuvanje (Macédoine du Nord)": ("www.vrabotuvanje.com.mk", r"vrabotuvanje\.com\.mk/rabota/[0-9a-f-]{36}/(.+)$"),
     "Jobbird (Pays-Bas)": ("www.jobbird.com", r"jobbird\.com/nl/vacature/\d+-(.+)$",
                            [f"https://www.jobbird.com/nl/sitemaps/jobs.xml?page={i}" for i in range(1, 30)]),
@@ -99,7 +100,7 @@ ROME = [
     (r"publicit|publicid|advertising|\breclame\b", "E1404"),
     (r"merchandis", "D1506"),
     (r"trade-marketing", "M1706"),
-    (r"\bbrand(ing)?\b|brand-manager|de-marca\b|chef-de-produit|product-marketing", "M1703"),
+    (r"\bbrand(ing)?\b|\bbrend(is|i)?\b|brend-menejer|brand-manager|de-marca\b|chef-de-produit|product-marketing", "M1703"),
     (r"marketing-digital|digital-marketing|marketing-digitale|online-market|canales-digitales|medios-digitales|"
      r"performance-marketing|\bgrowth\b", "M1718"),
     (r"\bkommunikat|\bcomunicaci|\bcomunicaç|\bcommunication|\bcommunicatie|\bkommunikation|\bkomunik|\bpresse\b|"
