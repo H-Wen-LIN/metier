@@ -33,12 +33,13 @@
   .leg-niv { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:.72rem; color:var(--gris); margin-top:4px; }
   .leg-niv i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
   .listes { display:grid; grid-template-columns:1fr 1fr; gap:10px 16px; font-size:.84rem; }
-  .listes h4 { margin:0 0 4px; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
+  .listes h4, .travailler h4 { margin:0 0 4px; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
   .listes ol { margin:0; padding-left:18px; } .listes li { margin:1px 0; } .listes .rien { color:var(--gris); font-style:italic; }
   .fiche .aller { align-self:flex-start; margin-top:auto; font-size:.86rem; padding:6px 14px; border-radius:99px; border:1px solid var(--accent); color:var(--accent); }
   .fiche .aller:hover { background:var(--accent); color:#0b0a08; text-decoration:none; }
   .sauts { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
   .sauts a { font-size:.84rem; padding:4px 12px; border-radius:99px; border:1px solid var(--trait); color:var(--encre); }
+  .travailler h4 { margin:12px 0 4px; } .travailler ul { margin:0; padding-left:18px; font-size:.88rem; } .travailler p { margin:0 0 4px; }
   .conts { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(320px,100%),1fr)); gap:14px; }
   .cont h3 { font-family:"Instrument Serif", serif; font-weight:400; font-size:1.6rem; margin:0; }
   .cont-n { color:var(--gris); margin:2px 0 12px; font-size:.9rem; } .cont-n b { color:var(--encre); }
@@ -77,7 +78,7 @@
 </main>
 
 <script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=33"></script>
+<script src="assets/commun.js?v=34"></script>
 <script>
 /* ============ Par pays : un comparatif + une micro-fiche par pays, tout tiré des offres ============ */
 let tri = { col: "n", sens: -1 }, lignes = [];
@@ -153,6 +154,7 @@ function rendre(offres, D) {
         ${liste("Qui recrute", l.emp.slice(0, 3), ([e, c]) => `<li>${esc(e)} <span class="note">${c}</span></li>`)}
         ${liste("Outils cités", l.outils, ([t, c]) => `<li>${esc(t)} <span class="note">${pct(c, l.n)} %</span></li>`)}
       </div>
+      ${portails(l.p)}
       <a class="aller" href="offres.html?pays=${encodeURIComponent(l.p)}">Voir les ${nb(l.n)} offres →</a>
     </article>`;
   }).join("");
@@ -165,6 +167,31 @@ function rendre(offres, D) {
     stageMax ? `Le plus de stages repérés : ${drapeau(stageMax.p)} <b>${esc(stageMax.p)}</b> (${stageMax.stage} % des offres, pays d'au moins 50 offres).` : null,
     fraisMax ? `Le plus d'offres fraîches : ${drapeau(fraisMax.p)} <b>${esc(fraisMax.p)}</b> (${fraisMax.frais} % de moins de 7 jours).` : null,
   ]);
+}
+
+/* Travailler dans le pays : uniquement des portails officiels, vérifiés (réponse 200) le 23/12/2026. */
+const EURES = ["EURES — portail européen de la mobilité de l'emploi (Commission européenne)", "https://eures.europa.eu/index_fr"];
+const UE_P = new Set(["France","Belgique","Allemagne","Espagne","Portugal","Pays-Bas","Italie","Autriche","Pologne","Roumanie","Hongrie","Suède","Lettonie","Estonie","Lituanie","Croatie","Bulgarie"]);
+const PORTAILS = {
+  "Allemagne": [["Make it in Germany (gouvernement fédéral)", "https://www.make-it-in-germany.com/fr/"]],
+  "Royaume-Uni": [["GOV.UK — Work visas", "https://www.gov.uk/browse/visas-immigration/work-visas"]],
+  "Australie": [["Department of Home Affairs — Working in Australia", "https://immi.homeaffairs.gov.au/visas/working-in-australia"]],
+  "Nouvelle-Zélande": [["Immigration New Zealand — Visas", "https://www.immigration.govt.nz/new-zealand-visas"]],
+  "Singapour": [["Ministry of Manpower — Passes and permits", "https://www.mom.gov.sg/passes-and-permits"]],
+  "Suisse": [["ch.ch — Travail (Confédération suisse)", "https://www.ch.ch/fr/travail/"]],
+  "Pays-Bas": [["IND — Work (service néerlandais de l'immigration)", "https://www.ind.nl/en/work"]],
+  "Belgique": [["belgium.be — Emploi (portail fédéral)", "https://www.belgium.be/fr/emploi"]],
+  "Suède": [["Migrationsverket — Working in Sweden", "https://www.migrationsverket.se/English/Private-individuals/Working-in-Sweden.html"]],
+  "Argentine": [["Dirección Nacional de Migraciones", "https://www.argentina.gob.ar/interior/migraciones"]],
+  "Pérou": [["Superintendencia Nacional de Migraciones", "https://www.migraciones.gob.pe/"]],
+  "Chili": [["Servicio Nacional de Migraciones", "https://www.serviciomigraciones.cl/"]],
+  "Malaisie": [["Jabatan Imigresen Malaysia", "https://www.imi.gov.my/"]],
+};
+function portails(p) {
+  const l = [...(UE_P.has(p) ? [EURES] : []), ...(PORTAILS[p] || [])];
+  return `<div class="travailler"><h4>Travailler là-bas</h4>` + (l.length
+    ? `${UE_P.has(p) ? `<p class="note">Pays de l'Union européenne : un citoyen de l'UE peut y travailler sans permis de travail (voir EURES).</p>` : ""}<ul>${l.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join("")}</ul>`
+    : `<p class="rien">pas encore de portail officiel vérifié pour ce pays</p>`) + `</div>`;
 }
 
 const COLS = [["p", "Pays"], ["cont", "Continent"], ["n", "Offres"], ["frais", "< 7 jours"], ["stage", "Stages"], ["junior", "Junior"], ["nomme", "Employeur nommé"]];
