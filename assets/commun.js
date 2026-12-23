@@ -88,7 +88,7 @@ const drapeau = p => PAYS_INFO[p] ? `<span class="fi fi-${PAYS_INFO[p][0]}" role
 /* [[continent, [[pays, n], …]], …] dans l'ordre de CONTINENTS, pays du plus grand au plus petit. */
 const parContinent = comptes => CONTINENTS.map(c => [c, comptes.filter(([p]) => continentDe(p) === c)]).filter(([, l]) => l.length);
 (() => { const l = document.createElement("link"); l.rel = "stylesheet";
-  l.href = "https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"; document.head.appendChild(l); })();
+  l.href = "https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"; l.integrity = "sha384-aQuvIWWIbpu/mSqULLDiUveyYiPoJzPKAWjUmGJ+Elm+N/LJhzfZqsutsfw870JS"; l.crossOrigin = "anonymous"; document.head.appendChild(l); })();
 const estFT = o => srcOffre(o) === "France Travail";
 /* Nom d'employeur nettoyé : « iSCOD », « ISCOD », « Iscod Alternance » -> un seul nom ; « Ltd », « Stage »… ne sont pas des employeurs. */
 const FAUX_NOMS = new Set(["ltd", "stage", "confidential", "confidencial", "confidencial empresa", "empresa confidencial", "confidentiel", "confidentielle", "n/a", "na", "-", "entreprise", "company", "anonyme", "private", "undisclosed"]);
