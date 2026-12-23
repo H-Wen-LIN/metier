@@ -71,7 +71,7 @@ jobs:
         run: |
           pip install ctranslate2 sentencepiece sacremoses packaging
           pip install --no-deps argostranslate
-          python scripts/traduire.py
+          python scripts/traduire.py && python scripts/hors_metier.py
 
       - name: Enregistrer la donnée du jour (commit + push)
         run: |

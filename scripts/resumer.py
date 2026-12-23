@@ -355,6 +355,10 @@ def main():
     nb_ft = len(offres)
     autres, fichier_sources = offres_autres_sources(offres, geo, REGEX_OUTILS, niveau)
     offres += autres
+    from hors_metier import hors_metier
+    offres[:] = [o for o in offres if not hors_metier(o)]   # métiers techniques passés par le premier tri
+    nb_ft = sum(1 for o in offres if not o.get("source"))
+    autres = [o for o in autres if not hors_metier(o)]
     geo.sauver()
     sources = [{"nom": "France Travail", "offres": nb_ft, "date": jour, "detail": "API Offres d'emploi v2, extraction du jour"}]
     for nom in dict.fromkeys(o["source"] for o in autres):
