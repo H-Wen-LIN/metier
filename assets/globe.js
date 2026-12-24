@@ -17,6 +17,21 @@ const Globe3D = (() => {
   };
   const fr = s => s.toLocaleString("fr-FR");
 
+  /* globe.gl pèse ~1,5 Mo : chargé seulement quand le globe approche de l'écran et que la page est prête,
+     pour que le texte et la recherche s'affichent sans attendre. Empreinte d'intégrité vérifiée. */
+  const chargerGlobe = boite => new Promise(ok => {
+    if (typeof Globe === "function") return ok();
+    const go = () => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/globe.gl@2.32.4/dist/globe.gl.min.js";
+      s.integrity = "sha384-zqhnJnypIyNWo6qIub2j5pzePqr8wz8xwqmNtywyD9elDwAvvBlbchL6gZiUZees"; s.crossOrigin = "anonymous";
+      s.onload = s.onerror = () => ok();
+      document.head.appendChild(s);
+    };
+    const quand = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(go, { timeout: 1500 });
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); quand(); } }, { rootMargin: "300px" }).observe(boite);
+  });
+
   async function lancer(boite, liste, comptes) {
     // comptes : [[pays, nombre], …] du plus grand au plus petit
     const parNom = new Map(comptes.map(([p, k]) => [PAYS[p] ? PAYS[p][0] : p, [p, k]]));
@@ -37,6 +52,9 @@ const Globe3D = (() => {
       liste.querySelectorAll("button").forEach(b => b.classList.toggle("actif", b.dataset.pays === p));
     };
 
+    boite.classList.add("en-charge");
+    await chargerGlobe(boite);
+    boite.classList.remove("en-charge");
     if (typeof Globe !== "function" || typeof topojson === "undefined") {        // bibliothèque absente : la liste suffit
       boite.classList.add("sans-globe");
     } else {
@@ -71,14 +89,17 @@ const Globe3D = (() => {
           .onPointClick(d => aller(d.p));
         const mat = g.globeMaterial();
         mat.color.set("#0b1226"); mat.emissive && mat.emissive.set("#060a18"); mat.shininess = 4;
+        // Netteté plafonnée : au-delà de 1,5 pixel par point, l'œil ne voit rien de plus et le téléphone chauffe.
+        g.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         const ctl = g.controls();
-        ctl.autoRotate = true; ctl.autoRotateSpeed = 0.45; ctl.enableZoom = false;
+        const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        ctl.autoRotate = !calme; ctl.autoRotateSpeed = 0.45; ctl.enableZoom = false;
         g.pointOfView({ lat: 30, lng: 5, altitude: 2.2 });
         const taille = () => { g.width(zone.clientWidth); g.height(zone.clientHeight); };
         taille(); new ResizeObserver(taille).observe(zone);
         // L'utilisateur prend la main : le globe arrête de tourner, puis repart après 8 s sans geste.
         let minuteur;
-        const pause = () => { ctl.autoRotate = false; clearTimeout(minuteur); minuteur = setTimeout(() => ctl.autoRotate = true, 8000); };
+        const pause = () => { ctl.autoRotate = false; clearTimeout(minuteur); minuteur = setTimeout(() => ctl.autoRotate = !calme, 8000); };
         zone.addEventListener("pointerdown", pause);
         // Hors écran, on n'anime pas (batterie, téléphone).
         new IntersectionObserver(([e]) => e.isIntersecting ? g.resumeAnimation() : g.pauseAnimation()).observe(zone);

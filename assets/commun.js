@@ -102,13 +102,23 @@ function employeurs(offres) {
 }
 /* « L'essentiel » : quelques phrases courtes en tête de page, calculées sur la sélection.
    La première dit toujours sur quoi portent les chiffres. */
+/* Pendant le chargement, la place de « L'essentiel » est réservée : la page ne saute pas quand les chiffres arrivent. */
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("essentiel") || ["index.html", "offres.html", "cv.html", "recruteurs.html", "analyse.html"].includes(PAGE_ICI)) return;
+  const ap = document.querySelector("details.carte") || document.getElementById("sous"); if (!ap) return;
+  const el = document.createElement("div"); el.id = "essentiel"; el.className = "carte essentiel en-attente"; el.setAttribute("aria-busy", "true");
+  el.classList.remove("en-attente"); el.removeAttribute("aria-busy");
+  el.innerHTML = `<h2 class="essentiel-titre">L'essentiel</h2><ul><li>Chargement des offres…</li></ul>`;
+  ap.after(el);
+});
 function essentiel(points) {
   let el = document.getElementById("essentiel");
   if (!el) { const ap = document.querySelector("details.carte") || document.getElementById("sous"); if (!ap) return;
     el = document.createElement("div"); el.id = "essentiel"; el.className = "carte essentiel"; (document.getElementById("aucune") || ap).after(el); }
   const n = Commun.n, t = D.offres.length;
   const base = `Calculé sur <b>${n.toLocaleString("fr-FR")}</b> offres sur ${t.toLocaleString("fr-FR")}` + (n < t ? ` (vos filtres).` : ".");
-  el.innerHTML = `<h3>L'essentiel</h3><ul>${[base, ...points.filter(Boolean)].map(p => `<li>${p}</li>`).join("")}</ul>`;
+  el.classList.remove("en-attente"); el.removeAttribute("aria-busy");
+  el.innerHTML = `<h2 class="essentiel-titre">L'essentiel</h2><ul>${[base, ...points.filter(Boolean)].map(p => `<li>${p}</li>`).join("")}</ul>`;
 }
 const EXPS = ["Débutant accepté", "Moins d'un an", "1 à 2 ans", "3 à 4 ans", "5 ans et plus", "Non précisé"];
 
@@ -361,7 +371,7 @@ const PAGE_ICI = (location.pathname.split("/").pop() || "index.html");
 const HTML_FILTRES = `
   <div class="filtres">
     <div>
-      <h3>Les métiers</h3>
+      <h2>Les métiers</h2>
       <div class="metiers" id="metiers"></div>
       <div class="boutons">
         <button data-groupe="tous">Tout cocher</button>
@@ -370,18 +380,18 @@ const HTML_FILTRES = `
       </div>
     </div>
     <div>
-      <h3>Type de contrat</h3>
+      <h2>Type de contrat</h2>
       <div class="cases" id="f-contrats"></div>
-      <h3 style="margin-top:16px">Source</h3>
+      <h2 style="margin-top:16px">Source</h2>
       <div class="cases" id="f-sources"></div>
     </div>
     <div>
-      <h3>Niveau de poste</h3>
+      <h2>Niveau de poste</h2>
       <div class="cases" id="f-niveaux"></div>
       <p class="note" style="margin:8px 0 0">Déduit de l'intitulé de l'annonce. Ces couleurs servent de repère dans toute la page.</p>
     </div>
     <div>
-      <h3>Qualité des annonces</h3>
+      <h2>Qualité des annonces</h2>
       <div class="cases qualite" id="f-qualite"></div>
       <div class="boutons" id="boutons-qualite">
         <button data-qualite="completes">Annonces complètes</button>
@@ -408,15 +418,15 @@ function poserNavEtFiltres() {
   const p = document.getElementById("pied");
   if (p) p.innerHTML = `
     <div class="pied-grille">
-      <div><h4>D'où viennent les offres</h4><ul>
+      <div><h2 class="pied-titre">D'où viennent les offres</h2><ul>
         <li>API France Travail et API <a href="https://www.adzuna.fr" target="_blank" rel="noopener">Adzuna</a> (la France, plus un pays étranger par jour, à tour de rôle)</li>
         <li>Plans de site publics de sites d'emploi étrangers</li>
         <li>Welcome to the Jungle : un fichier ponctuel, pas quotidien</li></ul></div>
-      <div><h4>Quand</h4><ul>
+      <div><h2 class="pied-titre">Quand</h2><ul>
         <li>Collecte automatique chaque matin vers 5 h 40 (Paris)</li>
         <li>Hors France Travail, offres de plus de 45 jours retirées ; France Travail : tant que l'offre est active</li>
         <li>Pour postuler, chaque offre renvoie à son site d'origine</li></ul></div>
-      <div><h4>À lire</h4><ul>
+      <div><h2 class="pied-titre">À lire</h2><ul>
         <li><a href="mouvement.html#limites">Les limites de ces chiffres</a></li>
         <li><a href="pays.html">Les fiches pays</a> · <a href="analyse.html">Le dossier</a></li>
         <li>M2 MOD, IAE Clermont Auvergne — ciel et animations dessinés en code</li></ul></div>
@@ -504,7 +514,7 @@ const Commun = {
       // --- Filtre métiers, par groupe ---
       const groupes = [...new Set(d.metiers.map(m => m.groupe))];
       const memoM = memo && Array.isArray(memo.metiers) ? memo.metiers : null;
-      document.getElementById("metiers").innerHTML = groupes.map(g => `<h4 style="color:${COULEURS[g] || ""}">${g}</h4>` +
+      document.getElementById("metiers").innerHTML = groupes.map(g => `<h3 class="groupe-metier" style="color:${COULEURS[g] || ""}">${g}</h3>` +
         d.metiers.filter(m => m.groupe === g).map(m =>
           `<label><input type="checkbox" value="${m.code}" data-groupe="${m.groupe}" ${(memoM ? memoM.includes(m.code) : m.coche) ? "checked" : ""}> ${m.libelle} <small>${m.code} · ${m.actives}</small></label>`).join("")).join("");
       // Une case par groupe : cocher/décocher le groupe entier, cumulables ; état intermédiaire si le groupe est partiel.
@@ -546,7 +556,7 @@ const Commun = {
       document.getElementById("f-niveaux").addEventListener("change", Commun.rafraichir);
       // --- Filtre qualité des annonces : tout décoché par défaut ---
       const memoQ = memoA("qualite", []);
-      document.getElementById("f-qualite").innerHTML = QUALITE.map(([g, criteres]) => `<h4>${g}</h4>` +
+      document.getElementById("f-qualite").innerHTML = QUALITE.map(([g, criteres]) => `<h3 class="groupe-metier">${g}</h3>` +
         criteres.map(([k, l]) =>
           `<label><input type="checkbox" value="${k}" ${memoQ.includes(k) ? "checked" : ""}> ${l} <small id="nb-q-${k}"></small></label>`).join("")).join("");
       document.getElementById("f-qualite").addEventListener("change", Commun.rafraichir);
@@ -569,3 +579,7 @@ const Commun = {
   document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b));
   window.addEventListener("scroll", () => b.classList.toggle("vu", scrollY > 900), { passive: true });
 })();
+
+/* Hors connexion et rechargements plus rapides (sw.js). Pas dans l'aperçu Claude ni en local de fichier. */
+if ("serviceWorker" in navigator && location.protocol === "https:" && /github\.io$/.test(location.hostname))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

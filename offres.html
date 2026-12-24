@@ -5,10 +5,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
+<meta name="description" content="Chercher parmi toutes les offres marketing : filtres rapides, langue, pays, ma sélection, suivi des candidatures.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les offres — les métiers du marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/commun.css?v=30">
+<link rel="preload" href="assets/polices.css" as="style">
+<link rel="stylesheet" href="assets/polices.css">
+<link rel="stylesheet" href="assets/commun.css?v=35">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -60,14 +63,14 @@
   .offre details summary::-webkit-details-marker { display:none; }
   .offre details summary::before { content:"▸ "; } .offre details[open] summary::before { content:"▾ "; }
   .exig { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(220px,100%),1fr)); gap:12px 22px; margin-top:10px; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.025); border:1px solid var(--trait); font-size:.88rem; }
-  .exig h4 { margin:0 0 4px; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
+  .exig h4, .exig h3 { margin:0 0 4px; font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
   .exig ul { margin:0; padding-left:16px; } .exig p { margin:0; }
   .exig .vide-info { color:var(--gris); font-style:italic; }
   .plus { display:block; margin:18px auto 0; }
   #titre-liste { margin-top:36px; }
 
-  .profil h4 { margin:14px 0 6px; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
-  .profil h4 small { text-transform:none; letter-spacing:0; font-weight:400; }
+  .profil h3 { margin:14px 0 6px; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; }
+  .profil h3 small { text-transform:none; letter-spacing:0; font-weight:400; }
   .choix { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
   .choix .continent { margin:6px 0 0; }
   .choix label { display:inline-flex; gap:6px; align-items:center; font-size:.84rem; padding:4px 10px; border:1px solid var(--trait); border-radius:99px; cursor:pointer; }
@@ -91,7 +94,7 @@
   @media (min-width:1180px) {
     .vue-double { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; align-items:start; }
     .detail { display:block; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding:20px; border:1px solid var(--trait); border-radius:16px; background:var(--carte-pleine); }
-    .detail h3 { margin:8px 0 4px; font-size:1.25rem; } .detail h4 { margin:16px 0 0; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
+    .detail > h3 { margin:8px 0 4px; font-size:1.25rem; } .detail > h4 { margin:16px 0 0; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); }
     .detail .pos-sal { margin:8px 0; }
     .detail-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
     #liste .offre { cursor:pointer; } #liste .offre.active { border-color:var(--accent); }
@@ -147,19 +150,19 @@
         <label>Langue <select id="langue"><option value="">Toutes</option><option value="fr">Français</option><option value="en">Anglais</option><option value="autre">Autre langue</option></select></label>
         <label>Tri <select id="tri"><option value="date">Plus récentes</option><option value="salaire">Salaire le plus haut</option><option value="titre">Intitulé A→Z</option></select></label>
       </div>
-      <div class="vite" id="vite" aria-label="Filtres rapides"></div>
+      <div class="vite" id="vite" role="group" aria-label="Filtres rapides"></div>
       <div class="ligne-outils">
         <span id="info-nouveaux"></span>
         <button class="lien-bouton" id="enregistrer" type="button">☆ Enregistrer cette recherche</button>
         <button class="lien-bouton" id="effacer" type="button">Tout effacer</button>
-        <button class="lien-bouton" id="voir-ecartees" type="button"></button>
+        <button class="lien-bouton" id="voir-ecartees" type="button" hidden>Offres écartées</button>
       </div>
       <div class="enregistrees" id="enregistrees"></div>
     </div>
     <div id="filtres-ici"></div>
 
     <h2 id="titre-liste">Offres</h2>
-    <div class="filtres-actifs" id="filtres-actifs" aria-label="Filtres actifs"></div>
+    <div class="filtres-actifs" id="filtres-actifs" role="group" aria-label="Filtres actifs"></div>
     <div class="vue-double">
       <div class="liste" id="liste"></div>
       <aside class="detail" id="detail" aria-live="polite"><p class="note">Clique sur une offre pour voir ici le détail, sans quitter la liste.</p></aside>
@@ -171,10 +174,10 @@
   <section id="vue-selection" hidden>
     <div class="carte profil">
       <p class="note" style="margin-top:0">Décris une fois ce que tu cherches : tu retrouveras ici, à chaque visite, les offres qui correspondent, les nouvelles en premier. Enregistré dans ce navigateur seulement.</p>
-      <h4>Pays <small>(aucun coché = tous)</small></h4><div class="choix" id="p-pays"></div>
-      <h4>Type de poste <small>(aucun = tous)</small></h4><div class="choix" id="p-vite"></div>
-      <h4>Langue de l'annonce</h4><div class="choix" id="p-langue"></div>
-      <h4>Mots-clés <small>(au moins un ; séparés par des virgules)</small></h4>
+      <h3>Pays <small>(aucun coché = tous)</small></h3><div class="choix" id="p-pays"></div>
+      <h3>Type de poste <small>(aucun = tous)</small></h3><div class="choix" id="p-vite"></div>
+      <h3>Langue de l'annonce</h3><div class="choix" id="p-langue"></div>
+      <h3>Mots-clés <small>(au moins un ; séparés par des virgules)</small></h3>
       <input type="search" id="p-mots" placeholder="ex. SEO, social media, brand, CRM" autocomplete="off">
       <div class="ligne-outils"><button type="button" id="p-enregistrer">Enregistrer mon profil</button><span id="p-etat"></span></div>
     </div>
@@ -198,8 +201,9 @@
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=34"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+<script src="assets/espace.js?v=4"></script>
+<script src="assets/commun.js?v=39"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -292,6 +296,7 @@ function afficher(garderNombre) {
 
   majEnregistrees(); majPourToi(); majFiltresActifs();
   const ne = Object.keys(ecartees).length, nd = offresSel.filter(doublonCache).length;
+  document.getElementById("voir-ecartees").hidden = !voirEcartees && !ne;
   document.getElementById("voir-ecartees").textContent = voirEcartees ? "← Revenir aux offres" : ne ? `Voir les ${ne} offre${ne > 1 ? "s" : ""} écartée${ne > 1 ? "s" : ""}` : "";
   document.getElementById("info-nouveaux").textContent = (visitePrec ? `Visite précédente : données du ${dateFr(visitePrec)}.` : "Première visite : les « nouvelles » s'afficheront à la prochaine.") + (nd ? ` ${nd} doublon${nd > 1 ? "s" : ""} masqué${nd > 1 ? "s" : ""}.` : "");
   document.getElementById("titre-liste").innerHTML = `${liste.length.toLocaleString("fr-FR")} offre${liste.length > 1 ? "s" : ""} <small>— ${tri === "salaire" ? "salaire le plus haut d'abord" : tri === "titre" ? "par intitulé" : "les plus récentes d'abord"}</small>`;
@@ -314,7 +319,7 @@ function exigences(o) {
     ["Conditions", conditions && `<p>${conditions}</p>`],
   ].filter(b => b[1]);
   if (!blocs.length) return `<div class="exig"><p class="vide-info">${esc(srcOffre(o))} ne transmet pas le détail des exigences : il est dans l'annonce d'origine (bouton « Voir l'annonce »).</p></div>`;
-  return `<div class="exig">${blocs.map(([t, h]) => `<div><h4>${t}</h4>${h}</div>`).join("")}</div>`;
+  return `<div class="exig">${blocs.map(([t, h]) => `<div><h3>${t}</h3>${h}</div>`).join("")}</div>`;
 }
 
 /* Profil « Ma sélection » appliqué à toute la liste : un repère sur chaque carte (idée WTTJ / Otta : le score de correspondance). */

@@ -5,7 +5,6 @@
    Thème sombre par défaut, thème clair via le bouton ☀/☾ (data-theme sur <html>).
    Mêmes classes qu'avant : aucune page n'a à changer.
    ============================================================ */
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap");
 
 :root {
   --fond:#04050d; --fond-2:#0f1226; --carte:rgba(255,255,255,.045); --carte-pleine:#14172e; --trait:rgba(255,255,255,.09);
@@ -89,11 +88,11 @@ h2 small { font-family:"Inter", sans-serif; font-weight:500; color:var(--gris); 
 
 /* ---- Filtres ---- */
 .filtres { display:grid; grid-template-columns:1.7fr 1fr 1fr 1.1fr; gap:28px; align-items:start; }
-.filtres h3 { margin:0 0 10px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--gris); }
-.qualite h4, .metiers h4 { margin:10px 0 2px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gris); }
+.filtres h3, .filtres h2 { margin:0 0 10px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--gris); }
+.qualite h4, .metiers h4, .metiers h3 { margin:10px 0 2px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gris); }
 .qualite h4:first-child { margin-top:0; }
 .metiers { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(280px,100%), 1fr)); gap:2px 24px; }
-.metiers h4 { grid-column:1 / -1; }
+.metiers h4, .metiers h3 { grid-column:1 / -1; }
 .cases label, .metiers label { display:flex; align-items:center; gap:9px; font-size:.94rem; cursor:pointer; padding:3px 8px; margin:0 -8px; border-radius:10px; transition:background .15s; }
 .cases label:hover, .metiers label:hover { background:var(--accent-doux); }
 .cases label input, .metiers label input { accent-color:var(--accent); flex:none; width:16px; height:16px; }
@@ -381,7 +380,7 @@ h1 { max-width:22ch; text-wrap:balance; }
 
 /* ---- « L'essentiel » : quelques phrases en points, en tête de chaque page d'analyse ---- */
 .essentiel { margin:16px 0 8px; border-color:rgba(232,213,163,.3); background:linear-gradient(135deg, rgba(232,213,163,.07), rgba(10,12,24,.55) 60%); }
-.essentiel h3 { font:italic 400 1.5rem/1.1 "Instrument Serif", Georgia, serif; margin:0 0 10px; color:var(--accent); }
+.essentiel h3, .essentiel h2.essentiel-titre { font:italic 400 1.5rem/1.1 "Instrument Serif", Georgia, serif; margin:0 0 10px; color:var(--accent); }
 .essentiel ul { margin:0; padding:0; list-style:none; display:grid; gap:8px; }
 .essentiel li { position:relative; padding-left:22px; line-height:1.5; max-width:95ch; }
 .essentiel li::before { content:"✦"; position:absolute; left:0; top:.05em; color:var(--accent); font-size:.8em; }
@@ -397,7 +396,7 @@ ul.puces { padding-left:18px; } ul.puces li { margin:3px 0; }
 
 /* ---- Pied de page en trois colonnes ---- */
 .pied-grille { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(240px,100%),1fr)); gap:18px 28px; }
-.pied-grille h4 { margin:0 0 6px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+.pied-grille h4, .pied-grille h2.pied-titre { margin:0 0 6px; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
 .pied-grille ul { margin:0; padding-left:16px; } .pied-grille li { margin:3px 0; }
 /* Intitulé d'origine sous la traduction */
 .vo{font-size:.78rem;color:var(--gris);font-style:italic;margin:-2px 0 4px;overflow-wrap:anywhere}
@@ -499,3 +498,26 @@ a { color:var(--accent); }
 .cs-b a:hover { border-color:var(--accent); text-decoration:none; }
 .cs-b a small { color:var(--gris); margin-left:4px; }
 @media (max-width:700px) { .carte-site { grid-template-columns:1fr; gap:14px; } .cs-centre::after { display:none; } .cs-b > b { width:100%; } }
+
+/* Accessibilité : un lien dans une phrase se distingue sans la couleur (WCAG 1.4.1) */
+p a:not(.bouton):not(.postuler):not(.lien), .sous a, .note a, li a { text-decoration:underline; text-underline-offset:2px; text-decoration-thickness:1px; }
+.globe.en-charge::before { content:""; position:absolute; inset:12%; border-radius:50%; border:1px solid rgba(232,213,163,.25); animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity:.3; } }
+.filtres h2 { display:block; margin:0 0 10px; font-family:"Inter", sans-serif; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--gris); }
+.essentiel h2.essentiel-titre { display:block; margin:0 0 10px; font:italic 400 1.5rem/1.1 "Instrument Serif", Georgia, serif; letter-spacing:0; color:var(--accent); }
+.filtres h2::before, .essentiel h2.essentiel-titre::before { content:none; display:none; }
+/* Chargement : place réservée et léger reflet, au lieu d'un bloc qui pousse la page */
+.essentiel.en-attente { min-height:190px; }
+.liste:empty { min-height:70vh; border-radius:16px; background:linear-gradient(100deg, transparent 30%, rgba(232,213,163,.05) 50%, transparent 70%) 0 0 / 300% 100%; animation:reflet 1.6s linear infinite; }
+@keyframes reflet { to { background-position:-300% 0; } }
+@media (prefers-reduced-motion: reduce) { .liste:empty { animation:none; } }
+.vh { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; margin:0; }
+/* Hauteurs réservées avant l'arrivée des données (évite les sauts de mise en page) */
+main > .sous { min-height:54px; }
+@media (max-width:700px) { main > .sous { min-height:79px; } main > details.carte { min-height:81px; } }
+.metiers h3::before { content:none; }
+.pied-grille h2.pied-titre { display:block; font-family:"Inter", sans-serif; }
+.pied-grille h2.pied-titre::before, .qualite h3::before { content:none; }
+.qualite h3 { margin:10px 0 2px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gris); }
+.chiffres:empty { min-height:118px; }
+@media (max-width:700px) { .chiffres:empty { min-height:240px; } }

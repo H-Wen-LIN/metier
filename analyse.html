@@ -5,11 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
+<meta name="description" content="Étude du marché des métiers du marketing, lu dans les offres d'emploi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le dossier — responsable marketing (M1705)</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/commun.css?v=30">
+<link rel="preload" href="assets/polices.css" as="style">
+<link rel="stylesheet" href="assets/polices.css">
+<link rel="stylesheet" href="assets/commun.css?v=35">
 <style>
   #analyse table, #fiche table { border-collapse: collapse; margin: 12px 0; font-size: .92em; }
   #analyse th, #analyse td, #fiche th, #fiche td { border: 1px solid var(--trait); padding: 4px 10px; text-align: left; }
@@ -64,8 +67,9 @@
   <footer id="pied"></footer>
 </main>
 <div class="carte" id="fiche" role="dialog" aria-modal="false" hidden></div>
-<script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=34"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+<script src="assets/espace.js?v=4"></script>
+<script src="assets/commun.js?v=39"></script>
 <script>
 poserNavEtFiltres();
 // Le dossier, dans l'ordre : textes rédigés (rendu/*.md) et résultats des tests (rendu/4_resultats.md,

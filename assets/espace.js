@@ -40,7 +40,7 @@
       g.fillStyle = halo; g.fillRect(x - r, y - r, r * 2, r * 2);
     }
     // 2. Poussière d'étoiles : très dense au centre de la bande, éparse ailleurs.
-    const n = Math.min(60000, Math.round(L * Hc / 22));
+    const n = Math.min(30000, Math.round(L * Hc / 40));   // assez dense à l'œil, deux fois moins de calcul
     for (let i = 0; i < n; i++) {
       const along = (alea() - .5) * long * 1.7, largeur = 55 + 35 * Math.exp(-((along - long * .12) ** 2) / (2 * (long * .25) ** 2));
       const across = gauss() * largeur * (alea() < .25 ? 2.6 : 1);
@@ -88,7 +88,11 @@
     }
   }
 
+  // 30 images par seconde suffisent à un scintillement lent : moitié moins de travail pour le processeur.
+  let derniere = 0;
   function image(ms) {
+    if (!calme && ms - derniere < 33) { requestAnimationFrame(image); return; }
+    derniere = ms;
     const t = ms / 1000;
     ctx.clearRect(0, 0, L, H);
     ctx.drawImage(ciel, 0, -defil * .05 % (ciel.height - H || 1));
@@ -117,8 +121,11 @@
     if (!calme) requestAnimationFrame(image);
   }
 
-  dimensionner();
-  let attente; addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(dimensionner, 200); });
-  addEventListener("scroll", () => { defil = scrollY; if (calme) requestAnimationFrame(image); }, { passive: true });
-  requestAnimationFrame(image);
+  // Le ciel est peint après l'affichage de la page : le texte apparaît d'abord, le décor ensuite.
+  const demarrer = () => { dimensionner(); requestAnimationFrame(image); };
+  if (document.readyState === "complete") setTimeout(demarrer, 50); else addEventListener("load", () => setTimeout(demarrer, 50), { once: true });
+  // Sur téléphone, la barre d'adresse qui se replie change la hauteur : on ne repeint que si la largeur change.
+  let attente, largeur = innerWidth;
+  addEventListener("resize", () => { clearTimeout(attente); attente = setTimeout(() => { if (innerWidth !== largeur || innerHeight > H) { largeur = innerWidth; dimensionner(); } }, 200); });
+  addEventListener("scroll", () => { defil = scrollY; if (calme && ciel) requestAnimationFrame(image); }, { passive: true });
 })();
