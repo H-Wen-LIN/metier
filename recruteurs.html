@@ -5,10 +5,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://server.arcgisonline.com https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
+<meta name="description" content="Annuaire des employeurs qui recrutent en marketing, par pays et pour les débutants.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qui recrute — les métiers du marketing</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/commun.css?v=30">
+<link rel="preload" href="assets/polices.css" as="style">
+<link rel="stylesheet" href="assets/polices.css">
+<link rel="stylesheet" href="assets/commun.css?v=35">
 <style>
   .zones { display:flex; flex-wrap:wrap; gap:6px 14px; }
   .zone-groupe { display:inline-flex; flex-wrap:wrap; gap:6px; align-items:center; }
@@ -37,7 +40,7 @@
 
   <!-- Annuaire : où, puis qui -->
   <div class="carte annu-outils">
-    <div class="zones" id="zones" aria-label="Choisir une zone"></div>
+    <div class="zones" id="zones" role="group" aria-label="Choisir une zone"></div>
     <div class="annu-ligne">
       <input type="search" id="q-emp" placeholder="Chercher un employeur (ex. L'Oréal, Decathlon, agence…)" autocomplete="off" aria-label="Chercher un employeur">
       <label class="case"><input type="checkbox" id="seul-deb"> Seulement ceux qui prennent des débutants ou des alternants</label>
@@ -55,8 +58,9 @@
   <footer id="pied"></footer>
 </main>
 
-<script src="assets/espace.js?v=3"></script>
-<script src="assets/commun.js?v=34"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
+<script src="assets/espace.js?v=4"></script>
+<script src="assets/commun.js?v=39"></script>
 <script>
 /* ============ Qui recrute ============ */
 let zone = "", vus = 30, OFFRES = [];
@@ -102,7 +106,7 @@ function annuaire(garder) {
   document.querySelectorAll("#zones button").forEach(b => b.setAttribute("aria-pressed", b.dataset.zone === zone));
   const libZone = !zone ? "dans le monde" : zone.startsWith("c:") ? `en ${zone.slice(2)}` : `· ${zone.slice(2)}`;
   document.getElementById("titre-annu").innerHTML = `${lignes.length.toLocaleString("fr-FR")} employeur${lignes.length > 1 ? "s" : ""} ${esc(libZone)} <small>— ${lot.length.toLocaleString("fr-FR")} offres, du plus actif au moins actif</small>`;
-  document.getElementById("annu").innerHTML = `<thead><tr><th>#</th><th>Employeur</th><th>Où</th><th>Offres</th><th>Débutants</th><th>Surtout</th><th>Dernière</th><th></th></tr></thead><tbody>` +
+  document.getElementById("annu").innerHTML = `<thead><tr><th scope="col">#</th><th>Employeur</th><th>Où</th><th>Offres</th><th>Débutants</th><th>Surtout</th><th>Dernière</th><th><span class="vh">Lien</span></th></tr></thead><tbody>` +
     (lignes.length ? lignes.slice(0, vus).map((x, i) => `<tr>
       <td class="note">${i + 1}</td>
       <td><b>${esc(x.nom)}</b></td>
