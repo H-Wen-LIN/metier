@@ -11,7 +11,7 @@
 <title>Par pays — les métiers du marketing</title>
 <link rel="preload" href="assets/polices.css" as="style">
 <link rel="stylesheet" href="assets/polices.css">
-<link rel="stylesheet" href="assets/commun.css?v=35">
+<link rel="stylesheet" href="assets/commun.css?v=36">
 <style>
   .compare { width:100%; border-collapse:collapse; font-size:.9rem; }
   .compare th, .compare td { padding:9px 10px; border-bottom:1px solid var(--trait); text-align:right; white-space:nowrap; }
@@ -82,7 +82,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="assets/espace.js?v=4"></script>
-<script src="assets/commun.js?v=39"></script>
+<script src="assets/commun.js?v=40"></script>
 <script>
 /* ============ Par pays : un comparatif + une micro-fiche par pays, tout tiré des offres ============ */
 let tri = { col: "n", sens: -1 }, lignes = [];
@@ -123,7 +123,7 @@ function rendre(offres, D) {
     const ls = lignes.filter(l => continentDe(l.p) === c); if (!ls.length) return "";
     const lot = ls.flatMap(l => l.lot), n = lot.length;
     const top = [...ls].sort((a, b) => b.n - a.n).slice(0, 4);
-    return `<article class="carte cont"><h3>${c}</h3><p class="cont-n"><b>${nb(n)}</b> offres · ${ls.length} pays · ${pct(n, total)} % du total</p>
+    return `<article class="carte cont"><h3>${c}</h3><p class="cont-n"><b>${nb(n)}</b> offres · ${ls.length} pays · ${n && pct(n, total) < 1 ? "moins de 1" : pct(n, total)} % du total</p>
       <div class="mini">
         <div><b>${pct(lot.filter(recente).length, n)} %</b><span>de moins de 7 jours</span></div>
         <div><b>${pct(lot.filter(estStage).length, n)} %</b><span>de stages</span></div>

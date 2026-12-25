@@ -521,3 +521,7 @@ main > .sous { min-height:54px; }
 .qualite h3 { margin:10px 0 2px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--gris); }
 .chiffres:empty { min-height:118px; }
 @media (max-width:700px) { .chiffres:empty { min-height:240px; } }
+.lien-bouton { min-height:24px; }
+/* Pastilles cliquables : pas de soulignement (le cadre suffit) */
+.cont-pays a, .sauts a, .cs-b a, .choix-offres button, .liste a.postuler, .mots a, .vite a { text-decoration:none !important; }
+.alerte-donnees { margin:8px 0 0; padding:8px 14px; border-radius:10px; border:1px solid rgba(240,168,160,.45); background:rgba(240,168,160,.07); font-size:.86rem; color:var(--encre); }
