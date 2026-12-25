@@ -506,6 +506,11 @@ const Commun = {
           + ` · ${d.versions_conservees} versions d'annonces France Travail conservées</details>`
         : `${d.source} · ${d.requete} · extraction du <b>${dateFr(d.date)}</b> · ${d.offres.length} offres actives, ${d.versions_conservees} versions d'annonces conservées`;
 
+      // Données anciennes : on le dit tout de suite, sinon « moins de 7 jours » ou « nouvelles » paraissent vides sans raison.
+      const retard = Math.floor((Date.now() - new Date(d.date + "T12:00:00")) / 864e5);
+      if (sous && retard > 2 && !document.getElementById("alerte-donnees")) sous.insertAdjacentHTML("afterend",
+        `<p class="alerte-donnees" id="alerte-donnees" role="status">Les offres France Travail et Adzuna datent du <b>${dateFr(d.date)}</b> (il y a ${retard} jours) : la mise à jour quotidienne est en pause. Les sites étrangers ont pu être relevés plus récemment.</p>`);
+
       let memo = null;
       try { memo = JSON.parse(localStorage.getItem("metiers-filtres")); } catch (e) {}
       if (!memo) { try { const vieux = JSON.parse(localStorage.getItem("metiers-coches")); if (Array.isArray(vieux)) memo = { metiers: vieux }; } catch (e) {} }
