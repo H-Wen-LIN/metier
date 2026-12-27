@@ -58,7 +58,7 @@ const ans = v => v == null ? "—" : v === 0 ? "débutant" : v < 1 ? Math.round(
 // 2026-09-22 -> 22/09/2026 (ou 22/09 pour les étiquettes de graphique).
 const dateFr = (s, bref = false) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? (bref ? `${m[3]}/${m[2]}` : `${m[3]}/${m[2]}/${m[1]}`) : (s || "?"); };
 // Âge d'une annonce en jours, par rapport à la date d'extraction.
-const age = o => { const jour = Date.parse(D.date), t = Date.parse(o.date); return (isFinite(jour) && isFinite(t)) ? (jour - t) / 86400000 : null; };
+const age = o => { const jour = Date.parse((D || Commun.amorce || {}).date), t = Date.parse(o.date); return (isFinite(jour) && isFinite(t)) ? (jour - t) / 86400000 : null; };
 
 const couleur = "#e8d5a3", pale = "rgba(232,213,163,.25)";
 const COULEURS = { Marketing: "#e8d5a3", Digital: "#8fb8ff", Frontière: "#8a8f9c" };
@@ -343,6 +343,17 @@ function marquerDoublons(offres) {
   });
 }
 
+/* La ligne sous le titre de chaque page : nombre d'offres, sources, date. */
+function ligneSous(d) {
+  return Array.isArray(d.sources) && d.sources.length > 1
+        // Une ligne lisible ; le détail par source reste à un clic.
+        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres · <b>${d.sources.length}</b> sources · mise à jour du <b>${dateFr(d.date)}</b>`
+          + `<details class="detail-sources"><summary>Détail des sources</summary>` + d.sources.map(x =>
+            `${x.nom} <b>${x.offres.toLocaleString("fr-FR")}</b> (${x.nom === "France Travail" ? "extraction" : "fichier"} du ${dateFr(x.date)})`).join(" · ")
+          + ` · ${d.versions_conservees} versions d'annonces France Travail conservées</details>`
+        : `${d.source} · ${d.requete} · extraction du <b>${dateFr(d.date)}</b> · ${d.offres.length} offres actives, ${d.versions_conservees} versions d'annonces conservées`;
+}
+
 /* Les offres retenues par les quatre filtres. */
 function filtrer(f) {
   f = f || etatFiltres();
@@ -487,6 +498,11 @@ const Commun = {
   demarrer(rendre, initier) {
     Commun.rendre = rendre;
     poserNavEtFiltres();
+    // Amorce : 7 Ko pour la ligne d'en-tête, affichée avant l'arrivée du gros fichier des offres.
+    fetch("data/entete.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(e => {
+      const sous = document.getElementById("sous");
+      if (e && sous && !D) sous.innerHTML = ligneSous({ ...e, offres: { length: e.n } }) + ` <span class="note">· chargement des offres…</span>`;
+    }).catch(() => {});
     // GitHub Pages met le JSON en cache 10 minutes : on le redemande frais à chaque chargement.
     fetch("data/resume.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
       if (!d.metiers || !d.offres) throw new Error("ancien format de resume.json — rechargez la page (Ctrl+F5)");
@@ -498,13 +514,7 @@ const Commun = {
       if (Array.isArray(d.formations) && d.formations.length) FORMATIONS = d.formations;
 
       const sous = document.getElementById("sous");
-      if (sous) sous.innerHTML = Array.isArray(d.sources) && d.sources.length > 1
-        // Une ligne lisible ; le détail par source reste à un clic.
-        ? `<b>${d.offres.length.toLocaleString("fr-FR")}</b> offres · <b>${d.sources.length}</b> sources · mise à jour du <b>${dateFr(d.date)}</b>`
-          + `<details class="detail-sources"><summary>Détail des sources</summary>` + d.sources.map(x =>
-            `${x.nom} <b>${x.offres.toLocaleString("fr-FR")}</b> (${x.nom === "France Travail" ? "extraction" : "fichier"} du ${dateFr(x.date)})`).join(" · ")
-          + ` · ${d.versions_conservees} versions d'annonces France Travail conservées</details>`
-        : `${d.source} · ${d.requete} · extraction du <b>${dateFr(d.date)}</b> · ${d.offres.length} offres actives, ${d.versions_conservees} versions d'annonces conservées`;
+      if (sous) sous.innerHTML = ligneSous(d);
 
       // Données anciennes : on le dit tout de suite, sinon « moins de 7 jours » ou « nouvelles » paraissent vides sans raison.
       const retard = Math.floor((Date.now() - new Date(d.date + "T12:00:00")) / 864e5);
