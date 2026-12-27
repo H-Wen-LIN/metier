@@ -73,6 +73,10 @@ jobs:
           pip install --no-deps argostranslate
           python scripts/traduire.py && python scripts/hors_metier.py
 
+      # Petits fichiers d'amorce (en-tête, offres récentes) : la page s'affiche avant le gros fichier.
+      - name: Fichiers d'amorce
+        run: python scripts/alleger.py
+
       - name: Enregistrer la donnée du jour (commit + push)
         run: |
           git config user.name "veille-bot"
