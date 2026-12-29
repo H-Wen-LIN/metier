@@ -90,12 +90,13 @@ def chercher(token, params, pas=150, maximum=1150):
     offres, total, debut = [], None, 0
     while debut < maximum:
         fin = min(debut + pas - 1, maximum - 1)
-        for essai in range(5):                       # 429 = trop d'appels : on attend et on réessaie
+        for essai in range(6):                       # 429 = trop d'appels ; 404/5xx de la passerelle = panne passagère
             r = requests.get(SEARCH_URL, params=dict(params, range=f"{debut}-{fin}"),
                              headers={"Authorization": f"Bearer {token}"}, timeout=30)
-            if r.status_code != 429:
+            passagere = r.status_code == 429 or r.status_code >= 500 or (r.status_code == 404 and "route" in r.text)
+            if not passagere:
                 break
-            time.sleep(int(r.headers.get("Retry-After") or 0) or 2 ** (essai + 1))
+            time.sleep(int(r.headers.get("Retry-After") or 0) or min(60, 5 * 2 ** essai))
         if r.status_code == 204:                     # aucune offre
             break
         if r.status_code not in (200, 206):
