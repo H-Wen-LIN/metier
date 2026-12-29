@@ -110,10 +110,16 @@
   .compare-offres thead th { font-weight:600; min-width:180px; }
   .compare-offres tbody th { font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; white-space:nowrap; }
   .barre-comparer { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60; display:flex; gap:12px; align-items:center; padding:8px 10px 8px 16px; border:1px solid var(--accent); border-radius:99px; background:var(--carte-pleine); box-shadow:0 8px 30px rgba(0,0,0,.4); font-size:.88rem; white-space:nowrap; }
+  .barre-comparer[hidden] { display:none; }
   @media (min-width:900px) { .barre-comparer { bottom:24px; } }
   .barre-comparer .postuler { font:inherit; cursor:pointer; min-height:36px; }
   .barre-comparer .postuler:disabled { opacity:.45; cursor:default; }
   .comparer-case { gap:6px; cursor:pointer; } .comparer-case input { accent-color:var(--accent); margin:0; }
+  .frise { list-style:none; display:flex; flex-wrap:wrap; gap:4px 6px; padding:0; margin:8px 0 4px; font-size:.74rem; color:var(--gris); }
+  .frise li { display:flex; align-items:center; gap:4px; }
+  .frise li + li::before { content:"→"; opacity:.5; margin-right:2px; }
+  .frise span { border-radius:99px; padding:0 7px; border:1px solid var(--trait); color:var(--encre); }
+  .frise .f-postule span { border-color:var(--accent); } .frise .f-entretien span { background:var(--accent); color:#0b0a08; border-color:var(--accent); } .frise .f-refuse span { opacity:.6; }
   .feuille[open] { animation:monte .25s ease-out; }
   .feuille::backdrop { background:rgba(0,0,0,.55); }
   @keyframes monte { from { transform:translateY(40px); opacity:.4; } }
@@ -593,7 +599,7 @@ function basculerSuivi(k) {
   if (suivies[k]) delete suivies[k];
   else {
     const o = offresSel.find(x => x._cle === k); if (!o) return;
-    suivies[k] = { statut: "regarder", intitule: titreFr(o), entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
+    suivies[k] = { statut: "regarder", etapes: [["regarder", aujourdhui()]], intitule: titreFr(o), entreprise: o.entreprise, lieu: o.lieu, url: o.url, source: srcOffre(o),
                    date: o.date, pays: o.pays, niveau: o.niveau, contrat: o.contrat, alternance: o.alternance, nature: o.nature,
                    salaire: o.salaire, smin: o.smin, smax: o.smax, ajoute: aujourdhui() };
   }
@@ -604,12 +610,24 @@ document.getElementById("liste").addEventListener("click", e => {
   basculerSuivi(b.closest(".offre").dataset.cle); afficher(true);
 });
 
+/* Frise d'une candidature : chaque étape franchie, avec sa date. */
+const LIB_ETAPE = { regarder: "Suivie", postule: "Postulé", entretien: "Entretien", refuse: "Refusé" };
+const jourCourt = d => d ? new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "";
+function frise(v) {
+  const e = (v.etapes && v.etapes.length ? v.etapes : [["regarder", v.ajoute]]).filter(x => x[1]);
+  return e.length ? `<ol class="frise">${e.map(([s, d]) => `<li class="f-${esc(s)}"><span>${LIB_ETAPE[s] || esc(s)}</span> ${jourCourt(d)}</li>`).join("")}</ol>` : "";
+}
+function parSemaine(tout) {
+  const il7 = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  return tout.filter(([, v]) => (v.etapes || []).some(([s, d]) => s === "postule" && d >= il7)).length;
+}
+
 /* ---- Vue « Mes candidatures » : 4 colonnes, on fait avancer chaque offre d'un clic ---- */
 function tableau() {
   const tout = Object.entries(suivies);
   const n = s => tout.filter(([, v]) => v.statut === s).length, envoyees = n("postule") + n("entretien") + n("refuse");
   document.getElementById("stats-suivi").innerHTML = [[tout.length, "offres suivies"], [envoyees, "candidatures envoyées"], [n("entretien"), "entretiens"],
-    [tout.filter(([, v]) => aRelancer(v)).length, "à relancer aujourd'hui"], [envoyees ? pct(n("entretien"), envoyees) + " %" : "—", "des candidatures mènent à un entretien"]]
+    [tout.filter(([, v]) => aRelancer(v)).length, "à relancer aujourd'hui"], [parSemaine(tout), "envoyées ces 7 derniers jours"], [envoyees ? pct(n("entretien"), envoyees) + " %" : "—", "des candidatures mènent à un entretien"]]
     .map(([v, l]) => `<div class="chiffre"><b>${v}</b><span>${l}</span></div>`).join("");
   document.getElementById("tableau").innerHTML = STATUTS.map(([s, l], i) => {
     const lot = tout.filter(([, v]) => v.statut === s).sort((a, b) => (aRelancer(b[1]) - aRelancer(a[1])) || (b[1].ajoute || b[1].date || "").localeCompare(a[1].ajoute || a[1].date || ""));
@@ -618,6 +636,7 @@ function tableau() {
         ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.intitule)}</a>` : `<b>${esc(v.intitule)}</b>`}
         <small>${drapeau(v.pays)} ${esc(v.entreprise || "employeur non précisé")} · ${esc(v.lieu || v.pays || "")}${aRelancer(v) ? ` · <b style="color:#f0a8a0">à relancer</b>` : ""}</small>
         <div class="actions">${i > 0 ? `<button data-vers="${STATUTS[i - 1][0]}" title="Revenir à « ${STATUTS[i - 1][1]} »">←</button>` : ""}${i < STATUTS.length - 1 ? `<button data-vers="${STATUTS[i + 1][0]}">${STATUTS[i + 1][1]} →</button>` : ""}<button data-retirer title="Ne plus suivre">×</button></div>
+        ${frise(v)}
         <textarea data-champ="note" placeholder="Note : contact, lettre envoyée le…" aria-label="Note">${esc(v.note || "")}</textarea>
         <label>Relancer le <input type="date" data-champ="relance" value="${esc(v.relance || "")}"></label>
       </div>`).join("") : `<p class="rien">${i === 0 ? "Cliquez sur ☆ d'une offre pour la mettre ici." : "Rien pour l'instant."}</p>`}</div>`;
@@ -627,7 +646,13 @@ function tableau() {
 document.getElementById("tableau").addEventListener("click", e => {
   const t = e.target.closest(".ticket"), b = e.target.closest("button"); if (!t || !b) return;
   const k = t.dataset.cle;
-  if (b.dataset.vers) suivies[k].statut = b.dataset.vers;
+  if (b.dataset.vers) {
+    const v = suivies[k]; v.statut = b.dataset.vers;
+    (v.etapes = v.etapes || []).push([b.dataset.vers, aujourdhui()]);
+    if (b.dataset.vers === "postule" && !v.relance) {          // relance proposée 7 jours après l'envoi, modifiable
+      const d = new Date(); d.setDate(d.getDate() + 7); v.relance = d.toISOString().slice(0, 10);
+    }
+  }
   if (b.hasAttribute("data-retirer")) { if (!confirm("Ne plus suivre cette offre ?")) return; delete suivies[k]; }
   ecrire("candidatures", suivies); tableau();
 });
