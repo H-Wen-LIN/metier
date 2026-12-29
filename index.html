@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
 <link rel="preload" href="assets/polices.css" as="style">
 <link rel="stylesheet" href="assets/polices.css">
-<link rel="stylesheet" href="assets/commun.css?v=37">
+<link rel="stylesheet" href="assets/commun.css?v=38">
 </head>
 <body>
 <main>
@@ -31,6 +31,7 @@
         <button type="submit">Chercher</button>
       </form>
       <div class="raccourcis" id="raccourcis"></div>
+      <a class="pour-toi" id="pour-toi" href="offres.html#selection" hidden></a>
     </div>
     <div class="globe" id="globe" role="region" aria-label="Globe : les pays où il y a des offres"></div>
   </header>
@@ -98,7 +99,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="assets/espace.js?v=4"></script>
-<script src="assets/commun.js?v=41"></script>
+<script src="assets/commun.js?v=42"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha384-Ukv1p/xTma6P4/2bY5KzWBw+ydSpXmhCMtyciIQVDJ1RmOxtCYNMF1uXT9T63H67" crossorigin="anonymous"></script>
 <script src="assets/globe.js?v=10"></script>
 <script>
@@ -112,6 +113,7 @@ function rendre(offres, D) {
     raccourcis(D);
     une(D);
   }
+  pourToiAccueil(offres);           // mêmes filtres de métiers que « Ma sélection »
   const n = offres.length;
 
   /* ---- En chiffres ---- */
@@ -176,6 +178,22 @@ function rendre(offres, D) {
   document.getElementById("cle-recruteurs").textContent = `${employeurs} employeur${s(employeurs)} différent${s(employeurs)}`;
   document.getElementById("cle-pays").textContent = `${new Set(offres.map(paysOffre)).size} pays`;
   document.getElementById("cle-mouvement").textContent = `${fraiches} offre${s(fraiches)} de moins de 7 jours, ${extractions} extraction${s(extractions)}`;
+}
+
+/* ---- « Pour toi » : le profil enregistré dans Ma sélection et les relances dues, dès l'accueil ---- */
+function pourToiAccueil(offres) {
+  const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const pr = lire("profil"), visite = lire("derniere-visite") || "", cand = lire("candidatures") || {}, ecart = lire("ecartees") || {};
+  const auj = new Date().toISOString().slice(0, 10);
+  const relances = Object.values(cand).filter(c => c.relance && c.relance <= auj && (c.statut === "postule" || c.statut === "regarder")).length;
+  const el = document.getElementById("pour-toi");
+  if (!pr) { el.innerHTML = `<b>Ma sélection</b> — indique tes pays, ton type de poste et tes mots-clés : tu retrouveras ici les offres faites pour toi →`; el.hidden = false; return; }
+  const l = offresDuProfil(offres, pr, ecart), nv = visite ? l.filter(o => (o.date || "") > visite).length : 0;
+  el.innerHTML = `<b>Pour toi</b> · ${l.length.toLocaleString("fr-FR")} offre${l.length > 1 ? "s" : ""} correspondent à ton profil`
+    + (nv ? ` · <span class="pt-nv">+${nv} nouvelle${nv > 1 ? "s" : ""}</span>` : "")
+    + (relances ? ` · <span class="pt-rel">${relances} relance${relances > 1 ? "s" : ""} à faire</span>` : "") + " →";
+  if (relances && !nv) el.href = "offres.html#suivi";
+  el.hidden = false;
 }
 
 /* ---- La une : sous-titre, globe, trois temps — calculés sur toute la base, une fois ---- */

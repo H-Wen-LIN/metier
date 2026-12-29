@@ -525,3 +525,9 @@ main > .sous { min-height:54px; }
 /* Pastilles cliquables : pas de soulignement (le cadre suffit) */
 .cont-pays a, .sauts a, .cs-b a, .choix-offres button, .liste a.postuler, .mots a, .vite a { text-decoration:none !important; }
 .alerte-donnees { margin:8px 0 0; padding:8px 14px; border-radius:10px; border:1px solid rgba(240,168,160,.45); background:rgba(240,168,160,.07); font-size:.86rem; color:var(--encre); }
+/* Accueil : « Pour toi » */
+.pour-toi { display:block; margin-top:14px; padding:12px 16px; border:1px solid rgba(232,213,163,.4); border-radius:12px; background:rgba(232,213,163,.06); color:var(--encre); font-size:.92rem; line-height:1.45; text-decoration:none !important; }
+.pour-toi:hover { border-color:var(--accent); }
+.pour-toi b { color:var(--accent); }
+.pour-toi .pt-nv { background:var(--accent); color:#0b0a08; border-radius:99px; padding:0 8px; font-weight:700; }
+.pour-toi .pt-rel { background:#f0a8a0; color:#1a0d0b; border-radius:99px; padding:0 8px; font-weight:700; }

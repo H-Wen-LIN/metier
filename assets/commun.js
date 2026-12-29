@@ -343,6 +343,49 @@ function marquerDoublons(offres) {
   });
 }
 
+/* (partagé) */
+/* ============================================================
+   Partagé entre l'accueil et la page Offres : langue estimée, filtres rapides, profil « Ma sélection »
+   ============================================================ */
+/* Langue de l'intitulé d'origine, estimée : marqueurs français, sinon anglais, sinon « autre ». */
+const PAYS_EN = new Set(["Royaume-Uni", "États-Unis", "Australie", "Nouvelle-Zélande", "Inde", "Singapour", "Afrique du Sud", "Nigeria", "Ghana", "Kenya", "Ouganda", "Malaisie", "Népal", "Égypte", "Arabie saoudite", "Pakistan"]);
+const RE_FR = /[éèêàçù]|\b(charg[ée]e?|responsable|stagiaire|stage|alternance|alternant|chef de|assistante|commercial[e]?|h\/f|f\/h|d[ée]veloppeur|conseill[eè]re?|du|des|de la)\b/i;
+const RE_EN = /\b(manager|specialist|executive|intern|internship|coordinator|officer|lead|head|senior|junior|associate|director|analyst|assistant|social media|content|growth|brand|marketing|digital|strategist|creator|writer|planner)\b/i;
+const RE_AUTRE = /\b(de|del|para|und|für|voor|van|het|em|com|na|ze|dla|și|pentru|och|för|és|za|i)\b|ção|ción|[ăşţőűøåäöñ]/i;
+function langueOffre(o) {
+  if (o._lg) return o._lg;
+  const t = o.intitule || "";
+  return o._lg = RE_FR.test(t) && !RE_AUTRE.test(t.replace(/\b(de|des|du|la)\b/gi, "")) ? "fr"
+    : PAYS_EN.has(o.pays || paysOffre(o)) || (RE_EN.test(t) && !RE_AUTRE.test(t)) ? "en"
+    : (o.pays || paysOffre(o)) === "France" ? "fr" : "autre";
+}
+const LANGUES = [["fr", "Français"], ["en", "Anglais"], ["autre", "Autre langue"]];
+const VITE = [
+  ["stage", "Stage", estStage, "contrat"],
+  ["alt", "Alternance", o => familleContrat(o) === "alt", "contrat"],
+  ["cdi", "CDI", o => familleContrat(o) === "cdi", "contrat"],
+  ["debutant", "Débutant accepté", debutantAccepte],
+  ["salaire", "Salaire affiché", o => o.smin != null || !!o.salaire],
+  ["distance", "Télétravail", teletravail],
+  ["recent", "Moins de 7 jours", o => { const a = age(o); return a != null && a >= 0 && a < 7; }],
+];
+function passeFiltresRapides(o, actifs) {
+  const contrats = VITE.filter(v => v[3] === "contrat" && actifs.has(v[0]));
+  if (contrats.length && !contrats.some(v => v[2](o))) return false;
+  return VITE.filter(v => v[3] !== "contrat" && actifs.has(v[0])).every(v => v[2](o));
+}
+const sansAccentC = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/* Les offres qui répondent au profil enregistré (pays, type de poste, langue, au moins un mot-clé). */
+function offresDuProfil(offres, pr, ecartees = {}, texte) {
+  if (!pr) return [];
+  const mots = (pr.mots || "").split(",").map(m => sansAccentC(m.trim())).filter(Boolean), vite = new Set(pr.vite || []);
+  const txt = texte || (o => o._txtp || (o._txtp = sansAccentC([o.intitule, o.titre_fr, o.entreprise, o.lieu, (o.competences || []).join(" "), (o.outils || []).join(" ")].join(" "))));
+  return offres.filter(o => !(o._doublon && o.entreprise) && !ecartees[srcOffre(o) + "|" + o.id]
+    && (!pr.pays.length || pr.pays.includes(o.pays || paysOffre(o)))
+    && (!(pr.langue || []).length || pr.langue.includes(langueOffre(o)))
+    && passeFiltresRapides(o, vite) && (!mots.length || mots.some(m => txt(o).includes(m))));
+}
+
 /* La ligne sous le titre de chaque page : nombre d'offres, sources, date. */
 function ligneSous(d) {
   return Array.isArray(d.sources) && d.sources.length > 1
