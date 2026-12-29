@@ -32,7 +32,10 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Une panne de l'API France Travail n'arrête plus la veille : les autres sources sont enregistrées,
+      # et le résumé reprend la dernière extraction France Travail réussie.
       - name: Extraire les offres France Travail
+        continue-on-error: true
         env:
           FT_CLIENT_ID: ${{ secrets.FT_CLIENT_ID }}
           FT_CLIENT_SECRET: ${{ secrets.FT_CLIENT_SECRET }}
