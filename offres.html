@@ -11,7 +11,7 @@
 <title>Les offres — les métiers du marketing</title>
 <link rel="preload" href="assets/polices.css" as="style">
 <link rel="stylesheet" href="assets/polices.css">
-<link rel="stylesheet" href="assets/commun.css?v=37">
+<link rel="stylesheet" href="assets/commun.css?v=38">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -103,6 +103,17 @@
   @media (max-width:900px), (pointer:coarse) { .raccourcis { display:none; } }
   .offre.focus-clavier { outline:2px solid var(--accent); outline-offset:2px; }
   .feuille { position:fixed; inset:auto 0 0 0; margin:0; width:100%; max-width:none; max-height:88vh; overflow:auto; padding:10px 18px calc(22px + env(safe-area-inset-bottom)); border:1px solid var(--trait); border-bottom:0; border-radius:20px 20px 0 0; background:var(--carte-pleine); color:var(--encre); }
+  .comparateur { max-height:92vh; }
+  @media (min-width:900px) { .comparateur { inset:5vh auto auto 50%; transform:translateX(-50%); width:min(1100px, 94vw); border-radius:20px; border-bottom:1px solid var(--trait); } }
+  .compare-offres { width:100%; border-collapse:collapse; font-size:.88rem; }
+  .compare-offres th, .compare-offres td { text-align:left; vertical-align:top; padding:9px 10px; border-bottom:1px solid var(--trait); }
+  .compare-offres thead th { font-weight:600; min-width:180px; }
+  .compare-offres tbody th { font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); font-weight:600; white-space:nowrap; }
+  .barre-comparer { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60; display:flex; gap:12px; align-items:center; padding:8px 10px 8px 16px; border:1px solid var(--accent); border-radius:99px; background:var(--carte-pleine); box-shadow:0 8px 30px rgba(0,0,0,.4); font-size:.88rem; white-space:nowrap; }
+  @media (min-width:900px) { .barre-comparer { bottom:24px; } }
+  .barre-comparer .postuler { font:inherit; cursor:pointer; min-height:36px; }
+  .barre-comparer .postuler:disabled { opacity:.45; cursor:default; }
+  .comparer-case { gap:6px; cursor:pointer; } .comparer-case input { accent-color:var(--accent); margin:0; }
   .feuille[open] { animation:monte .25s ease-out; }
   .feuille::backdrop { background:rgba(0,0,0,.55); }
   @keyframes monte { from { transform:translateY(40px); opacity:.4; } }
@@ -214,6 +225,12 @@
     <p class="note" style="margin-top:14px">Le suivi est enregistré dans <b>ce navigateur</b> uniquement : rien n'est envoyé nulle part, et il ne suit pas sur un autre appareil. Une offre suivie reste ici même si elle disparaît du site. Pensez à « Sauvegarder » de temps en temps : vider les données du navigateur efface le suivi.</p>
   </section>
 
+  <div class="barre-comparer" id="barre-comparer" hidden><span id="nb-comparer"></span><button type="button" id="ouvrir-comparer" class="postuler principal">Comparer</button><button type="button" id="vider-comparer" class="lien-bouton">Vider</button></div>
+  <dialog class="feuille comparateur" id="comparateur" aria-label="Comparer les offres">
+    <button type="button" class="feuille-fermer" data-fermer aria-label="Fermer">×</button>
+    <h3>Comparer les offres</h3>
+    <div class="defil" id="table-comparer"></div>
+  </dialog>
   <dialog class="feuille" id="feuille" aria-label="Détail de l'offre">
     <div class="feuille-poignee" data-fermer aria-hidden="true"></div>
     <button type="button" class="feuille-fermer" data-fermer aria-label="Fermer">×</button>
@@ -225,7 +242,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="assets/espace.js?v=4"></script>
-<script src="assets/commun.js?v=41"></script>
+<script src="assets/commun.js?v=42"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -239,19 +256,6 @@ let offresSel = [], affichees = 40, visitePrec = null, seulNouveaux = false, voi
 let ecartees = lire("ecartees", {});             // clé -> date où l'offre a été écartée (« pas pour moi »)
 let profil = lire("profil", null);               // { pays:[], vite:[], langue:[], mots:"" }
 
-/* Langue de l'intitulé d'origine, estimée : marqueurs français, sinon anglais, sinon « autre ». */
-const PAYS_EN = new Set(["Royaume-Uni", "États-Unis", "Australie", "Nouvelle-Zélande", "Inde", "Singapour", "Afrique du Sud", "Nigeria", "Ghana", "Kenya", "Ouganda", "Malaisie", "Népal", "Égypte", "Arabie saoudite", "Pakistan"]);
-const RE_FR = /[éèêàçù]|\b(charg[ée]e?|responsable|stagiaire|stage|alternance|alternant|chef de|assistante|commercial[e]?|h\/f|f\/h|d[ée]veloppeur|conseill[eè]re?|du|des|de la)\b/i;
-const RE_EN = /\b(manager|specialist|executive|intern|internship|coordinator|officer|lead|head|senior|junior|associate|director|analyst|assistant|social media|content|growth|brand|marketing|digital|strategist|creator|writer|planner)\b/i;
-const RE_AUTRE = /\b(de|del|para|und|für|voor|van|het|em|com|na|ze|dla|și|pentru|och|för|és|za|i)\b|ção|ción|[ăşţőűøåäöñ]/i;
-function langueOffre(o) {
-  if (o._lg) return o._lg;
-  const t = o.intitule || "";
-  return o._lg = RE_FR.test(t) && !RE_AUTRE.test(t.replace(/\b(de|des|du|la)\b/gi, "")) ? "fr"
-    : PAYS_EN.has(o.pays) || (RE_EN.test(t) && !RE_AUTRE.test(t)) ? "en"
-    : o.pays === "France" ? "fr" : "autre";
-}
-const LANGUES = [["fr", "Français"], ["en", "Anglais"], ["autre", "Autre langue"]];
 /* Une annonce republiée ailleurs (même intitulé, même employeur nommé, même lieu) n'est montrée qu'une fois. */
 const doublonCache = o => o._doublon && !!o.entreprise;
 
@@ -261,21 +265,8 @@ const cle = o => srcOffre(o) + "|" + o.id;
 const ilYa = o => { const a = age(o); if (a == null || a < 0) return ""; const j = Math.floor(a); return j === 0 ? "du jour" : j === 1 ? "hier" : j < 31 ? `il y a ${j} j` : `il y a ${Math.round(j / 30)} mois`; };
 
 /* Filtres rapides : un clic, combinables. Les contrats (stage / alternance / CDI) s'additionnent entre eux. */
-const VITE = [
-  ["stage", "Stage", estStage, "contrat"],
-  ["alt", "Alternance", o => familleContrat(o) === "alt", "contrat"],
-  ["cdi", "CDI", o => familleContrat(o) === "cdi", "contrat"],
-  ["debutant", "Débutant accepté", debutantAccepte],
-  ["salaire", "Salaire affiché", o => o.smin != null || !!o.salaire],
-  ["distance", "Télétravail", teletravail],
-  ["recent", "Moins de 7 jours", o => { const a = age(o); return a != null && a >= 0 && a < 7; }],
-];
 const viteActifs = new Set();
-function passeVite(o, actifs = viteActifs) {
-  const contrats = VITE.filter(v => v[3] === "contrat" && actifs.has(v[0]));
-  if (contrats.length && !contrats.some(v => v[2](o))) return false;
-  return VITE.filter(v => v[3] !== "contrat" && actifs.has(v[0])).every(v => v[2](o));
-}
+function passeVite(o, actifs = viteActifs) { return passeFiltresRapides(o, actifs); }
 
 function rendre(offres, D) {
   MED_NIV = null;                                   // repères de salaire recalculés sur la liste complète
@@ -458,6 +449,40 @@ document.getElementById("detail").addEventListener("click", e => {
   if (ec) { basculerEcart(ec.dataset.detailEcarter); document.getElementById("detail").innerHTML = `<p class="note">Offre écartée. Clique sur une autre offre.</p>`; }
 });
 
+/* ---- Comparer jusqu'à 3 offres côte à côte ---- */
+const comparees = new Map();                      // clé -> offre
+function majComparer() {
+  const n = comparees.size, b = document.getElementById("barre-comparer");
+  b.hidden = !n;
+  document.getElementById("nb-comparer").textContent = n < 2 ? `${n} offre cochée — coche-en une ou deux autres` : `${n} offres à comparer`;
+  document.getElementById("ouvrir-comparer").disabled = n < 2;
+}
+document.addEventListener("change", e => {
+  const c = e.target.closest("[data-comparer]"); if (!c) return;
+  const k = c.closest(".offre").dataset.cle, o = offresSel.find(x => x._cle === k);
+  if (c.checked) { if (comparees.size >= 3) { c.checked = false; alert("3 offres au maximum : décoche-en une d'abord."); return; } if (o) comparees.set(k, o); }
+  else comparees.delete(k);
+  majComparer();
+});
+document.getElementById("vider-comparer").addEventListener("click", () => { comparees.clear(); document.querySelectorAll("[data-comparer]").forEach(c => c.checked = false); majComparer(); });
+document.getElementById("ouvrir-comparer").addEventListener("click", () => {
+  const l = [...comparees.values()];
+  const lignes = [
+    ["Pays", o => `${drapeau(o.pays)} ${esc(o.pays)}`], ["Employeur", o => esc(o.entreprise || "non précisé")], ["Lieu", o => esc(o.lieu || "—")],
+    ["Contrat", o => esc(estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o))],
+    ["Salaire", o => salaireCourt(o) ? `<b class="sal">${esc(salaireCourt(o))}</b>` : `<span class="note">non affiché</span>`],
+    ["Niveau", o => esc(libNiv(niv(o)))], ["Expérience", o => o.exp_ans != null || o.exp_exige ? esc(trancheExp(o)) : `<span class="note">non transmise</span>`],
+    ["Télétravail", o => teletravail(o) ? "oui" : `<span class="note">non mentionné</span>`], ["Publiée", o => esc(ilYa(o) || dateFr(o.date))],
+    ["Compétences", o => (o.competences || []).slice(0, 5).map(esc).join("<br>") || `<span class="note">non transmises</span>`],
+    ["Outils", o => (o.outils || []).map(esc).join(", ") || `<span class="note">—</span>`], ["Source", o => esc(srcOffre(o))],
+    ["", o => o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>` : ""],
+  ];
+  document.getElementById("table-comparer").innerHTML = `<table class="compare-offres"><thead><tr><th scope="col"><span class="vh">Critère</span></th>${l.map(o => `<th scope="col">${esc(titreFr(o))}</th>`).join("")}</tr></thead><tbody>`
+    + lignes.map(([t, f]) => `<tr><th scope="row">${t}</th>${l.map(o => `<td>${f(o)}</td>`).join("")}</tr>`).join("") + "</tbody></table>";
+  document.getElementById("comparateur").showModal();
+});
+document.getElementById("comparateur").addEventListener("click", e => { if (e.target.id === "comparateur" || e.target.closest("[data-fermer]")) e.currentTarget.close(); });
+
 function carte(o) {
   const s = suivies[o._cle], k = niv(o), sal = salaireCourt(o), quand = ilYa(o);
   const contrat = estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o);
@@ -473,6 +498,7 @@ function carte(o) {
       <button class="etoile" aria-pressed="${!!s}" aria-label="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}" title="${s ? "Retirer de mes candidatures" : "Ajouter à mes candidatures"}">${s ? "★" : "☆"}</button>
       ${o.url ? `<a class="postuler" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>` : ""}
       <a class="ecarter" href="cv.html?offre=${encodeURIComponent(o._cle)}" title="Comparer mon CV à cette offre">✎ Adapter mon CV</a>
+      <label class="ecarter comparer-case"><input type="checkbox" data-comparer${comparees.has(o._cle) ? " checked" : ""}> Comparer</label>
       <button class="ecarter" data-ecarter type="button" title="${ecartees[o._cle] ? "Remettre cette offre dans la liste" : "Masquer cette offre : elle ne s'affichera plus"}">${ecartees[o._cle] ? "↺ Remettre" : "✕ Pas pour moi"}</button>
     </div>
     ${positionSalaire(o)}
@@ -539,13 +565,7 @@ function formProfil() {
   document.getElementById("p-mots").value = pr.mots || "";
 }
 function selectionProfil() {
-  if (!profil) return [];
-  const mots = (profil.mots || "").split(",").map(m => sansAccent(m.trim())).filter(Boolean);
-  const vite = new Set(profil.vite);
-  return offresSel.filter(o => !doublonCache(o) && !ecartees[o._cle]
-    && (!profil.pays.length || profil.pays.includes(o.pays))
-    && (!profil.langue.length || profil.langue.includes(langueOffre(o)))
-    && passeVite(o, vite) && (!mots.length || mots.some(m => texteDe(o).includes(m))))
+  return offresDuProfil(offresSel, profil, ecartees, texteDe)
     .sort((a, b) => (estNouveau(b) - estNouveau(a)) || (b.date || "").localeCompare(a.date || ""));
 }
 function afficherSelection(garder) {
