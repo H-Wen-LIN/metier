@@ -531,3 +531,5 @@ main > .sous { min-height:54px; }
 .pour-toi b { color:var(--accent); }
 .pour-toi .pt-nv { background:var(--accent); color:#0b0a08; border-radius:99px; padding:0 8px; font-weight:700; }
 .pour-toi .pt-rel { background:#f0a8a0; color:#1a0d0b; border-radius:99px; padding:0 8px; font-weight:700; }
+.essentiel-reponse { font-size:1.12rem; line-height:1.45; margin:0 0 12px; max-width:70ch; }
+.essentiel-base { margin:12px 0 0; font-size:.8rem; }

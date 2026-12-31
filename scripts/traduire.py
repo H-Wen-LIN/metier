@@ -10,6 +10,7 @@ la veille quotidienne ne traduit que les nouveaux.
 
 Dépendances (à part, lourdes) : pip install ctranslate2 sentencepiece sacremoses packaging
                                  pip install --no-deps argostranslate
+Repli si un modèle Argos ne se télécharge pas : pip install torch transformers (modèles Helsinki-NLP OPUS-MT).
 Les modèles (~100 Mo par langue) sont téléchargés dans .modeles/ (non versionné) au premier passage.
 """
 import json
@@ -124,6 +125,70 @@ class Traducteur:
         return [tok.decode(r.hypotheses[0]).strip() for r in res]
 
 
+class Marian:
+    """Repli quand un modèle Argos ne se télécharge pas (argos-net.com répond 403 depuis la veille automatique) :
+    modèles Helsinki-NLP OPUS-MT (licence CC-BY 4.0), publics sur huggingface.co, exécutés sur la machine.
+    Direct langue -> fr quand le modèle existe, sinon langue -> en -> fr."""
+    def __init__(self):
+        self.m = {}
+
+    def charger(self, depuis, vers):
+        nom = f"Helsinki-NLP/opus-mt-{depuis}-{vers}"
+        if nom not in self.m:
+            try:
+                import torch
+                from huggingface_hub import hf_hub_download
+                from transformers import MarianConfig, MarianMTModel, MarianTokenizer
+                # Ces dépôts n'ont que l'ancien format pytorch_model.bin, que torch récent refuse de lire en mode
+                # « poids seuls ». On le lit en entier : seuls les dépôts officiels Helsinki-NLP sont chargés.
+                poids = torch.load(hf_hub_download(nom, "pytorch_model.bin"), map_location="cpu", weights_only=False)
+                mod = MarianMTModel(MarianConfig.from_pretrained(nom))
+                mod.load_state_dict(poids, strict=False)
+                mod.tie_weights()
+                self.m[nom] = (MarianTokenizer.from_pretrained(nom), mod.eval())
+                print(f"  modèle {nom}")
+            except Exception as e:
+                print(f"  {nom} indisponible ({str(e)[:80]})")
+                self.m[nom] = None
+        return self.m[nom]
+
+    def _traduire(self, textes, mt):
+        import torch
+        tok, mod = mt
+        out = []
+        for i in range(0, len(textes), 32):
+            lot = tok(textes[i:i + 32], return_tensors="pt", padding=True, truncation=True, max_length=64)
+            with torch.no_grad():
+                g = mod.generate(**lot, num_beams=2, max_new_tokens=64)
+            out += [x.strip() for x in tok.batch_decode(g, skip_special_tokens=True)]
+        return out
+
+    def vers_fr(self, textes, depuis):
+        direct = self.charger(depuis, "fr")
+        if direct:
+            return self._traduire(textes, direct)
+        en = textes if depuis == "en" else (self._traduire(textes, m) if (m := self.charger(depuis, "en")) else None)
+        fr = self.charger("en", "fr")
+        return self._traduire(en, fr) if en and fr else [None] * len(textes)
+
+
+VIET = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.I)
+
+def plausible(original, fr, lg):
+    """Écarte une traduction OPUS-MT douteuse : mieux vaut le titre d'origine qu'un contresens."""
+    if not fr:
+        return False
+    if lg == "vi" and not VIET.search(original):       # adresse sans accents : le modèle invente
+        return False
+    if re.search(r"(\w)\1{3,}", fr) or len(fr) > 2 * len(original) + 12:
+        return False
+    if set(re.findall(r"\d+", fr)) - set(re.findall(r"\d+", original)):   # nombre inventé (« 35 millions de dollars »)
+        return False
+    if re.search(r"\b(dollars?|euros?)\b", fr, re.I) and not re.search(r"\$|usd|dollar|eur|€", original, re.I):
+        return False
+    return True
+
+
 def nettoyer(original, fr):
     if not fr:
         return None
@@ -132,7 +197,7 @@ def nettoyer(original, fr):
             continue
         if rempl != "marketing" or re.search(r"marke?t", original, re.I):
             fr = re.sub(motif, rempl, fr, flags=re.I)
-    fr = re.sub(r"\s+", " ", fr).strip(" -|")
+    fr = re.sub(r"\s+", " ", fr).replace(" ' ", "'").replace("l ' ", "l'").strip(" -|.")
     if not fr or fr.lower() == original.lower():
         return None
     return fr[0].upper() + fr[1:]
@@ -171,16 +236,22 @@ def main():
             a_faire.setdefault(lg, set()).add(t)
     # Corrections relues sur tout le cache : une règle ajoutée s'applique aussi aux titres déjà traduits.
     cache = {k: (nettoyer(k, v) or "") if v else v for k, v in cache.items()}
-    tr = Traducteur()
+    tr, marian = Traducteur(), Marian()
     for lg, titres in a_faire.items():
         titres = sorted(titres)
         print(f"{lg} : {len(titres)} intitulés à traduire")
         try:
             en = titres if lg == "en" else tr.traduire(titres, lg, "en")
             fr = tr.traduire([e or "" for e in en], "en", "fr")
-        except Exception as e:                       # un modèle absent ou en panne n'arrête pas la veille
-            print(f"  échec ({e})")
-            continue
+            if not any(fr):
+                raise RuntimeError("modèle Argos absent")
+        except Exception as e:                       # Argos absent ou en panne : repli OPUS-MT
+            print(f"  Argos : {e} ; repli OPUS-MT")
+            try:
+                fr = [f if plausible(t, f, lg) else None for t, f in zip(titres, marian.vers_fr(titres, lg))]
+            except Exception as e2:                  # rien ne marche : la veille continue sans traduire
+                print(f"  échec ({e2})")
+                continue
         for t, f in zip(titres, fr):
             cache[t] = nettoyer(t, f) or ""
     n = 0
