@@ -77,6 +77,10 @@ SITES = {
                               ["https://www.emploidakar.com/job_listing-sitemap.xml"]),
     "Merojob (Népal)": ("merojob.com", r"merojob\.com/([a-z0-9-]+)-\d+/?$"),
     "Alfred (Islande)": ("alfred.is", r"alfred\.is/starf/(.+)$"),
+    "Rozee (Pakistan)": ("www.rozee.pk", r"rozee\.pk/(.+)-jobs-\d+$", ["https://www.rozee.pk/sitemap/jobs.xml"]),
+    # Portail public de l'emploi de Singapour (ministère du Travail) ; robots.txt autorise tout.
+    "MyCareersFuture (Singapour)": ("www.mycareersfuture.gov.sg", r"mycareersfuture\.gov\.sg/job/[^/]+/(.+)-[0-9a-f]{32}$",
+                                    [f"https://www.mycareersfuture.gov.sg/sitemap-{i}.xml" for i in range(1, 7)]),
     "HR.ge (Géorgie)": ("www.hr.ge", r"hr\.ge/announcement/\d+/(.+)$", ["https://api.p.hr.ge/public-portal/tenant/1/api/v3/seo/sitemap"]),
     "Vrabotuvanje (Macédoine du Nord)": ("www.vrabotuvanje.com.mk", r"vrabotuvanje\.com\.mk/rabota/[0-9a-f-]{36}/(.+)$"),
     "Jobbird (Pays-Bas)": ("www.jobbird.com", r"jobbird\.com/nl/vacature/\d+-(.+)$",

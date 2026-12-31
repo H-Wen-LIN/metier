@@ -11,7 +11,7 @@
 <title>Les offres — les métiers du marketing</title>
 <link rel="preload" href="assets/polices.css" as="style">
 <link rel="stylesheet" href="assets/polices.css">
-<link rel="stylesheet" href="assets/commun.css?v=38">
+<link rel="stylesheet" href="assets/commun.css?v=39">
 <style>
   /* Onglets : toutes les offres / mes candidatures */
   .onglets { display:flex; gap:6px; margin:4px 0 18px; border-bottom:1px solid var(--trait); }
@@ -120,6 +120,7 @@
   .frise li + li::before { content:"→"; opacity:.5; margin-right:2px; }
   .frise span { border-radius:99px; padding:0 7px; border:1px solid var(--trait); color:var(--encre); }
   .frise .f-postule span { border-color:var(--accent); } .frise .f-entretien span { background:var(--accent); color:#0b0a08; border-color:var(--accent); } .frise .f-refuse span { opacity:.6; }
+  .vo-tag { font-size:.68rem; font-weight:500; letter-spacing:.02em; color:var(--gris); border:1px solid var(--trait); border-radius:99px; padding:0 6px; vertical-align:middle; white-space:nowrap; }
   .feuille[open] { animation:monte .25s ease-out; }
   .feuille::backdrop { background:rgba(0,0,0,.55); }
   @keyframes monte { from { transform:translateY(40px); opacity:.4; } }
@@ -248,7 +249,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="assets/espace.js?v=4"></script>
-<script src="assets/commun.js?v=42"></script>
+<script src="assets/commun.js?v=43"></script>
 <script>
 /* ============ Les offres : recherche, filtres rapides, exigences, suivi ============ */
 const STATUTS = [["regarder", "À regarder"], ["postule", "Postulé"], ["entretien", "Entretien"], ["refuse", "Refusé"]];
@@ -489,13 +490,20 @@ document.getElementById("ouvrir-comparer").addEventListener("click", () => {
 });
 document.getElementById("comparateur").addEventListener("click", e => { if (e.target.id === "comparateur" || e.target.closest("[data-fermer]")) e.currentTarget.close(); });
 
+/* Titre resté dans sa langue (pas de modèle de traduction libre pour cette langue) : on le dit. */
+const LANGUE_VO = { "Suède": "suédois", "Hongrie": "hongrois", "Vietnam": "vietnamien", "Estonie": "estonien", "Lettonie": "letton", "Lituanie": "lituanien",
+  "Serbie": "serbe", "Croatie": "croate", "Islande": "islandais", "Macédoine du Nord": "macédonien", "Bulgarie": "bulgare", "Roumanie": "roumain",
+  "Brésil": "portugais", "Portugal": "portugais", "Pays-Bas": "néerlandais", "Pologne": "polonais", "Géorgie": "géorgien" };
+const langueVO = o => !o.titre_fr && LANGUE_VO[o.pays] && langueOffre(o) === "autre"
+  ? ` <span class="vo-tag" title="Titre d'origine, non traduit">en ${LANGUE_VO[o.pays]}</span>` : "";
+
 function carte(o) {
   const s = suivies[o._cle], k = niv(o), sal = salaireCourt(o), quand = ilYa(o);
   const contrat = estStage(o) && familleContrat(o) !== "alt" ? "Stage" : libContratOffre(o);
   return `<article class="item offre${ecartees[o._cle] ? " ecartee" : ""}" data-cle="${esc(o._cle)}">
     <div class="drapeau" title="${esc(o.pays)}">${drapeau(o.pays)}</div>
     <div>
-      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}</div>
+      <div class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(titreFr(o))}</a>` : esc(titreFr(o))}${langueVO(o)}</div>
       ${o.titre_fr ? `<div class="vo" title="Intitulé d'origine ; traduction automatique au-dessus">${esc(o.intitule)}</div>` : ""}
       <div class="qui">${esc(o.entreprise || "Employeur non précisé")} · ${esc(o.lieu || o.pays)}</div>
       <div class="tags">${pourToi.has(o._cle) ? `<span class="t-toi" title="Correspond au profil enregistré dans « Ma sélection »">pour ton profil</span>` : ""}${estNouveau(o) ? `<span class="t-new">nouveau</span>` : ""}${aRelancer(s) ? `<span class="t-rel">à relancer</span>` : ""}<span>${esc(contrat)}</span>${sal ? `<span class="t-sal">${esc(sal)}</span>` : ""}<span class="t-niv" style="background:${COUL_NIV[k]}">${libNiv(k)}</span>${debutantAccepte(o) ? `<span>Débutant accepté</span>` : ""}${teletravail(o) ? `<span>Télétravail</span>` : ""}${quand ? `<span title="publiée le ${dateFr(o.date)}">${quand}</span>` : ""}<span class="t-src" title="Site d'origine">${esc(srcOffre(o))}</span></div>

@@ -67,13 +67,18 @@ jobs:
       # Traduction des intitulés étrangers (hors ligne, modèles Argos gardés en cache entre deux matins).
       - uses: actions/cache@v4
         with:
-          path: .modeles
-          key: modeles-argos-v1
+          path: |
+            .modeles
+            ~/.cache/huggingface
+          key: modeles-traduction-v2
       - name: Traduire les intitulés étrangers
         continue-on-error: true
         run: |
           pip install ctranslate2 sentencepiece sacremoses packaging
           pip install --no-deps argostranslate
+          # Repli OPUS-MT (Helsinki-NLP) quand argos-net.com refuse le téléchargement d'un modèle.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers sentencepiece sacremoses
           python scripts/traduire.py && python scripts/hors_metier.py
 
       # Petits fichiers d'amorce (en-tête, offres récentes) : la page s'affiche avant le gros fichier.

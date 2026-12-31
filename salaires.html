@@ -11,7 +11,7 @@
 <title>Ce que ça paie — les métiers du marketing</title>
 <link rel="preload" href="assets/polices.css" as="style">
 <link rel="stylesheet" href="assets/polices.css">
-<link rel="stylesheet" href="assets/commun.css?v=38">
+<link rel="stylesheet" href="assets/commun.css?v=39">
 </head>
 <body>
 <main>
@@ -38,7 +38,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
 <script src="assets/espace.js?v=4"></script>
-<script src="assets/commun.js?v=42"></script>
+<script src="assets/commun.js?v=43"></script>
 <script>
 /* ============ Ce que ça paie ============ */
 function rendre(offres, D) {
@@ -88,10 +88,10 @@ function rendre(offres, D) {
   const ja = fNiv("assistant"), re = fNiv("responsable");
   const haut = parMetierSal.length ? parMetierSal[parMetierSal.length - 1] : null;
   essentiel([
-    `<b>France uniquement</b> : les offres étrangères collectées n'ont pas de salaire chiffré comparable ; ${avecSal.length.toLocaleString("fr-FR")} offres françaises en affichent un.`,
     ja && nNiv("assistant") >= 5 ? `Assistant·e / junior : <b>${euro(ja[0], 100)} → ${euro(ja[1], 100)}</b> brut par an (médianes, ${nNiv("assistant")} offres).` : null,
     re && nNiv("responsable") >= 5 ? `Responsable : <b>${euro(re[0], 100)} → ${euro(re[1], 100)}</b> brut par an (${nNiv("responsable")} offres).` : null,
     haut ? `Métier le mieux payé de votre sélection : <b>${esc([].concat(haut.label).join(" "))}</b> (à partir de ${euro(haut.paire[0], 100)} brut, ${haut.n} offres).` : null,
+    `<b>France uniquement</b> : les offres étrangères collectées n'ont pas de salaire chiffré comparable ; ${avecSal.length.toLocaleString("fr-FR")} offres françaises en affichent un.`,
   ]);
 }
 

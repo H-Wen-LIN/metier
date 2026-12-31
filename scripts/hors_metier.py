@@ -23,9 +23,18 @@ MARKETING = re.compile(
     re.I)
 
 
+# Métiers sans rapport, retirés même si l'intitulé contient « marketing » : sur certains sites
+# (MyCareersFuture), l'adresse colle le nom de l'employeur au titre (« Class 4 lorry driver ng nam bee marketing »).
+TOUJOURS_HORS = re.compile(
+    r"\b(driver|lorry|forklift|cleaner|cleaning|cook|kitchen|chef de cuisine|cuisinier|dishwash|nurse|infirmi|"
+    r"security (guard|officer)|warehouse|storekeeper|chauffeur|plumber|plombier|electrician|[ée]lectricien|welder|"
+    r"mechanic|m[ée]canicien|waiter|serveur|barista|housekeep|"
+    r"accountant|comptable|cashier|caissi[eè]re?|physiotherap|pharmacist|doctor|dentist)\b", re.I)
+
+
 def hors_metier(o):
     t = " ".join(filter(None, [o.get("intitule"), o.get("titre_fr")]))
-    return bool(HORS.search(t)) and not MARKETING.search(t)
+    return bool(TOUJOURS_HORS.search(t)) or (bool(HORS.search(t)) and not MARKETING.search(t))
 
 
 if __name__ == "__main__":
