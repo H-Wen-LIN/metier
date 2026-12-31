@@ -81,6 +81,8 @@ SITES = {
     # Portail public de l'emploi de Singapour (ministère du Travail) ; robots.txt autorise tout.
     "MyCareersFuture (Singapour)": ("www.mycareersfuture.gov.sg", r"mycareersfuture\.gov\.sg/job/[^/]+/(.+)-[0-9a-f]{32}$",
                                     [f"https://www.mycareersfuture.gov.sg/sitemap-{i}.xml" for i in range(1, 7)]),
+    "Emploitic (Algérie)": ("emploitic.com", r"emploitic\.com/(?:entreprises/[^/]+/)?offres-d-emploi/[^/]+/(.+)-[a-z0-9]{5}$",
+                            ["https://emploitic.com/sitemap-jobs.xml"]),
     "HR.ge (Géorgie)": ("www.hr.ge", r"hr\.ge/announcement/\d+/(.+)$", ["https://api.p.hr.ge/public-portal/tenant/1/api/v3/seo/sitemap"]),
     "Vrabotuvanje (Macédoine du Nord)": ("www.vrabotuvanje.com.mk", r"vrabotuvanje\.com\.mk/rabota/[0-9a-f-]{36}/(.+)$"),
     "Jobbird (Pays-Bas)": ("www.jobbird.com", r"jobbird\.com/nl/vacature/\d+-(.+)$",

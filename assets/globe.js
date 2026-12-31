@@ -7,7 +7,7 @@ const Globe3D = (() => {
     "France": ["France", 46.6, 2.4], "Royaume-Uni": ["United Kingdom", 54, -2], "États-Unis": ["United States of America", 39, -98],
     "Canada": ["Canada", 56, -100], "Australie": ["Australia", -25, 134], "Inde": ["India", 22, 79], "Pologne": ["Poland", 52, 19],
     "Brésil": ["Brazil", -10, -52], "Espagne": ["Spain", 40, -3.7], "Allemagne": ["Germany", 51, 10], "Belgique": ["Belgium", 50.6, 4.6],
-    "Suisse": ["Switzerland", 46.8, 8.2], "Tunisie": ["Tunisia", 34, 9.5], "Roumanie": ["Romania", 45.9, 25], "Argentine": ["Argentina", -34, -64],
+    "Suisse": ["Switzerland", 46.8, 8.2], "Tunisie": ["Tunisia", 34, 9.5], "Algérie": ["Algeria", 28, 2.6], "Roumanie": ["Romania", 45.9, 25], "Argentine": ["Argentina", -34, -64],
     "Portugal": ["Portugal", 39.6, -8], "Pays-Bas": ["Netherlands", 52.2, 5.3], "Italie": ["Italy", 42.8, 12.5], "Autriche": ["Austria", 47.6, 14.1],
     "Mexique": ["Mexico", 23.6, -102], "Nouvelle-Zélande": ["New Zealand", -41.5, 172.5], "Singapour": ["Singapore", 1.35, 103.8],
     "Afrique du Sud": ["South Africa", -29, 24], "Chili": ["Chile", -33, -71], "Pérou": ["Peru", -9.2, -75], "Lettonie": ["Latvia", 56.9, 24.6],
